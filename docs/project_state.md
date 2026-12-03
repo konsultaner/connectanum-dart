@@ -5,6 +5,31 @@ Current milestone: complete MCP overflow repair and mixed ARM64 hardware qualifi
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
+Latest indexed-scan verification: complete frozen `bin/verify` succeeds on
+`b1ef578e` from 23:30:11 to 23:52:44 UTC, including Chromium/Dart2Wasm. All 3,203
+captured inputs and HEAD remain unchanged; status is clean before and after.
+Fresh package dry runs 47228688065, WAMP profiles 47228708753, strict kTLS
+47228744667 and all three ObjectBox platforms 47228748921 succeed. CI
+47228688069 and complete Mutation Diagnostics 47228676059 remain in progress.
+The older incomplete mutation campaign was cancelled after the production scan
+changed; preserve its partial reports as historical evidence.
+
+Fresh WAMP diagnostics 47228702967 on the same `b1ef578e` fails eleven unchanged
+gate findings across six native WebSocket workloads, predominantly TLS, on an
+AMD EPYC 7763 runner. All 117 workloads complete and the other seven scenario
+gates, including all file transfers, pass. Artifact 15784658371 SHA256 is
+`56b1ad83418c3519260e173e09681e994c70494f6c7c27fc5f184bee3695d0ec`.
+The native profiles do not use the changed Dart ASCII loop. Investigate actual
+native TLS CPU and measured multi-gigabyte copy boundaries; do not lower floors,
+change worker counts or select a successful unchanged rerun.
+
+Private same-host Linux ABBA 47227605803 also retains a counterexample: original
+file-case rates are 2,101 / 2,270 Mbit/s; candidate rates are 1,945 / 2,312. Its
+complete 117-workload suite passes, but that does not erase the candidate miss
+or establish an end-to-end file-throughput repair. Only the isolated scan shows
+a clear improvement. Private stage profiling is in progress; no profiling code
+or workflow is included in the PR and no additional CPU identity is admitted.
+
 Indexed ASCII-scan candidate: replacing the Uint64 iterator with direct indexed
 reads removes its per-word object-field storage while preserving the original
 mask, alignment and tail handling. A controlled local AOT probe scans the same

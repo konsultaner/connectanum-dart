@@ -32,6 +32,37 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Reproduce and synchronize MCP overflow delivery before the first destructive poll.
 - [ ] Qualify the mixed ARM64 gateway runner hardware with the original numerical budgets.
 
+## Current indexed-scan checkpoint and new native TLS findings
+
+Actual `b1ef578e` complete frozen verification succeeds from 23:30:11 to
+23:52:44 UTC, including Chromium/Dart2Wasm, all 3,203 captured inputs and HEAD
+unchanged, clean before and after. Fresh Publish 47228688065, Profiles
+47228708753, strict kTLS 47228744667 and all three ObjectBox platforms
+47228748921 pass. CI 47228688069 and full Mutation 47228676059 remain active.
+The preceding incomplete mutation run is preserved as cancelled after the
+production code changed; its partial reports are not complete qualification.
+
+Fresh WAMP 47228702967 completes all 117 workloads on AMD EPYC 7763, but records
+eleven findings across six native WebSocket workloads, predominantly TLS.
+Seven scenario gates, including the complete file-transfer set, pass. Artifact
+15784658371 SHA256 is
+`56b1ad83418c3519260e173e09681e994c70494f6c7c27fc5f184bee3695d0ec`.
+The indexed Dart-client scan does not run in these native-client profiles.
+Preserve all original floors, worker counts, transfers and timing boundaries.
+Native TLS CPU and actual observed copy boundaries require focused profiling.
+
+Private controlled Linux ABBA 47227605803 completes original/candidate/candidate/
+original file cases at 2,101 / 1,945 / 2,312 / 2,270 Mbit/s, respectively. All
+cases retain four original 64-MiB transfers and 4-MiB chunks. Its complete original
+117-workload suite passes, and its isolated scan improves from 152–158 ms to
+12.8–13.9 ms. Preserve the candidate's below-floor counterexample: these data do
+not establish a reliable whole-file throughput repair. Artifact 15785869370
+SHA256 is `332ffb0b6ad8ff61ef5172dc5f5ce1822b9aabd2ff02e7a6399471263b71d055`.
+Private stage/CPU profiling is diagnostic only and never qualifies thresholds.
+The exact native byte-frame APIs and ordinary/readonly/file-buffer envelope
+paths work in actual Linux JIT/executable/AOT-snapshot probes and macOS CLI
+bundles; do not invent an API-availability repair. No extra CPU is admitted.
+
 ## Indexed ASCII scan candidate
 
 The original `_ascii` Uint64 iterator stores each unsigned word in its generic
