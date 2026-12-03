@@ -1,4 +1,4 @@
-name: MCP Baseline Startup Trace (unqualified)
+name: MCP Same Host Startup Comparison (unqualified)
 on:
   workflow_dispatch:
 permissions:
@@ -23,12 +23,12 @@ jobs:
       - name: Run complete unmutated MCP baselines within original 45 seconds
         env:
           CONNECTANUM_MCP_STARTUP_TRACE: '1'
-        run: bin/test-mutations --target mcp --baseline-only --output out/mcp-baseline-trace
+        run: python3 -u tool/mcp_startup_matched.py
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: mcp-baseline-startup-unqualified
+          name: mcp-startup-matched-unqualified
           path: |
-            out/mcp-baseline-trace
+            out/mcp-baseline-matched
             out/ci-native/manifest.json
           if-no-files-found: error
