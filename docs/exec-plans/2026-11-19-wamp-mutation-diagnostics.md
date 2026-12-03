@@ -1,6 +1,7 @@
 # WAMP and Mutation Diagnostic Repair
 
-Status: active.
+Status: complete.
+Qualification audited: 2026-12-03.
 Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
 Branch: `codex/fix-wamp-mutation-diagnostics`.
@@ -18,11 +19,11 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Complete fresh-master `bin/test-fast` baseline.
 - [x] Reproduce each failure with a focused regression or minimal matched case.
 - [x] Fix native restored-baseline failure and demonstrate complete clean inventories.
-- [ ] Fix full MessagePack VM/web and MCP/CLI diagnostic assertion failures.
+- [x] Fix full MessagePack VM/web and MCP/CLI diagnostic assertion failures.
 - [x] Fix WAMP fragmentation/file-transfer throughput against original floors.
-- [ ] Run focused validation, local companion review and complete `bin/verify`.
-- [ ] Publish a reviewable branch/PR and run all diagnostic and regular workflows.
-- [ ] Audit every final workflow/job, with no unresolved failed required work.
+- [x] Run focused validation, local companion review and complete `bin/verify`.
+- [x] Publish a reviewable branch/PR and run all diagnostic and regular workflows.
+- [x] Audit every final workflow/job, with no unresolved failed required work.
 
 ## Original evidence
 
@@ -45,6 +46,96 @@ Its diagnostic workflows remain red:
   These logs establish failure signatures, not an SDK regression or matched
   performance cause. Ollama's first broad triage timed out; the independent GLM
   triage completes and is checked against raw logs.
+
+## Final source qualification — audited 2026-12-03
+
+Qualified source: `aaabf8e75c59f1044ce361d395c7f1444aaf2f0c`.
+The recorded runs completed on 2026-11-20 and were checked again on 2026-12-03.
+All seven relevant workflow families succeed on their first attempts. Main CI
+has 55 successful jobs and the complete mutation campaign has 101, including
+all four Dart and four native aggregate gates; neither has skipped jobs.
+
+| Workflow | Qualified source | Evidence |
+|---|---|---|
+| [Main CI](https://github.com/konsultaner/connectanum-dart/actions/runs/44747140624) | `aaabf8e7` | 55/55 jobs |
+| [Mutation Diagnostics](https://github.com/konsultaner/connectanum-dart/actions/runs/44747157495) | `aaabf8e7` | 101/101 jobs |
+| [Package dry runs](https://github.com/konsultaner/connectanum-dart/actions/runs/44747140580) | `aaabf8e7` | 1/1 job |
+| [WAMP diagnostics](https://github.com/konsultaner/connectanum-dart/actions/runs/44727980355) | `8a9fbc0c` | 8 scenarios / 117 workloads |
+| [WAMP benchmarks](https://github.com/konsultaner/connectanum-dart/actions/runs/44727976477) | `8a9fbc0c` | Default profiles pass; original optional campaign condition unchanged |
+| [kTLS validation](https://github.com/konsultaner/connectanum-dart/actions/runs/44727983950) | `8a9fbc0c` | Strict flags and kernel validation pass |
+| [ObjectBox](https://github.com/konsultaner/connectanum-dart/actions/runs/44727988866) | `8a9fbc0c` | All three platforms pass |
+
+Both external Codecov checks pass: patch coverage is 936/963 executable changed
+lines (97.1963%, displayed as 97.19%) against the unchanged 94.20% target;
+project coverage is 94.83%. Check IDs are 136375557373 (patch) and 136375547989
+(project). This confirms the measured SDK-adapter coverage improvement rather
+than an estimated or partial upload. The regular WAMP workflow's optional
+1,440-case campaign retains its original condition; its skipped optional job
+is not presented as an executed campaign.
+
+| Target | Candidates | Killed | Compile errors | Survived (equivalent) | Assertion-backed score |
+|---|---:|---:|---:|---:|---:|
+| `core-msgpack-vm` | 204 | 183 | 9 | 12 (4) | 95.8115% |
+| `core-msgpack-web` | 204 | 182 | 9 | 13 (4) | 95.2880% |
+| `core-e2ee-web` | 313 | 245 | 59 | 9 (0) | 96.4567% |
+| `mcp` | 2263 | 1611 | 589 | 63 (0) | 96.2366% |
+| `mcp-cli-native` | 1162 | 794 | 327 | 41 (0) | 95.0898% |
+
+All five scores exceed the original 95% gate. Complete outcome identities match
+the independently regenerated inventories; every Dart outcome log and all 130
+clean/restored baseline logs have matching hashes and successful baseline
+completion. All selected source/test/support pins and runner/config/equivalence
+hashes match the qualified source. MCP and CLI use the same verified native
+binary from this run. No shards from another commit contribute to these totals.
+
+The original classifier counts assertion and mixed detections backed by at
+least one assertion. That classifier and score calculation are byte-identical
+to the PR #138 merge. Pure test-error and unknown detections do not become
+assertion-backed kills. The four MessagePack functional equivalences are the
+separately proven, source-bound classes recorded below; the invalid virtual
+`toList` growability waiver remains removed. The browser's current 204-candidate
+score is qualified by its current proof and logs, irrespective of similar
+numbers in the superseded 205-candidate campaign.
+
+Native RawSocket inventories contain 92 candidates per platform: 87 assertion
+kills and five compile errors. Native WAMP inventories contain 350: 260
+assertion kills and 90 compile errors. macOS and Linux both have zero survivors,
+timeouts, crashes or unclassified errors, with no native equivalence waiver.
+The reports certify their complete configured target inventories; they
+explicitly do not certify every Rust component or overall production readiness.
+Tracked native inputs and tools match the checkout. The per-run native
+Cargo.lock hash is `e669ff77735db1c1bf5d8167313bf11741b05b65884c49d9fe1e65fa2a1c7631`;
+the separate ignored local lock is not retagged as that CI input.
+
+| Artifact | ID | Verified archive SHA256 |
+|---|---:|---|
+| `mutations-mcp-complete` | 14648147235 | `77e7d2f2c43816eb718a83ff703a403f084ad996c3f851aa091e7b5d95d40209` |
+| `mutations-core-msgpack-web-complete` | 14646634742 | `9a97c25cc1b066abca86f6e529cdddfd6233bba73f592d4d1fde47e61caf2e99` |
+| `mutations-core-e2ee-web-complete` | 14647542823 | `55cae679acc58c4a87d7dd5b29d9881d9765a3fed76a18516e117c8c6b97ffd1` |
+| `mutations-core-rawsocket-macos-latest-complete` | 14643981407 | `22866a722419cfaca4eb09aaee23e91ef43dd81634d11e64ae6bbdfaf6b33a71` |
+| `mutations-core-wamp-macos-latest-complete` | 14645565164 | `b7b6b4a6899b70e0559d24d5df7a6c871584da0ea442c6e73d16710629b7f73c` |
+| `mutations-core-rawsocket-ubuntu-latest-complete` | 14644724467 | `8fcc6793af4e9599a4304a3a1df21bba204e39fe91cc42faa692b2e5199cb6c7` |
+| `mutations-core-wamp-ubuntu-latest-complete` | 14645517068 | `88b4e67286cbfe6bf798f2bb0f51f2c91b224351e1786a3fb53ae65ed1dbaf09` |
+| `mutations-mcp-cli-native-complete` | 14649005446 | `98beedae14fb6f0b33d9cc2e7c4c0a669d8e1b0ea6217284b1d91cbf776e98b0` |
+| `mutations-core-msgpack-vm` | 14633967343 | `d00b5432ad1c874918f57b99c022a0f278f61b528dfc8201aa71574a73ce9bd5` |
+
+The four manual workflow families retain the verified `8a9fbc0c` results:
+subsequent changes affect only SDK contract tests, the MCP example smoke and
+its CLI tests, and documentation. No library/native source, benchmark scenario,
+gate policy or manual workflow changes between those refs. These WAMP, kTLS
+and ObjectBox entry points do not execute the changed MCP example. New main CI,
+package dry runs and the full same-commit mutation campaign qualify the changed
+example/test support. Documentation-only follow-ups retain these source pins;
+the current PR checks provide their automatic CI and package validation.
+
+Frozen `aaabf8e7` passes complete local `bin/verify` on 2026-11-20 from
+13:45:43 to 14:08:17 UTC, including real Chrome/Dart2Wasm. All 3,192 tracked/lock
+inputs and HEAD remain unchanged, with clean status before and after the run.
+No numeric floor, workload size, repetition, timeout, queue bound, operator/test
+scope, runner label, allocator/GC/compiler default or evidence rule is relaxed.
+The separate paired Linux experiment's native TLS JSON lifecycle near-miss
+(1,925.994 versus 2,000 Mbps) remains in the historical record; successful
+normal workflow qualification is not a universal host-performance claim.
 
 ## Working record
 

@@ -1,9 +1,61 @@
 # Project State
 
-Last updated: 2026-11-20.
-Current milestone: repair WAMP and mutation diagnostics without relaxing gates.
-Active plan: [WAMP and mutation diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
-Completed plan: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
+Last updated: 2026-12-03.
+Current milestone: WAMP and mutation diagnostic repair qualified.
+Active plan: none.
+Completed plans: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md),
+[Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
+
+PR [#139](https://github.com/konsultaner/connectanum-dart/pull/139) has qualified
+source `aaabf8e7`. All seven relevant workflow families pass on their first
+attempts; their completed 2026-11-20 runs were audited again on 2026-12-03.
+Main CI passes all 55 jobs; Mutation Diagnostics passes all 101, including every
+complete Dart/native aggregate. Both external Codecov checks pass: patch
+97.1963% versus the unchanged 94.20% target and project 94.83%.
+
+| Workflow | Qualified source | Evidence |
+|---|---|---|
+| [Main CI](https://github.com/konsultaner/connectanum-dart/actions/runs/44747140624) | `aaabf8e7` | 55/55 jobs |
+| [Mutation Diagnostics](https://github.com/konsultaner/connectanum-dart/actions/runs/44747157495) | `aaabf8e7` | 101/101 jobs |
+| [Package dry runs](https://github.com/konsultaner/connectanum-dart/actions/runs/44747140580) | `aaabf8e7` | 1/1 job |
+| [WAMP diagnostics](https://github.com/konsultaner/connectanum-dart/actions/runs/44727980355) | `8a9fbc0c` | 8 scenarios / 117 workloads |
+| [WAMP benchmarks](https://github.com/konsultaner/connectanum-dart/actions/runs/44727976477) | `8a9fbc0c` | Default profiles pass; original optional campaign condition unchanged |
+| [kTLS validation](https://github.com/konsultaner/connectanum-dart/actions/runs/44727983950) | `8a9fbc0c` | Strict flags and kernel validation pass |
+| [ObjectBox](https://github.com/konsultaner/connectanum-dart/actions/runs/44727988866) | `8a9fbc0c` | All three platforms pass |
+
+The complete original 95% assertion gates pass: MessagePack VM 95.8115%,
+MessagePack browser 95.2880%, E2EE browser 96.4567%, MCP 96.2366%, and native CLI
+95.0898%. All candidate inventories, source/test/support pins, outcome-log
+hashes and 130 clean/restored baseline logs are verified. The original mixed
+assertion policy is unchanged. Four valid source-bound MessagePack functional
+equivalences remain; the invalid virtual `toList` growability waiver is removed.
+The configured native RawSocket/WAMP inventories have zero survivors, timeouts,
+crashes or unclassified errors on both macOS and Linux. Their scope is not
+presented as whole-component production certification.
+
+Frozen `aaabf8e7` passes complete `bin/verify` on 2026-11-20 from 13:45:43 to
+14:08:17 UTC, including real Chrome/Dart2Wasm, with all 3,192 tracked/lock input
+hashes and HEAD unchanged and clean status before/after. The SDK adapter has
+225/225 measured executable lines covered; its seven new contract groups bring
+the combined WebSocket suite to 61 passing cases. Four deterministic polling
+regressions and 129 real native CLI integration cases protect the smoke fix.
+
+The manual WAMP/kTLS/ObjectBox results qualify unchanged library/native sources,
+scenario/gate files and entry points. The later follow-up changes SDK contract
+tests, the MCP example/CLI support and documentation; new main CI, publishing
+dry runs and the complete same-commit mutation campaign cover that support.
+Documentation-only follow-ups preserve the qualified executable source and
+are checked through the PR's current automatic CI and package checks.
+
+No numeric floor, mutation scope, test set, workload, repetition, deadline,
+queue bound, runtime default or evidence rule is relaxed. The separate paired
+Linux experiment retains its native TLS JSON lifecycle near-miss (1,925.994
+versus the original 2,000-Mbps floor); the normal diagnostic workflow passes all
+eight scenarios / 117 workloads. No universal host-performance claim is made.
+See the completed plan for full scores, archive hashes and the qualification
+boundaries. Historical incomplete/cancelled campaigns remain below as history.
+
+## Historical diagnostic checkpoints
 
 At `8a9fbc0c`, all 55 main CI jobs, both WAMP workflows, strict kTLS,
 three-platform ObjectBox and package dry runs pass. Complete WAMP diagnostics
@@ -15,8 +67,7 @@ including real Chrome/Dart2Wasm; all 3,192 tracked/lock inputs and HEAD remain
 unchanged, with clean status before and after. Its `bin/test-fast` also passes.
 
 The complete mutation run exposes another blocker in MCP shard 17: its restored
-baseline receives a publisher-only event batch before the expected service
-event, causing one shared example smoke failure and 122 cascading CLI failures.
+baseline returns a nonempty batch without the expected service event, causing one shared example smoke failure and 122 cascading CLI failures.
 The polling helper now waits for the caller's original expected event within
 exactly the same twenty polls and 25-ms delays. The original queue-overflow
 checks, transport routing and postconditions remain intact. A deterministic
