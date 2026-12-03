@@ -1,6 +1,6 @@
 # WAMP and Mutation Diagnostic Repair
 
-Status: active — integrated kernel fixture final qualification, 2026-12-03.
+Status: active — mixed ARM64 gateway hardware qualification, 2026-12-03.
 Qualification audited: 2026-12-03.
 Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
@@ -29,6 +29,69 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Repair new JSON tests' non-assertion failure paths without changing the classifier.
 - [x] Reproduce and repair MQTT complete-frame waits without changing runtime or deadlines.
 - [x] Qualify a fresh-current-source kernel fixture within the original MCP budgets.
+- [ ] Qualify the mixed ARM64 gateway runner hardware with the original numerical budgets.
+
+## Mixed ARM64 gateway runner blocker — 2026-12-03
+
+Fresh CI 47183610627 on `7e941941` fails gateway shards 13/16 and 14/16 at
+the exact CPU-signature guard, before workload execution. Actual shard-14
+artifact 15769231026 SHA256 is
+`4d0f361d02ba028e15abf0a9b37748637142fb39cd49b57b4c40abad76551157`.
+It identifies Neoverse V3 (`0x41/0xd84`, revision 1), signature
+`a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9`.
+Successful same-run shard 1 artifact 15768633978 SHA256 is
+`b55f0009064dfc8d5a61937c8d6327df99ce829ad9fb9bb3bff9e979e8023a50`.
+It identifies Neoverse N2 (`0x41/0xd49`, revision 0), signature
+`03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f`,
+matching the committed hardware reference. Both have four ARM64 CPUs. Replaying
+the original hardware check with the actual failing environment reproduces the
+same exception. No throughput/latency/CPU/memory result exists for the failed
+shards; this is not evidence that either CPU meets the other's budgets.
+
+Keep the hardware guard and every original numerical/workload/deadline setting.
+Investigate explicit original-reference-bound qualification on the actual host;
+do not normalize away real CPU changes or add unproven acceptable signatures.
+The separate full mutation campaign remains active and must still complete.
+All six regular MCP-library shards and their aggregate are green, but they are
+library tests without the native router fixture. Only the native MCP/CLI
+diagnostic campaign can qualify that repaired fixture. The original frozen
+local `bin/verify` pass remains valid for `7e941941`; new source changes require
+new verification.
+
+The VM coverage job 144530658235 separately fails at 851/853 gateway lines:
+`NativeTransportRuntime._trySendOwnedMessage` allocation failure (4108) and
+pre-transfer fill-failure release (4125). Keep its original complete-line gate.
+A private C shim links to the real native library, replacing only the owned
+allocator/free/send ABI and retaining every other actual binding. Four passing
+tests verify NULL allocation, exact original fill exception, exact-once cleanup,
+and successful/rejected send consumption with pointer/length, byte and copy
+counters. The real runtime code is unchanged; focused LCOV records one hit on
+each original missing line. This focused local result is not the final hosted
+coverage qualification.
+
+After a fresh passing `bin/test-fast`, the two reviewed test-only files are
+integrated. The C fixture matches every original Int32 ABI signature exactly;
+all 45 combined native-runtime/error-path cases pass. New complete frozen
+verification and hosted Linux coverage remain required.
+
+The private V3 qualification retains the original numerical budget unchanged
+and compares fixed original server/native source `de06a4d1` against current
+programs. Control `6f02182f` overlays only the current benchmark harness; its
+original dependency manifest and all server/native sources are retained. Both
+normal and retention executables compile with SDK 3.14. The same current Python
+peers and compiler function code serve both phases; only the compiler's source
+workspace changes. Record the actual harness identity separately from the
+compiled program identity and preserve both native artifacts' original manifests
+and dependency locks. The controller freezes tracked sources, package graphs and
+locks, verifies every original metric and preserves partial/error records.
+
+Identity-only host selection happens before any workload. An unavailable V3
+host provides no qualification, and neither does a partial profile subset. All
+16 original partitions / 32 profiles require complete reference/current pairs.
+The private effective CPU identity and outer investigation deadline are never
+ported; original production budgets/deadlines and unknown-CPU rejection stay in
+force. A static separate V3 qualification is conditional on complete audited
+evidence; no new CPU is admitted yet.
 
 ## Further MCP baseline deadline — 2026-12-03
 
@@ -79,8 +142,10 @@ The exact reviewed implementation is integrated after a passing complete
 development dependency and declared mutation support file are ported. The private
 profiler and diagnostic-workflow override are excluded. [Research notes](../research/2026-12-03-mcp-fixture-kernel.md)
 record the API, process ownership, controls and error provenance. Fresh complete
-verification, main CI/Codecov/package checks and full 101-job mutation campaign
-are still required. No runtime, original test, inventory operator or limit changes.
+verification now passes on `7e941941` from 19:19:21 to 19:41:46 UTC with actual
+Chromium/Dart2Wasm, all 3,201 inputs and HEAD unchanged, and clean status before
+and after. Main CI/Codecov and the full 101-job mutation campaign still require
+completion. No runtime, original test, inventory operator or limit changes.
 
 ## MQTT complete-frame synchronization — 2026-12-03
 

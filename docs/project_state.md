@@ -1,9 +1,43 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: qualify the integrated fresh-kernel MCP fixture with unchanged budgets.
+Current milestone: qualify the mixed ARM64 gateway runner hardware without weakening budgets.
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
+
+Current CI on `7e941941` is not qualified. Gateway regression shards 13 and 14
+fail their original exact CPU-signature guard before any workload. Actual
+artifacts identify Neoverse V3 (`0x41/0xd84`, revision 1), signature
+`a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9`.
+The successful same-run shard 1 identifies Neoverse N2 (`0x41/0xd49`, revision 0),
+whose signature matches the committed reference. Both expose four ARM64 CPUs.
+The guard failure is reproduced from the real artifact; removing CPU fields or
+admitting an unmeasured CPU is not a repair. Keep all original numerical limits
+and require explicit reference-bound hardware qualification. The full mutation
+campaign continues independently. All six regular `mcp-library` shards and their
+aggregate pass; they do not exercise the native router fixture and cannot
+qualify the still-pending native MCP/CLI diagnosis. PR #139 remains draft.
+
+The same CI run also fails the unchanged gateway coverage gate at 851/853 lines:
+native runtime lines 4108 and 4125 lack allocation-failure / fill-failure cleanup
+coverage. Four isolated real-FFI tests now verify allocation rejection, exact-once
+cleanup and successful/rejected ownership transfer without changing production
+code. Focused local LCOV hits both original missing lines. The reviewed test-only
+change is integrated after a fresh passing `bin/test-fast`; all 45 combined
+native-runtime and new error-path tests pass. Full frozen verification and hosted
+coverage remain required.
+
+A private hardware qualification compares the original server/native program
+sources from `de06a4d1` with current programs, using the same current benchmark
+and Python-peer harness in both phases. Private control `6f02182f` changes only
+the benchmark harness and retains the original dependency manifest; both normal
+and retention executables compile with SDK 3.14. Actual original/current native
+artifacts retain their own source/dependency provenance. All original numerical
+budgets, counts and per-phase deadlines stay fixed. The private CPU-identity
+override is measurement setup only and is not ported to the repair branch.
+Only complete reference/current pairs for all 32 profiles can support a separate
+V3 qualification. Partial results, unavailable-host attempts and private workflow
+successes cannot qualify canonical CI or admit an unmeasured CPU.
 
 The production program inputs match investigation source `fac0d2ef` exactly;
 the subsequent assertion and MQTT synchronization repairs change only test modules.
@@ -105,7 +139,10 @@ original 45-second command budget. Source controls also pass on this host and
 do not override the previous failure. Verified artifact 15764240734 SHA256 is
 `f309f24101f1bc5b4d302c8717bb49c729eaee184a545f03e87a4ec27d2d1d67`.
 The reviewed helper is integrated; private profiling workflows/scripts are not.
-Fresh complete verification, CI/Codecov and all 101 mutation jobs remain pending.
+Quiet complete verification on `7e941941` passes from 19:19:21 to 19:41:46 UTC,
+including actual Chromium/Dart2Wasm, all 3,201 captured inputs and HEAD unchanged,
+with clean status before and after. CI/Codecov and the complete 101-job mutation
+campaign remain pending; no partial hosted result qualifies the branch.
 
 Earlier automatic CI on documentation commit `9a130607`
 ([run 47100886204](https://github.com/konsultaner/connectanum-dart/actions/runs/47100886204))
