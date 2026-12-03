@@ -6001,6 +6001,16 @@ pub extern "C" fn ct_test_clear_messages() -> c_int {
     SUCCESS
 }
 
+#[cfg(feature = "ffi-test")]
+static TEST_BORROWED_WAMP_SEND_COPIED_BYTES: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(0);
+
+#[cfg(feature = "ffi-test")]
+#[no_mangle]
+pub extern "C" fn ct_test_borrowed_wamp_send_copied_bytes() -> u64 {
+    TEST_BORROWED_WAMP_SEND_COPIED_BYTES.load(Ordering::Relaxed)
+}
+
 #[no_mangle]
 pub extern "C" fn ct_send_message(
     connection_id: c_int,
@@ -6018,7 +6028,10 @@ pub extern "C" fn ct_send_message(
             return ERR_INVALID_ARGUMENT;
         }
         let slice = unsafe { std::slice::from_raw_parts(payload_ptr, payload_len as usize) };
-        Bytes::copy_from_slice(slice)
+        let payload = Bytes::copy_from_slice(slice);
+        #[cfg(feature = "ffi-test")]
+        TEST_BORROWED_WAMP_SEND_COPIED_BYTES.fetch_add(payload_len as u64, Ordering::Relaxed);
+        payload
     };
     match send_wamp_message(connection_id, payload) {
         Ok(()) => SUCCESS,
