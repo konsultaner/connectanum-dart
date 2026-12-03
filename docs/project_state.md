@@ -1,11 +1,22 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: repair remaining WAMP throughput, MCP startup and HTTP/3 CI regressions.
+Current milestone: qualify the integrated WAMP and mutation diagnostic repairs.
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
-Current blocker (2026-12-03): automatic CI on documentation commit `9a130607`
+Current qualification checkpoint (2026-12-03): integrated executable sources
+`455351b8` include segmented WAMP JSON parsing, bounded active TLS record-buffer
+reuse, MCP startup regressions and h2/http dependency compatibility fixes.
+Regular WAMP profiles, strict kTLS and ObjectBox on all three platforms pass
+on that exact source. Canonical WAMP diagnostics execute all 117 workloads but
+fail eleven fragmentation throughput findings; their original 2,000-Mbps floors
+remain unchanged. The artifact is retained below. The fresh native MQTT receipt
+passes all original 979 statements. The complete mutation campaign, automatic
+CI/Codecov and quiet frozen-input `bin/verify` still require current-source
+qualification, and the WAMP performance blocker remains. PR #139 stays draft.
+
+Earlier automatic CI on documentation commit `9a130607`
 ([run 47100886204](https://github.com/konsultaner/connectanum-dart/actions/runs/47100886204))
 fails both paused-body empty-DATA flood tests on all three original attempts.
 An isolated local reproduction changes only the ignored dependency lock from
@@ -16,10 +27,9 @@ therefore produce only 100 strikes. The fixture now consumes that allowance
 before the original 101-strike attack; h2's minimum version is 0.4.21.
 All five wire-security cases pass, and a private 100-to-101 upstream cap mutation
 is detected by both flood tests. All 435 Core cases pass with the new dependency.
-Fresh complete local/hosted qualification remains pending;
-the PR stays draft. The interrupted final local `bin/verify` is not a pass.
+The interrupted local `bin/verify` on that earlier source is not a pass.
 
-Fresh WAMP diagnosis on `d536b1d3` exposes a separate remaining performance
+Fresh WAMP diagnosis on `d536b1d3` exposed a separate performance
 blocker ([run 47105036092](https://github.com/konsultaner/connectanum-dart/actions/runs/47105036092),
 job 144248479550). All 117 workloads execute successfully; seven scenario gates
 pass. The fragmentation gate rejects only
@@ -27,32 +37,43 @@ pass. The fragmentation gate rejects only
 lifecycle 1,874.7129 Mbps against the original 2,000-Mbps floors. The verified
 artifact digest is `649d5f85e0bed84750ea11cd09039fc4ff4b58b33fb205be97a0dbfb368afaf7`.
 The failure is retained, with no faster-host retries or gate changes.
-`bin/test-fast` now completes successfully. Fresh complete `bin/verify` is
-held until this repair is concrete; the other source workflows continue.
-Regular WAMP benchmarks, strict kTLS, package checks and all three ObjectBox
-platforms already pass on `d536b1d3`. A separate investigation worktree starts
-from that exact source; it does not qualify the original full scenarios.
+`bin/test-fast` completed successfully before integration. Earlier package and
+platform successes on `d536b1d3` are historical evidence, not final qualification.
 
-The same fresh campaign exposes two further blockers: MCP shard 5 exceeds the
+The same campaign exposed two further blockers: MCP shard 5 exceeds the
 unchanged 45-second clean-baseline deadline before any mutant, and VM coverage
 rejects a valid UTF-8 HTTP/3 header value after resolving http 1.6.0. The existing
 HTTP/3 wrapper test reproduces this locally with 1.6.0; passing its value as bytes
 rather than an ASCII-only String fixes it while preserving header-name and
-control-byte validation. The targeted test now passes in the investigation tree.
+control-byte validation. The targeted test now passes in the integrated checkout.
 The MCP prebuilt-library test path now compiles the full public source directly
 in its child process; a separate canonical dart-run lifecycle regression remains.
 Same-host ABBA clean-baseline machine median improves from 23.812 to 21.875 s,
 with the original 45-second deadline and complete inventory/test set. All 309
 local CLI/evidence/lifecycle cases and both full local baselines pass. This does
-not qualify the final mutation campaign. The current native source coverage
-receipt must be freshly measured before this HTTP/3 source change is published.
+not qualify the final mutation campaign.
 The segmented JSON and bounded active TLS record-buffer candidates are now
 integrated locally, with their full throughput qualification still pending.
-Fresh macOS/Linux native coverage must regenerate the exact original 979-line
-MQTT receipt before this checkpoint is pushed. No receipt is retagged.
+Fresh macOS/Linux Cargo and all original Dart FFI coverage groups regenerate
+the exact original 979-line MQTT receipt. The Linux measurement uses the existing
+CI Rust 1.99.0 pin: Stable 1.100 omits two historical executable statement
+boundary markers, while 1.99.0 emits and covers both. No count is transplanted,
+no line is removed and each current gzip preserves the full actual report.
+Both measurements keep HEAD and captured input hashes unchanged. The verified
+Linux artifact is 15743646533, SHA256
+`34d05299f8f2f7fc0c93d5b8097b5810885a2cb88467a47f93b52d22ed05fe2c`.
 A same-host canonical AOT comparison measures a 27.24% JSON contiguous lifecycle
 improvement from segmented parsing, but its 1,770.60-Mbps
 median still misses the original 2,000-Mbps floor. This is not qualification.
+
+Integrated-source canonical WAMP diagnostics
+[47138306675](https://github.com/konsultaner/connectanum-dart/actions/runs/47138306675)
+pass seven scenario gates and fail the fragmentation gate with eleven findings.
+Native TLS JSON contiguous lifecycle is 1,340.502 Mbps, and fragmented JSON,
+MessagePack and CBOR also expose misses. Artifact 15744701894 SHA256 is
+`4fd3ca18f563eb1aacfd5512d554da12bf3df2ab88f8a41746954cf21a8adfc0`.
+The earlier candidate's full pass on a different host does not override this
+failure. Further measured source work is required; no host retry qualifies it.
 
 The following table records the historical November source qualification.
 

@@ -1469,3 +1469,69 @@ Its same six sources and exact original 979 statements remain mandatory. No
 old measurement hash will be relabelled; a subsequent receipt-only commit and
 quiet complete bin/verify precede publishing this source. Throughput candidate
 qualification and all final workflow families are still outstanding.
+
+The active-buffer investigation [47130742665](https://github.com/konsultaner/connectanum-dart/actions/runs/47130742665)
+completes successfully on unselected AMD EPYC 9V45. All four explicit original
+24-workload policies pass; both AOT shared objects are byte-identical and actual
+native map hashes match the respective frozen libraries in 25 processes per
+round. The separate canonical command passes all eight scenarios / 117 workloads
+on its first attempt. Artifact 15739195047 SHA256 is
+51c5586d875c2862029adedf3fa1ab5bb6a6d35d552e958c43465e2d6f6a680c.
+Paired rates are mixed, including regressions and substantial variation in
+unchanged controls; no uniform speedup or cross-host causal inference is claimed.
+The new [record-buffering note](../research/2026-12-03-rustls-record-buffering.md)
+documents the functional vendor change and its bounds, separately from historical
+observer-only source claims. This is not yet a final-head all-workflows pass.
+
+Integrated macOS Cargo and all original Dart FFI coverage groups pass at frozen
+455351b8, from 14:51:54 to 14:55:24 UTC. HEAD, every captured tracked/lock input
+and clean status remain unchanged. The matching Linux collection uses the exact
+same native/MCP sources and dependency lock; its completion is still pending.
+All 781 original Core MQTT statement lines still map byte-for-byte and monotonically.
+The final full 979-statement receipt awaits all four actual fresh reports.
+
+Final local advisory concerns are checked rather than accepted as findings: the
+kwargs mapping includes marker_start (the complete preceding prefix), and split/
+whitespace kwargs tests cover slice_or_copy. A u16 record length cannot be 16 MiB
+and the explicit min retains the application cap. Rust String header values are
+already UTF-8; as_bytes does not introduce invalid UTF-8. Both real startup modes
+and complete baselines already demonstrate that the explicit package map exists.
+No verified new correctness defect remains from that review.
+
+The strict receipt dry run refuses two historical Linux Core markers, 2597 and
+2605 (the surrounding let-unsafe statement boundaries). Both actual channels
+execute setsockopt at 2598–2604 (Cargo 6 / FFI 16); Rust Stable 1.100 omits the
+two DA entries entirely. Historical real reports contain both markers with
+positive hits. No proof is written, no old count is transplanted and neither
+original statement is removed. The follow-up private measurement uses Rust
+1.99.0, exactly the already-pinned main-CI toolchain, with the same source, lock,
+coverage commands and inventories. WAMP/production compiler settings are not
+changed. Its actual fresh exports must satisfy the unchanged 979-line check
+before publication. The integrated HTTP/3 and MCP/CLI/lifecycle suite passes
+all 310 cases with the newly built release library and http 1.6.0.
+
+The fresh Rust 1.99.0 Linux collection
+[47137570284](https://github.com/konsultaner/connectanum-dart/actions/runs/47137570284)
+passes Cargo and all original Dart FFI groups at frozen sources and locks,
+15:23:15–15:36:00 UTC. Both historical boundary markers are actually emitted
+and covered. Its verified artifact 15743646533 SHA256 is
+34d05299f8f2f7fc0c93d5b8097b5810885a2cb88467a47f93b52d22ed05fe2c.
+Together with the frozen integrated macOS collection it refreshes all four
+current full report archives and the exact six-file, 979-statement receipt.
+All 781 original Core statements map byte-for-byte; no count is fabricated,
+no line is removed and historical unchanged-source channels stay unchanged.
+
+Integrated source 455351b8 passes regular WAMP profiles
+[47138326874](https://github.com/konsultaner/connectanum-dart/actions/runs/47138326874),
+strict kTLS [47138314436](https://github.com/konsultaner/connectanum-dart/actions/runs/47138314436)
+and all three ObjectBox platforms
+[47138321065](https://github.com/konsultaner/connectanum-dart/actions/runs/47138321065).
+Its canonical WAMP diagnostics
+[47138306675](https://github.com/konsultaner/connectanum-dart/actions/runs/47138306675)
+execute all 117 workloads but fail eleven fragmentation throughput findings;
+the other seven scenario gates pass. Artifact 15744701894 SHA256 is
+4fd3ca18f563eb1aacfd5512d554da12bf3df2ab88f8a41746954cf21a8adfc0.
+Native TLS JSON contiguous lifecycle is 1,340.502 Mbps against the unchanged
+2,000-Mbps floor. Fragmented JSON, MessagePack and CBOR also miss floors.
+The earlier different-host full pass does not override this failure. Further
+measured source work is needed; no retry-to-green or host selection is used.
