@@ -79,7 +79,9 @@ jobs:
           library="$(python3 tool/ci_native_artifact.py prepare --directory ../current-native)"
           export CONNECTANUM_NATIVE_LIB="$library"
           dart pub get
-          dart test packages/connectanum_router/test/native/owned_send_failure_test.dart --reporter expanded
+          dart test packages/connectanum_router/test/native/owned_send_failure_test.dart \
+            packages/connectanum_router/test/native/native_runtime_test.dart \
+            --concurrency=1 --reporter expanded
       - name: Prepare the same pinned independent MQTT peers for both programs
         run: |
           set -euo pipefail
