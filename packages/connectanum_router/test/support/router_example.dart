@@ -329,7 +329,7 @@ class RouterExample {
 
   Uri endpoint(String route) => address!.replace(path: route);
 
-  static Future<RouterExample> start() async {
+  static Future<RouterExample> start({bool useDartRun = false}) async {
     final native = resolveOrBuildNativeLib();
     if (native == null) {
       throw StateError('Native library is required for CLI integration tests.');
@@ -345,7 +345,14 @@ class RouterExample {
     }
     final fixture = RouterExample(
       await Process.start(Platform.resolvedExecutable, [
-        'run',
+        if (useDartRun)
+          'run'
+        else ...[
+          // The tests already supply an explicit native library. Compile
+          // the public source in this child without rebuilding package hooks.
+          '--disable-dart-dev',
+          '--packages=${root.path}/.dart_tool/package_config.json',
+        ],
         'packages/connectanum_router/example/router_hosted_mcp.dart',
         File(native).absolute.path,
       ], workingDirectory: root.path),

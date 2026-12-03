@@ -68,6 +68,21 @@ No production Rust statement or benchmark/gate configuration changes.
 Fresh complete local/hosted qualification remains required. The November
 results below remain historical, source-qualified evidence.
 
+
+Fresh WAMP diagnosis on `d536b1d3` exposes a separate remaining performance
+blocker ([run 47105036092](https://github.com/konsultaner/connectanum-dart/actions/runs/47105036092),
+job 144248479550). All 117 workloads execute successfully; seven scenario gates
+pass. The fragmentation gate rejects only
+`websocket_tls_pubsub_json_4m_native_contiguous`: data 1,974.9482 Mbps and
+lifecycle 1,874.7129 Mbps against the original 2,000-Mbps floors. The verified
+artifact digest is `649d5f85e0bed84750ea11cd09039fc4ff4b58b33fb205be97a0dbfb368afaf7`.
+The failure is retained, with no faster-host retries or gate changes.
+`bin/test-fast` now completes successfully. Fresh complete `bin/verify` is
+held until this repair is concrete; the other source workflows continue.
+Regular WAMP benchmarks, strict kTLS, package checks and all three ObjectBox
+platforms already pass on `d536b1d3`. A separate investigation worktree starts
+from that exact source; it does not qualify the original full scenarios.
+
 ## Original evidence
 
 Merge `0a3d96e6` passes all 55 mandatory CI jobs, all sixteen gateway shards,
@@ -1311,3 +1326,146 @@ artifact 14598164101 has SHA256
 `950d510cb95c3fbdbed983e9d24395e8df4d32f2d12e2d6e84f1883ebda1fdea`.
 These profiles do not qualify throughput gates; investigation and final full
 workflow verification remain outstanding.
+
+
+### Further December blockers and isolated investigations
+
+The D536 VM coverage job 144260045722 passes both repaired h2 security tests,
+then fails the existing HTTP/3 UTF-8 header contract. http 1.6.0, released
+1 December, [changes String header-value conversions to ASCII only](https://raw.githubusercontent.com/hyperium/http/v1.6.0/CHANGELOG.md).
+Changing only the ignored local lock from 1.5.0 to 1.6.0 reproduces the failure.
+The native test helper now supplies existing UTF-8 value bytes to HeaderValue;
+the focused real Dart wrapper passes with the same invalid-name/control-byte
+checks and original payload cases. No dependency downgrade is used.
+
+MCP shard 5 (144249572171) times out in its unmutated baseline: 1,285 tests start,
+1,284 complete without assertion failures, while public-example startup consumes
+13.898 seconds and the full CLI suite reaches 38.232 seconds after cold startup.
+The global deadline remains 45 seconds. Instrumented private startup diagnostics
+will identify the critical path before any production change.
+
+The canonical AOT, same-host ABBA JSON parsing comparison (47111800695) improves
+contiguous TLS JSON lifecycle median from 1,391.54 to 1,770.60 Mbps (+27.24%).
+The complete 117-workload run still rejects eleven fragmentation metrics on the
+AMD EPYC 7763 host. Its original floors, workloads and failures are retained.
+The ABBA helper omitted the explicit throughput policy, so its successful default
+counter checks are not throughput passes. Further matched runs apply that exact
+policy. Artifact 15723558713 has SHA256
+48e62e8c607a8d7a2617144b3854ec150d8b4ddc81f539567caa4157d1e4ae1d.
+A bounded rustls application-record read hint reproduces five 4-KiB socket reads
+before repair and two after, preserving initial reads, handshake behavior and
+the 18,437-byte application buffer bound. Three focused regressions pass; actual
+throughput and complete final-source coverage remain pending.
+
+The corrected private MCP trace run [47122322244](https://github.com/konsultaner/connectanum-dart/actions/runs/47122322244)
+passes both clean and restored baselines within the original deadline, but has
+little cold-start margin: clean machine time 37.361 s, public-example setup
+13.361 s, of which main and all selfsmokes take 3.007 s. Restored machine time is
+31.590 s. Artifact 15730567263 SHA256 is
+0c24ace1cfb7cbeae7030ceeb85fb75d67fc1ae36993a9cff4f5abd1ea472967.
+The earlier private trace run rejected an invalid baseline-only plus shard
+invocation before any tests; it provides no startup evidence and is not qualified.
+
+The SDK's [Dart 3.14 run command](https://raw.githubusercontent.com/dart-lang/sdk/3.14.0/pkg/dartdev/lib/src/commands/run.dart)
+performs package and native-hook preparation before executing the source. Its
+[command parser](https://raw.githubusercontent.com/dart-lang/sdk/3.14.0/runtime/bin/main_options.cc)
+handles disable-dart-dev in the launcher rather than passing it as a VM tuning
+option. A candidate test-helper path invokes the same public source directly
+with the existing prebuilt native library and explicit workspace package config.
+Source compilation, the OS process, every public selfsmoke, readiness, shutdown,
+20-second startup guard and 45-second mutation budget remain. The original
+canonical dart-run lifecycle path remains an explicit separate regression; both
+paths and the full CLI/evidence tests pass all 309 cases locally. A same-host
+ABBA comparison is pending. No AOT snapshot, precompilation or shared interpreter
+is introduced. Local advisory review is verified against the actual passing
+source runs; its package-resolution warning is handled explicitly, and its
+claimed 10-second startup guard is incorrect (the original guard is 20 seconds).
+The HTTP pooling hypothesis is rejected before production changes: the original
+zero-idle client already reuses the observed connection. Its settings stay intact.
+
+The obsolete D536 automatic CI run is cancelled after preserving its real
+HTTP/3 failure and confirming the isolated byte-value repair. Its still-running
+jobs occupied hosted concurrency needed for the paired MCP investigation.
+Cancellation is not a pass; final complete CI remains mandatory on repaired source.
+
+The bounded TLS read-hint comparison [47122667738](https://github.com/konsultaner/connectanum-dart/actions/runs/47122667738)
+is complete and not qualified: all 117 workloads execute, six scenario gates pass,
+three lifecycle metrics remain below 2,000 Mbps. They are native TLS JSON 4-KiB
+fragmentation 1,988.411, native TLS CBOR fragmentation 1,891.223 and buffered Dart
+WebSocket JSON file transfer 1,910.573 Mbps. All original policies are applied.
+The Intel Xeon Platinum 8370C host's canonical AOT ABBA medians show TLS fragmented
+JSON +8.13%, CBOR +3.63%; other cases vary in both directions. No universal gain
+or all-green claim follows. Artifact 15732750253 SHA256 is
+cd6d9393afa93c1a5f528a1ac7c67a1288af5cb383f1864146cce846b2b84c53.
+The next unqualified profile uses the default automatically built AOT worker and only these
+three exact original workloads, keeping every parameter. It does not replace the
+required subsequent full 117-workload qualification.
+
+The MCP [same-host ABBA run 47124010333](https://github.com/konsultaner/connectanum-dart/actions/runs/47124010333)
+completes all four clean/restored baseline pairs. Original invocation clean-machine
+median is 23.812 s; direct-source median is 21.875 s (-1.937 s, -8.13%). Warm
+restored medians vary 20.174 vs 20.824 s, so no universal speedup is claimed.
+All fifteen mutation source hashes, test hashes, runner/config, 2,263 candidates
+and the native binary are identical; only the declared startup support hash
+changes. The 45-second execution deadline and concurrency two remain. Historical
+final AAAB evidence also contains exactly 2,263 MCP candidates; 2,308 belongs to
+an earlier checkpoint, not a required current inventory that has been removed.
+Artifact 15731784901 SHA256 is
+d76cbef31110162dbd2fe44117efec2ec1be745730f583649e73a9ad72bce546.
+The helper and explicit canonical lifecycle regression are selected, with no
+private tracing or investigation workflow/tool in the PR. Missing-library calls
+through both entry paths return the same exit 64 and loader diagnostic. The
+full current-source mutation campaign and final quiet verification remain required.
+
+Audit correction: the December WAMP comparison helpers omitted an explicit worker
+argument, which selects automatic AOT compilation, not source execution. Actual
+logs for all four ABBA rounds and all eight canonical scenarios confirm that
+mode. Earlier December source-mode descriptions are corrected above. The default
+worker mode and all policies were unchanged; these remain genuine failed
+canonical AOT investigations. Each ABBA round rebuilt its worker from identical
+Dart sources/default compiler settings. The receipt froze sources, libraries and
+driver, but not those temporary generated bundles, so it is advisory performance
+evidence rather than an identical-worker-binary proof. Future native comparisons
+freeze one common AOT bundle per side and verify the actual embedded libraries
+and runtime override as well. The pending three-workload CPU run also uses the
+canonical automatically built AOT worker.
+
+The obsolete D536 mutation campaign is cancelled after preserving its known clean
+baseline timeout and completed artifacts. The selected startup change has both
+paired hosted and real local contract evidence. A subsequent complete 101-job
+campaign on repaired source remains required; no score is inferred from cancelled
+shards. This also frees hosted concurrency for remaining performance diagnosis.
+
+The refined fixed-AOT CPU profile (47127622588) excludes worker compilation and
+keeps its complete bundle frozen. Artifact 15734875463 SHA256 is
+262b205047ab2973eedf9a9777e103248df42d4f567f73c877107c1aa34e9429.
+The preceding automatically built profile (47126078929, artifact 15732563565,
+SHA256 adb7a25c29f60f5730a2c7a15ce81b97975b2ea4a6c50c40b69d3582ed5daade)
+includes compiler samples and must not attribute those to the data path. These
+are CPU investigations, not green throughput qualification.
+
+A further TLS buffer-reuse regression fails before change (3 pass / 1 fail):
+a second active 16-KiB record still receives a 4-KiB destination. The candidate
+reuses the existing bounded allocation while reads make progress, then shrinks
+to the original 4 KiB on EOF/error when no partial bytes remain. Initial reads,
+partial-record preservation, both original buffer caps and post-handshake shrink
+remain. All four regressions, 247 Rustls, 14 Tokio-Rustls, 446 Core, 318 FFI and
+four integration cases pass. The original source provenance guard passes.
+Advisory concerns are checked against source: resize to a smaller length does
+not zero data; shrink_to remains necessary to release capacity. The original
+code also retained allocation after discard until the next read, so adding
+shrink in discard would undo active reuse rather than preserve an old invariant.
+The pending/error path is the unchanged Tokio adapter's actual idle signal.
+A same-host paired comparison with frozen AOT bundles and observed native-library
+map hashes precedes any selection; no idle-memory or workload bound is enlarged.
+
+The integrated local checkpoint now includes the isolated HTTP/3 byte-value fix,
+MCP startup helper/canonical lifecycle regression, segmented JSON parsing/tests
+and bounded active TLS buffer reuse/tests. Only production sources, regressions
+and provenance hashes are copied; private workflows, profiling, trace prints and
+matched helpers remain outside the PR. The current checked-in MQTT receipt is
+intentionally pending replacement from fresh real macOS/Linux measurements.
+Its same six sources and exact original 979 statements remain mandatory. No
+old measurement hash will be relabelled; a subsequent receipt-only commit and
+quiet complete bin/verify precede publishing this source. Throughput candidate
+qualification and all final workflow families are still outstanding.

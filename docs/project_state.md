@@ -1,10 +1,9 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: repair newly reproduced h2 0.4.21 CI regression.
+Current milestone: repair remaining WAMP throughput, MCP startup and HTTP/3 CI regressions.
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
-Completed plans: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md),
-[Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
+Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
 Current blocker (2026-12-03): automatic CI on documentation commit `9a130607`
 ([run 47100886204](https://github.com/konsultaner/connectanum-dart/actions/runs/47100886204))
@@ -19,6 +18,42 @@ All five wire-security cases pass, and a private 100-to-101 upstream cap mutatio
 is detected by both flood tests. All 435 Core cases pass with the new dependency.
 Fresh complete local/hosted qualification remains pending;
 the PR stays draft. The interrupted final local `bin/verify` is not a pass.
+
+Fresh WAMP diagnosis on `d536b1d3` exposes a separate remaining performance
+blocker ([run 47105036092](https://github.com/konsultaner/connectanum-dart/actions/runs/47105036092),
+job 144248479550). All 117 workloads execute successfully; seven scenario gates
+pass. The fragmentation gate rejects only
+`websocket_tls_pubsub_json_4m_native_contiguous`: data 1,974.9482 Mbps and
+lifecycle 1,874.7129 Mbps against the original 2,000-Mbps floors. The verified
+artifact digest is `649d5f85e0bed84750ea11cd09039fc4ff4b58b33fb205be97a0dbfb368afaf7`.
+The failure is retained, with no faster-host retries or gate changes.
+`bin/test-fast` now completes successfully. Fresh complete `bin/verify` is
+held until this repair is concrete; the other source workflows continue.
+Regular WAMP benchmarks, strict kTLS, package checks and all three ObjectBox
+platforms already pass on `d536b1d3`. A separate investigation worktree starts
+from that exact source; it does not qualify the original full scenarios.
+
+The same fresh campaign exposes two further blockers: MCP shard 5 exceeds the
+unchanged 45-second clean-baseline deadline before any mutant, and VM coverage
+rejects a valid UTF-8 HTTP/3 header value after resolving http 1.6.0. The existing
+HTTP/3 wrapper test reproduces this locally with 1.6.0; passing its value as bytes
+rather than an ASCII-only String fixes it while preserving header-name and
+control-byte validation. The targeted test now passes in the investigation tree.
+The MCP prebuilt-library test path now compiles the full public source directly
+in its child process; a separate canonical dart-run lifecycle regression remains.
+Same-host ABBA clean-baseline machine median improves from 23.812 to 21.875 s,
+with the original 45-second deadline and complete inventory/test set. All 309
+local CLI/evidence/lifecycle cases and both full local baselines pass. This does
+not qualify the final mutation campaign. The current native source coverage
+receipt must be freshly measured before this HTTP/3 source change is published.
+The segmented JSON and bounded active TLS record-buffer candidates are now
+integrated locally, with their full throughput qualification still pending.
+Fresh macOS/Linux native coverage must regenerate the exact original 979-line
+MQTT receipt before this checkpoint is pushed. No receipt is retagged.
+A same-host canonical AOT comparison measures a 27.24% JSON contiguous lifecycle
+improvement from segmented parsing, but its 1,770.60-Mbps
+median still misses the original 2,000-Mbps floor. This is not qualification.
+
 The following table records the historical November source qualification.
 
 PR [#139](https://github.com/konsultaner/connectanum-dart/pull/139) has qualified
@@ -489,3 +524,8 @@ the standard fused UTF-8/JSON decoder; all 1,895 binding cases pass on VM and
 Chrome/Wasm, including malformed-input and owned-value controls. The microbench
 shows lower decode cost but hosted WAMP budgets remain unqualified. PR #139
 remains draft pending full final-head workflows and quiet bin/verify.
+
+The obsolete D536 automatic CI run is cancelled after preserving its real
+HTTP/3 failure and confirming the isolated byte-value repair. Its still-running
+jobs occupied hosted concurrency needed for the paired MCP investigation.
+Cancellation is not a pass; final complete CI remains mandatory on repaired source.

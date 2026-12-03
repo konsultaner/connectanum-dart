@@ -2320,7 +2320,7 @@
     },
     "rustls/src/msgs/deframer/buffers.rs": {
       "upstream_sha256": "48bb18eff4e5859ec56aba8910488a791457afabc79feba0b09375e11bcca459",
-      "sha256": "2ba8716d92d3bfe1f098f9de3cd70525c50b08e98ed6c444fcf7766adce5a426"
+      "sha256": "0d06bbf369de5f02f06c2eac3ec7b42808f2d557aebae2bdd1dfa3c7f5191c6c"
     },
     "rustls/src/msgs/deframer/handshake.rs": {
       "upstream_sha256": "8b72e2864ef0de161b47c23c1c7bd50d4d39c2354813be920af66f13139b638d",

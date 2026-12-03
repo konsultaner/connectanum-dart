@@ -6009,12 +6009,16 @@ async fn handle_websocket_message(
         }
         CompletedWebSocketMessage::Segmented { segments, len } => match serializer {
             rawsocket::Serializer::Json => {
-                let payload =
-                    CompletedWebSocketMessage::Segmented { segments, len }.into_bytes(buffer_pool);
-                if std::str::from_utf8(payload.as_ref()).is_err() {
-                    return Err("websocket text frame payload is not valid UTF-8".into());
+                if let Some(parsed) = wamp::try_parse_segmented_json(&segments) {
+                    Ok(parsed)
+                } else {
+                    let payload = CompletedWebSocketMessage::Segmented { segments, len }
+                        .into_bytes(buffer_pool);
+                    if std::str::from_utf8(payload.as_ref()).is_err() {
+                        return Err("websocket text frame payload is not valid UTF-8".into());
+                    }
+                    wamp::parse_message(serializer, payload)
                 }
-                wamp::parse_message(serializer, payload)
             }
             _ => wamp::parse_message_segments(serializer, segments),
         },
@@ -7332,6 +7336,8 @@ mod rawsocket_writer_tests;
 #[cfg(test)]
 mod websocket_writer_tests;
 
+#[cfg(test)]
+mod tls_record_read_tests;
 #[cfg(test)]
 mod websocket_read_buffer_tests;
 
