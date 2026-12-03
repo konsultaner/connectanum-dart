@@ -5,6 +5,18 @@ Current milestone: complete MCP overflow repair and mixed ARM64 hardware qualifi
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
+New blocking result: fresh WAMP diagnostics 47215070339 on `6396224e`
+completes all eight scenarios but fails one unchanged performance gate.
+`websocket_file_json_64m_dart_buffered` reaches lifecycle throughput 1,943.424
+Mbit/s against the original 2,000 floor. Its four 64-MiB transfers complete
+correctly; runtime and all other scenario gates pass. Artifact 15781121232
+SHA256 is `9986df822f08cc41cbce28bbc438333281ff28f55fb4ef921fe4efa928a388d8`.
+Investigate and reproduce the shipped buffered JSON/WebSocket path; do not lower
+the floor, change timing boundaries, reduce transfers or retry until green.
+Both old and new artifacts report 357,925,804 client fragment-coalescing copy
+bytes for this case. That observation is a lead, not a proven regression cause.
+PR #139 remains draft; the earlier runtime carry does not qualify this failure.
+
 Latest verification: complete quiet `bin/verify` succeeds on `6396224e`
 from 22:06:39 to 22:28:59 UTC, including actual Chromium/Dart2Wasm. All 3,204
 captured inputs and HEAD remain unchanged; status is clean before and after.

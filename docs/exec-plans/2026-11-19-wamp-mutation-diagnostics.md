@@ -1,6 +1,6 @@
 # WAMP and Mutation Diagnostic Repair
 
-Status: active — MCP overflow repair and mixed ARM64 hardware qualification, 2026-12-03.
+Status: active — buffered JSON/WebSocket file throughput and ARM64 qualification, 2026-12-03.
 Qualification audited: 2026-12-03.
 Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
@@ -31,6 +31,27 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Qualify a fresh-current-source kernel fixture within the original MCP budgets.
 - [x] Reproduce and synchronize MCP overflow delivery before the first destructive poll.
 - [ ] Qualify the mixed ARM64 gateway runner hardware with the original numerical budgets.
+
+## Fresh buffered JSON/WebSocket file-throughput blocker — 2026-12-03
+
+WAMP diagnostics 47215070339 / job 144642324991 on `6396224e` fails the original
+`websocket_file_json_64m_dart_buffered` lifecycle floor: 1,943.424 < 2,000 Mbit/s.
+All eight scenario commands exit zero; seven scenario gates pass and this file
+scenario has one finding among its 38 checked workloads. All four 64-MiB
+transfers complete correctly, with the original 4-MiB chunk size and concurrency
+one. Artifact 15781121232 SHA256 is
+`9986df822f08cc41cbce28bbc438333281ff28f55fb4ef921fe4efa928a388d8`.
+The complete actual job log SHA256 is
+`12fda3bfa2b2a3183f2cd18b6bb4ece8a2613055d18b929939f712e6fb1eb0c6`.
+
+Preserve the 2,000 floor and every workload/timing/evidence rule. Reproduce the
+shipped buffered path before changing behavior. Old source `28379388` reports
+956 ms lifecycle / 649.006 ms data time; this run reports 1,105 / 811.998 ms.
+Both report exactly 357,925,804 client WebSocket fragment-coalescing copy bytes.
+This identifies a concrete optimization lead; it does not prove a cross-host
+regression or justify selecting a warmer/higher-throughput retry. Local log
+triage correctly identifies one performance finding; its suggested warm retry
+is not accepted as a repair. Fresh complete canonical evidence remains required.
 
 ## Current verification checkpoint — 2026-12-03
 
