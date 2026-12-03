@@ -1,6 +1,6 @@
 # WAMP and Mutation Diagnostic Repair
 
-Status: active — h2 0.4.21 follow-up reproduced 2026-12-03.
+Status: active — strict native JSON test-assertion evidence repair, 2026-12-03.
 Qualification audited: 2026-12-03.
 Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
@@ -23,9 +23,54 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Fix WAMP fragmentation/file-transfer throughput against original floors.
 - [x] Run focused validation, local companion review and complete `bin/verify`.
 - [x] Publish a reviewable branch/PR and run all diagnostic and regular workflows.
-- [ ] Repair the h2 0.4.21 fixture precondition; retain the 100-strike cap.
+- [x] Repair the h2 0.4.21 fixture precondition; retain the 100-strike cap.
 - [ ] Re-run frozen verification and qualify current hosted workflows.
 - [ ] Audit every final workflow/job, with no unresolved failed required work.
+- [x] Repair new JSON tests' non-assertion failure paths without changing the classifier.
+
+## Strict native JSON assertion evidence — 2026-12-03
+
+Exact source `28379388` passes the original cold-start WAMP diagnosis (all eight
+scenarios / 117 workloads), package dry runs and quiet frozen-input `bin/verify`
+from 17:04:02 to 17:26:50 UTC, including actual Chromium/Dart2Wasm. All 3,198
+captured inputs and HEAD remain unchanged; status is clean before and after.
+
+Full Mutation Diagnostics 47160002253 then fails native macOS core-wamp batch
+0/8, job 144445745498. Both clean and restored baselines pass. Its 46 candidates
+produce 33 assertion kills, nine compile errors and four strict evidence errors.
+New JSON tests emit a custom allocation panic message or naked PUBLISH-variant
+panics alongside other real assertions. The unchanged native audit correctly
+rejects those mixed failure sets. Failed artifact 15756167606 SHA256 is
+`87f0ad72a494b7e1c58706c216f6eb0c8f7a3ca7ce8a7fe9220b74ee37878825`.
+
+Reproduce the four actual mutants in an isolated checkout with the same-run
+Cargo.lock. Replace the tests' failure forms with explicit canonical assertions,
+preserving the exact allocation predicate, every variant/ownership check and the
+original strict classifier, thresholds and complete inventories. Prove all four
+before-errors become assertion-backed kills, with passing unmutated/restored
+suites, then run fresh complete verification and hosted campaigns. The stopped
+incomplete campaign is not a pass. Production program bytes are unchanged by
+this prospective test-only repair; retain source-qualified runtime evidence.
+
+The isolated before/after check now succeeds with actual failed-run lock SHA256
+`5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541`.
+The same four complete WAMP mutant suites classify as error/error/error/error
+before and killed/killed/killed/killed after. All post-change failures are
+`testAssertion`, with no crash or classifier change. The allocation check uses
+`assert_eq!(allocated < 16 * 1024, true, ...)`; message variants are asserted
+before destructuring, so the remaining unreachable branch cannot replace the
+assertion. All original field, ownership and wire checks remain. Unmutated
+Core (449) and FFI (318) suites pass after restoring production sources.
+The changed module is AST-classified test-only. Local GLM test planning and
+review complete; source/tests reject its suggestion to add a custom message
+to the new matches assertion, which would recreate the original problem.
+
+The exact test patch is integrated after a complete successful `bin/test-fast`
+baseline. All six production files covered by the exact original 979-statement
+receipt are unchanged; preserve its actual report/source-scope provenance and
+counts. Likewise the original cold WAMP pass remains on identical production
+program inputs, scenarios, workflow and gates. Fresh full CI, Mutation Diagnostics
+and quiet frozen-input `bin/verify` are still required for the repaired tests.
 
 ## Reopened follow-up — 2026-12-03
 

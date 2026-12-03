@@ -1,11 +1,12 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: finish current-source qualification of WAMP and mutation repairs.
+Current milestone: repair strict native mutation assertion evidence, then qualify all workflows.
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
-The staged program and test inputs match investigation source `fac0d2ef` exactly.
+The production program inputs match investigation source `fac0d2ef` exactly;
+the subsequent native assertion repair changes only a test module.
 Its canonical command passes all eight WAMP scenarios / 117 workloads on the
 first measured owned-send attempt. Strict kTLS and all three ObjectBox platforms
 and regular WAMP profiles also pass on that source. The router
@@ -23,14 +24,37 @@ retagged; no statement, threshold, scope, workload or deadline is removed or
 weakened. The Linux archive 15750723642 SHA256 is
 `e2449ea53c36eb40d4f82e3785b724e9ede493de0cf22678d4a9d810af510130`.
 
-The original cold-start WAMP workflow, automatic CI/Codecov, package checks,
-complete mutation campaign and new quiet frozen-input bin/verify still require
-final-source qualification. The incomplete earlier CI/mutation campaigns were
-cancelled to free runners for the known WAMP blocker; they are not passes.
-PR #139 stays draft. Last-known complete local verification is b4765045,
-15:41:01–16:04:43 UTC, including actual Chromium/Dart2Wasm, all 3,196 captured
-inputs and HEAD unchanged with clean status before/after. New source changes
-require new complete verification.
+The original cold-start WAMP diagnostic workflow passes all eight scenarios /
+117 workloads on exact source `28379388`, first attempt
+([run 47158067716](https://github.com/konsultaner/connectanum-dart/actions/runs/47158067716)).
+Quiet `bin/verify` passes on that commit from 17:04:02 to 17:26:50 UTC, including
+actual Chromium/Dart2Wasm, all 3,198 captured inputs and HEAD unchanged with
+clean status before/after. Package dry runs also pass on that exact head.
+
+Fresh Mutation Diagnostics run 47160002253 is not a pass. Native macOS WAMP
+batch 0/8 completes clean/restored baselines, but four real mutants are strict
+evidence errors: the new JSON allocation assertion uses a custom panic message,
+and two message-variant checks use naked panics. The original classifier requires
+canonical test assertions for every failure. Preserve that rule and repair the
+tests; do not lower limits or accept mixed non-assertion evidence. Failed artifact
+15756167606 SHA256 is
+`87f0ad72a494b7e1c58706c216f6eb0c8f7a3ca7ce8a7fe9220b74ee37878825`.
+The incomplete campaign is stopped for this repair and does not qualify the
+branch. Automatic CI/Codecov and a fresh full mutation campaign remain required;
+PR #139 stays draft. Earlier incomplete campaigns are retained as failures or
+cancellations, not passes. New test changes require new complete verification.
+
+An isolated repair with the actual same-run Cargo.lock reproduces all four
+errors before the test-only change and all four assertion-backed kills after it.
+Every post-change failure is a test assertion under the unchanged classifier.
+The exact `< 16 * 1024` allocation predicate and PUBLISH variant checks remain;
+449 unmutated Core and 318 FFI tests pass. No production program byte changes.
+This focused proof does not replace the required fresh complete campaigns.
+The repair is integrated after a complete passing `bin/test-fast` baseline.
+The exact 979-statement receipts from `28379388` retain their original provenance:
+all six covered production files remain byte-identical; no count or report is
+retagged for this test-only change. Fresh complete CI, mutation and quiet local
+verification remain pending on the repaired test inputs.
 
 Earlier automatic CI on documentation commit `9a130607`
 ([run 47100886204](https://github.com/konsultaner/connectanum-dart/actions/runs/47100886204))

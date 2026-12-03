@@ -32,12 +32,14 @@ fn aligned_json_arguments_borrow_their_segment_without_payload_allocation() {
         parse_message_segments(Serializer::Json, segments.clone())
     });
     let parsed = parsed.assert_success();
-    assert!(
+    assert_eq!(
         allocated < 16 * 1024,
+        true,
         "aligned JSON allocated {allocated} bytes"
     );
+    assert!(matches!(&parsed.message, WampMessage::Publish { .. }));
     let WampMessage::Publish { payload, .. } = parsed.message else {
-        panic!("expected PUBLISH");
+        unreachable!("PUBLISH variant asserted above");
     };
     let actual = payload.args.assert_success();
     assert_eq!(actual.as_ptr(), args.as_ptr());
@@ -93,8 +95,9 @@ fn json_keyword_offsets_preserve_whitespace_after_aligned_arguments() {
             Bytes::copy_from_slice(&suffix.as_bytes()[split..]),
         ];
         let parsed = try_parse_segmented_json(&segments).assert_success();
+        assert!(matches!(&parsed.message, WampMessage::Publish { .. }));
         let WampMessage::Publish { payload, .. } = parsed.message else {
-            panic!("expected PUBLISH");
+            unreachable!("PUBLISH variant asserted above");
         };
         assert_eq!(payload.args.assert_success().as_ref(), args.as_ref());
         assert_eq!(payload.kwargs.assert_success().as_ref(), kwargs.as_bytes());
