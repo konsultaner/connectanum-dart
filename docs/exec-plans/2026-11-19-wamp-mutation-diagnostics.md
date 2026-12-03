@@ -1,6 +1,6 @@
 # WAMP and Mutation Diagnostic Repair
 
-Status: active — mixed ARM64 gateway hardware qualification, 2026-12-03.
+Status: active — MCP overflow repair and mixed ARM64 hardware qualification, 2026-12-03.
 Qualification audited: 2026-12-03.
 Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
@@ -29,7 +29,47 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Repair new JSON tests' non-assertion failure paths without changing the classifier.
 - [x] Reproduce and repair MQTT complete-frame waits without changing runtime or deadlines.
 - [x] Qualify a fresh-current-source kernel fixture within the original MCP budgets.
+- [x] Reproduce and synchronize MCP overflow delivery before the first destructive poll.
 - [ ] Qualify the mixed ARM64 gateway runner hardware with the original numerical budgets.
+
+## MCP overflow baseline repair — 2026-12-03
+
+Complete mutation run 47183702767 on `7e941941` has 101 jobs: 92 success,
+four failure and five cancelled. MCP shard 31/32 fails the unmutated public
+example with `Direct JSON-RPC pub/sub queue overflow did not retain only the
+newest event`; no mutants run in that shard. Its MCP aggregate and two incomplete
+native macOS aggregates fail. Five macOS batches cancel with no allocated runner
+or executed steps; GitHub annotations confirm hosted macOS ARM64 capacity exhaustion and failure to acquire a runner. Preserve this failed campaign.
+Artifact 15773601661 SHA256 is
+`4061c4e68b9d22838ab9a8107c3ac4845790deb5e9bfc9071a4567a8a816f34a`.
+The first reporter failure occurs at 6.576 seconds; this is not a deadline repair.
+
+A publisher ACK does not imply delivery to the separate receiving MCP session.
+Controlled tests with the real MCP bounded queue/server and HTTP client hold the
+third event until a non-publishing resource read, reproducing the intermediate
+queue observed by the original first destructive poll. The repair awaits that
+WAMP-backed read through the same MCP endpoint/session before polling. Retain all
+three publications, queue capacity one, exact original newest-event/drop/remaining
+and session assertions, twenty 25-ms polling intervals, fixture and command
+budgets. Do not retry destructive polls until the desired event appears.
+
+All four direct/Streamable positive/negative regressions pass after the repair;
+negative cases still reject an incorrect queue. Unsubscribe disconnects the test
+publisher and clears pending events on both paths. The canonical real-native
+public smoke, six lifecycle/kernel regressions and analyzer pass. Complete MCP
+and native CLI clean/restored baselines pass with original inventories 2,263 and
+1,162 and the original 45-second command budget. Local companion findings were
+reviewed against source and these checks. Production libraries, native programs,
+benchmarks, numerical budgets and mutation configuration/classifier are unchanged.
+The public example is a mutation support input: this change invalidates previous
+MCP/CLI evidence and requires a fresh complete hosted mutation campaign.
+
+Frozen full `bin/verify` on previous test-only source `9f493f5f` passes from
+20:57:37 to 21:20:34 UTC, including Chromium/Dart2Wasm, all 3,203 captured inputs,
+unchanged HEAD and clean status before/after. It does not qualify subsequent
+example changes. Fresh complete verification and hosted checks remain required;
+PR #139 stays draft and no additional CPU identity is admitted without complete
+original-reference/current paired evidence for every profile.
 
 ## Mixed ARM64 gateway runner blocker — 2026-12-03
 
@@ -51,7 +91,7 @@ shards; this is not evidence that either CPU meets the other's budgets.
 Keep the hardware guard and every original numerical/workload/deadline setting.
 Investigate explicit original-reference-bound qualification on the actual host;
 do not normalize away real CPU changes or add unproven acceptable signatures.
-The separate full mutation campaign remains active and must still complete.
+The separate full mutation campaign was still running during this initial hardware investigation; its completed failed result is recorded above.
 All six regular MCP-library shards and their aggregate are green, but they are
 library tests without the native router fixture. Only the native MCP/CLI
 diagnostic campaign can qualify that repaired fixture. The original frozen

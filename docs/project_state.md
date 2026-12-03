@@ -1,7 +1,7 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: qualify the mixed ARM64 gateway runner hardware without weakening budgets.
+Current milestone: complete MCP overflow repair and mixed ARM64 hardware qualification without weakening budgets.
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
@@ -13,8 +13,11 @@ The successful same-run shard 1 identifies Neoverse N2 (`0x41/0xd49`, revision 0
 whose signature matches the committed reference. Both expose four ARM64 CPUs.
 The guard failure is reproduced from the real artifact; removing CPU fields or
 admitting an unmeasured CPU is not a repair. Keep all original numerical limits
-and require explicit reference-bound hardware qualification. The full mutation
-campaign continues independently. All six regular `mcp-library` shards and their
+and require explicit reference-bound hardware qualification. Full Mutation Diagnostics 47183702767 completes with 92 successful, four failed
+and five cancelled jobs (101 total). MCP shard 31 fails its unmutated overflow
+smoke; its aggregate and two incomplete macOS native aggregates consequently
+fail. Five macOS batches cancel before runner allocation, with no executed
+steps; GitHub annotations confirm hosted macOS ARM64 capacity exhaustion and failure to acquire a runner. This campaign is not qualified. All six regular `mcp-library` shards and their
 aggregate pass; they do not exercise the native router fixture and cannot
 qualify the still-pending native MCP/CLI diagnosis. PR #139 remains draft.
 
@@ -24,8 +27,25 @@ coverage. Four isolated real-FFI tests now verify allocation rejection, exact-on
 cleanup and successful/rejected ownership transfer without changing production
 code. Focused local LCOV hits both original missing lines. The reviewed test-only
 change is integrated after a fresh passing `bin/test-fast`; all 45 combined
-native-runtime and new error-path tests pass. Full frozen verification and hosted
-coverage remain required.
+native-runtime and new error-path tests pass. Full frozen `bin/verify` on `9f493f5f` passes from 20:57:37 to 21:20:34 UTC,
+including actual Chromium/Dart2Wasm, all 3,203 captured inputs and HEAD unchanged
+and clean status before/after. Hosted coverage remains required. Subsequent
+example/support changes require a fresh complete verification.
+
+MCP shard 31/32 (job 144530759809) exposes a separate delivery-order race in
+its unmutated public-example overflow smoke, not a 45-second deadline failure.
+The publisher ACK can precede delivery of the third event to the separate MCP
+session. The first destructive poll then observes an intermediate queue. Four
+controlled real-server/queue/HTTP regressions reproduce the original failure
+and verify both direct JSON and Streamable positive/negative paths. The repair
+awaits a non-publishing WAMP-backed resource read through the same MCP session
+before the first poll. All three original publications, queue capacity, exact
+newest-event/drop/remaining/session assertions, polling and deadlines remain.
+The real native canonical public smoke and lifecycle/kernel tests pass. Both
+complete MCP (2,263 candidates) and native CLI (1,162 candidates) clean/restored
+baselines pass under the original 45-second command limit. These are local
+unmutated checks, not complete mutation qualification. The changed example is
+a pinned support input; fresh complete hosted mutation evidence is required.
 
 A private hardware qualification compares the original server/native program
 sources from `de06a4d1` with current programs, using the same current benchmark
