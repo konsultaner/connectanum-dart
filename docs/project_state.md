@@ -1,20 +1,36 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: qualify the integrated WAMP and mutation diagnostic repairs.
+Current milestone: finish current-source qualification of WAMP and mutation repairs.
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
-Current qualification checkpoint (2026-12-03): integrated executable sources
-`455351b8` include segmented WAMP JSON parsing, bounded active TLS record-buffer
-reuse, MCP startup regressions and h2/http dependency compatibility fixes.
-Regular WAMP profiles, strict kTLS and ObjectBox on all three platforms pass
-on that exact source. Canonical WAMP diagnostics execute all 117 workloads but
-fail eleven fragmentation throughput findings; their original 2,000-Mbps floors
-remain unchanged. The artifact is retained below. The fresh native MQTT receipt
-passes all original 979 statements. The complete mutation campaign, automatic
-CI/Codecov and quiet frozen-input `bin/verify` still require current-source
-qualification, and the WAMP performance blocker remains. PR #139 stays draft.
+The staged program and test inputs match investigation source `fac0d2ef` exactly.
+Its canonical command passes all eight WAMP scenarios / 117 workloads on the
+first measured owned-send attempt. Strict kTLS and all three ObjectBox platforms
+and regular WAMP profiles also pass on that source. The router
+now transfers its contiguous native snapshot instead of copying it again in
+Rust. A real two-send 4-MiB regression reduces additional Rust copies from
+8,388,676 bytes to zero while retaining exact wire bytes after caller mutation.
+All 41 native runtime contracts and 5,418 router tests pass.
+
+Fresh Linux coverage succeeds with frozen inputs and the existing CI Rust
+1.99.0 pin. The matching macOS collection succeeds from 16:54:55 to 16:58:20
+UTC with the same native dependency lock (http 1.6.0), clean status and unchanged
+HEAD/inputs. Four full actual reports refresh all original 979 statements,
+including 781 monotonically mapped byte-identical Core lines. No report is
+retagged; no statement, threshold, scope, workload or deadline is removed or
+weakened. The Linux archive 15750723642 SHA256 is
+`e2449ea53c36eb40d4f82e3785b724e9ede493de0cf22678d4a9d810af510130`.
+
+The original cold-start WAMP workflow, automatic CI/Codecov, package checks,
+complete mutation campaign and new quiet frozen-input bin/verify still require
+final-source qualification. The incomplete earlier CI/mutation campaigns were
+cancelled to free runners for the known WAMP blocker; they are not passes.
+PR #139 stays draft. Last-known complete local verification is b4765045,
+15:41:01–16:04:43 UTC, including actual Chromium/Dart2Wasm, all 3,196 captured
+inputs and HEAD unchanged with clean status before/after. New source changes
+require new complete verification.
 
 Earlier automatic CI on documentation commit `9a130607`
 ([run 47100886204](https://github.com/konsultaner/connectanum-dart/actions/runs/47100886204))

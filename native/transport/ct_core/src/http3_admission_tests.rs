@@ -269,6 +269,14 @@ fn http3_setup_peer_no_error_is_graceful() {
 }
 
 #[test]
+fn http3_setup_peer_zero_application_close_is_graceful() {
+    assert_http3_setup_close(
+        h3::error::Code::from(0),
+        HttpConnectionCloseReason::Graceful,
+    );
+}
+
+#[test]
 fn http3_setup_peer_error_is_not_masked_as_graceful() {
     assert_http3_setup_close(
         h3::error::Code::H3_INTERNAL_ERROR,

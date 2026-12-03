@@ -1535,3 +1535,62 @@ Native TLS JSON contiguous lifecycle is 1,340.502 Mbps against the unchanged
 2,000-Mbps floor. Fragmented JSON, MessagePack and CBOR also miss floors.
 The earlier different-host full pass does not override this failure. Further
 measured source work is needed; no retry-to-green or host selection is used.
+
+
+The persistent reader experiment passes the complete 448 Core and 318 FFI
+regressions on macOS, but its same-host ABBA and canonical 117 do not qualify
+performance: fragmentation has ten findings and buffered Dart JSON file transfer
+is 1,939.913 Mbps against 2,000. Run 47142676776's artifact 15747510608 SHA256 is
+87bfcc0a1dcc4378c464ae031be3c2ff4c3d1317bfc11bd490cc3f824b5179c1.
+The positive syscall-count regression is retained without claiming a uniform
+throughput gain. Its Linux coverage exposes an independent HTTP/3 setup-versus-
+close race. A real deterministic pre-setup peer-zero close fails before the
+shared typed classifier. All ten admission cases pass after correction,
+including the unchanged 32-connection churn, operation/drain deadlines and
+H3_INTERNAL_ERROR negative case. See the [close-classification note](../research/2026-12-03-http3-close-classification.md).
+
+A further source inspection finds a redundant full-frame copy in router sends.
+The existing native owned-buffer ABI removes it while preserving one contiguous
+snapshot and exact wire framing. The real two-send 4-MiB regression observes
+8,388,676 additional Rust bytes before and zero after, with exact bodies after
+caller mutation. All 41 runtime contracts and 5,418 router cases pass.
+The [ownership note](../research/2026-12-03-router-owned-send.md) records cleanup,
+fallback, memory tradeoff and mixed same-host performance evidence.
+
+The corrected server-source ABBA and independent canonical command pass in
+[47153421881](https://github.com/konsultaner/connectanum-dart/actions/runs/47153421881)
+on unselected AMD EPYC 9V74. All eight original scenarios / 117 workloads pass
+on the first actual owned-send measurement. A previous attempt stopped during
+AOT preparation before any workload; the corrected comparison holds one original
+client binary fixed, while canonical qualification rebuilds its own candidate
+worker normally. Archive 15751641699 SHA256 is
+00ec1c53113a0dff463fc6f59bb689cf2cd47a4b580f77561b3df2737738d42e.
+The staged main worktree matches every tracked package/native program and test
+input of fac0d2ef byte-for-byte; no investigation workflow/helper is ported.
+Strict kTLS 47154669842 and all three ObjectBox platforms 47154676931 pass.
+Regular WAMP profiles 47154682444 are still running.
+
+The complete local bin/verify checkpoint b4765045 passes from 15:41:01 to
+16:04:43 UTC with actual Chromium/Dart2Wasm, all 3,196 captured tracked/lock
+inputs and HEAD unchanged and clean status before/after. This earlier source
+pass does not qualify the new staged code. Its incomplete hosted CI/mutation
+campaigns were cancelled to free runners for the known performance blocker.
+They are not passes; new complete 55/101 campaigns and frozen verification remain
+mandatory. The final native receipt uses actual fresh Linux 1.99.0 and macOS
+reports with one dependency lock (http 1.6.0), retaining all original 979 lines.
+An earlier real macOS http 1.5.0 report is preserved as history, not relabelled.
+
+
+Regular WAMP profiles 47154682444 now pass on fac0d2ef as well; the original
+optional paired FlatBuffers condition stays unchanged. Final same-lock macOS
+Cargo and all 22 Dart FFI groups pass from 16:54:55 to 16:58:20 UTC with frozen
+HEAD, tracked/lock inputs and clean status. Linux run 47151807962's coverage
+job 144415004208 passes from 16:34:12 to 16:47:34 UTC with the same lock.
+Its sibling preparation failure is not misreported as a successful whole run.
+Archive 15750723642 SHA256 is
+e2449ea53c36eb40d4f82e3785b724e9ede493de0cf22678d4a9d810af510130.
+All four full actual report archives refresh the exact original 979-statement
+receipt. No original Core statement is deleted: all 781 map byte-for-byte and
+monotonically; the original FFI import offset remains one. Four unchanged-source
+records remain historical and unchanged. New quiet complete verification and
+complete hosted CI/mutation still precede handoff.
