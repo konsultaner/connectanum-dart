@@ -1,12 +1,12 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: repair strict native mutation assertion evidence, then qualify all workflows.
+Current milestone: finish assertion and MQTT test synchronization repairs, then qualify all workflows.
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
 The production program inputs match investigation source `fac0d2ef` exactly;
-the subsequent native assertion repair changes only a test module.
+the subsequent assertion and MQTT synchronization repairs change only test modules.
 Its canonical command passes all eight WAMP scenarios / 117 workloads on the
 first measured owned-send attempt. Strict kTLS and all three ObjectBox platforms
 and regular WAMP profiles also pass on that source. The router
@@ -55,6 +55,24 @@ The exact 979-statement receipts from `28379388` retain their original provenanc
 all six covered production files remain byte-identical; no count or report is
 retagged for this test-only change. Fresh complete CI, mutation and quiet local
 verification remain pending on the repaired test inputs.
+
+CI on `8c45be1d` then exposes a separate MQTT fixture error before any benchmark
+executes: job 144479150249 fails `connect.single` on an empty decoded-frame list.
+A transport read may contain only a partial packet. A real CONNECT with its last
+byte withheld reproduces the same `No element` failure; the repaired completion
+predicate instead reaches the unchanged five-second timeout. Releasing the last
+byte only after observing the empty native read passes both connections and all
+original ownership/wire assertions. Only two complete-frame waits now ignore
+empty reads; the deliberate partial-PUBLISH empty check remains. The local MQTT
+suite passes 156 tests (seven Paho tests skip without PAHO_PYTHON); hosted full
+validation remains required. No runtime, budget, deadline or polling interval
+changes. Quiet verification on `8c45be1d` is intentionally stopped for this
+proven test-only repair with all inputs/HEAD unchanged; it is not a pass. The
+full mutation campaign on that source continues with unchanged configured inputs:
+all 68 unique Dart source/test/support pins, all 965 native source pins and every
+other tracked input outside the unrelated MQTT test/status docs match exactly.
+No report or commit provenance is retagged; final complete artifacts must still
+be audited against these current inputs. Fresh CI exercises the changed test.
 
 Earlier automatic CI on documentation commit `9a130607`
 ([run 47100886204](https://github.com/konsultaner/connectanum-dart/actions/runs/47100886204))

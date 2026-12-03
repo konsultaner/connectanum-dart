@@ -1,6 +1,6 @@
 # WAMP and Mutation Diagnostic Repair
 
-Status: active — strict native JSON test-assertion evidence repair, 2026-12-03.
+Status: active — final native assertion and MQTT synchronization qualification, 2026-12-03.
 Qualification audited: 2026-12-03.
 Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
@@ -27,6 +27,43 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [ ] Re-run frozen verification and qualify current hosted workflows.
 - [ ] Audit every final workflow/job, with no unresolved failed required work.
 - [x] Repair new JSON tests' non-assertion failure paths without changing the classifier.
+- [x] Reproduce and repair MQTT complete-frame waits without changing runtime or deadlines.
+
+## MQTT complete-frame synchronization — 2026-12-03
+
+Fresh CI on `8c45be1d` fails MQTT QoS-0 job 144479150249 before any benchmark:
+the native interleaved/fragmented ownership test uses `connect.single` after a
+non-null read that contains zero complete MQTT frames. The native runtime
+correctly returns `decoder.add(chunk)`; a partial CONNECT may return `[]`.
+The same test already requires an empty result for a partial PUBLISH. Preserve
+that behavior and all original payload, frame-count, shutdown and ownership
+checks. Only the two complete-frame waits must continue for null or empty lists.
+The original five-second timeout and two-millisecond polling interval stay exact.
+
+A real socket CONNECT with its final byte withheld reproduces `No element`
+before the patch. The same negative control after it fails at the original
+five-second timeout, proving incomplete packets cannot satisfy completion.
+A positive controlled case releases the final byte only after the actual empty
+native read; both connections then complete and all original ownership/wire
+assertions pass. The local MQTT suite passes 156 tests, with seven existing
+Paho-dependent skips when PAHO_PYTHON is absent. GLM test planning/review finds
+no concrete defect; its claim that the benchmark gate was already green is
+rejected against the actual job trace and two-LCOV-only artifact. The benchmark
+never starts in this failed job, so no budget result is inferred.
+
+The obsolete quiet `8c45be1d` verification is intentionally interrupted with
+unchanged inputs/HEAD and clean status, not qualified as a pass. Fresh complete
+CI and quiet verification are required. Keep its full mutation campaign running;
+verify every configured source, test, support, tool and native-fixture input
+unchanged before carrying any successful result to the next test-only head.
+
+That input-equivalence check now passes: all 68 unique configured Dart
+source/test/support files across eight targets, all 965 shared native source
+pins, every native fixture/tool and every other tracked input outside this one
+unreferenced MQTT test and the two status documents match `8c45be1d` exactly.
+Keep Mutation run 47168801606 and its original commit provenance; audit every
+complete artifact against the eventual head. No mutation input is changed or
+omitted. Fresh full CI and quiet verification exercise the repaired MQTT test.
 
 ## Strict native JSON assertion evidence — 2026-12-03
 
