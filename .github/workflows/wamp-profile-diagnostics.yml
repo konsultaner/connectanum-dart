@@ -1,4 +1,4 @@
-name: WAMP Remaining AOT CPU Investigation (unqualified)
+name: WAMP Active TLS Buffer Matched Investigation (unqualified)
 on:
   workflow_dispatch:
 permissions:
@@ -6,33 +6,36 @@ permissions:
 env:
   CI: true
 jobs:
-  profile:
+  matched:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: 3.14.0
       - uses: dtolnay/rust-toolchain@stable
       - run: bin/bootstrap
-      - name: Profile three unchanged workloads with a frozen AOT worker
+      - name: Build original native executables
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p out/wamp-profile-diagnostics
-          lscpu > out/wamp-profile-diagnostics/hardware.txt
-          uname -a > out/wamp-profile-diagnostics/kernel.txt
-          sudo apt-get update -qq
-          sudo apt-get install -y binutils
-          gprofng --version > out/wamp-profile-diagnostics/gprofng-version.txt
+          mkdir -p out/tls-active-matched
+          lscpu > out/tls-active-matched/hardware.txt
           source bin/common.sh
           build_native_ffi_test_release
           cargo build --release --manifest-path native/bench/Cargo.toml --bin http_stream
-          python3 -u tool/wamp_native_perf_investigation.py | tee out/wamp-profile-diagnostics/profile-run.log
+      - name: Alternate both native libraries across all 24 original workloads with frozen AOT bundles
+        run: python3 -u tool/wamp_tls_active_matched.py
+      - name: Run all eight original diagnostics and gates for candidate
+        run: bin/wamp-profile-diagnostics --out-dir out/tls-json-candidate-diagnostics
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: wamp-remaining-fixed-aot-cpu-unqualified
-          path: out/wamp-profile-diagnostics
+          name: tls-active-buffer-matched-and-diagnostics-unqualified
+          path: |
+            out/tls-active-matched
+            out/tls-json-candidate-diagnostics
           if-no-files-found: error
