@@ -1,98 +1,39 @@
-name: WAMP Profile Diagnostics
-
+name: Private MCP kernel startup comparison
 on:
-  push:
-    branches:
-      - add-router
-      - master
-    paths:
-      - .github/workflows/wamp-profile-diagnostics.yml
-      - bin/wamp-profile-diagnostics
-      - bin/check-bench-artifacts
-      - native/bench/scenarios/wamp_client_impl_throughput.toml
-      - native/bench/scenarios/wamp_payload_mode_throughput.toml
-      - native/bench/scenarios/wamp_mixed_serializer_throughput.toml
-      - native/bench/scenarios/wamp_websocket_fragmentation_throughput.toml
-      - native/bench/scenarios/wamp_file_transfer_throughput.toml
-      - native/bench/scenarios/wamp_large_rawsocket_frames_throughput.toml
-      - native/bench/scenarios/wamp_file_transfer_heavy.toml
-      - native/bench/scenarios/wamp_large_rawsocket_frames_heavy.toml
-      - native/bench/artifact_gate/wamp_file_transfer_heavy.json
-      - native/bench/artifact_gate/wamp_large_rawsocket_frames_heavy.json
   workflow_dispatch:
     inputs:
-      router_worker_counts:
-        description: Router worker counts passed to the bench orchestrator
-        required: false
-        default: "1"
+      baseline_ref:
+        description: Immutable source baseline
+        required: true
+        default: 5ad88298c536ce2adffb77e2c6ae78560e79f13a
         type: string
-      native_runtime_thread_counts:
-        description: Tokio runtime thread counts passed to the bench orchestrator
-        required: false
-        default: "1"
-        type: string
-      workload_timeout_ms:
-        description: Per-workload timeout in milliseconds
-        required: false
-        default: "300000"
-        type: string
-
 permissions:
   contents: read
-
-env:
-  CI: true
-
+  actions: read
 jobs:
-  linux-wamp-profile-diagnostics:
-    name: Linux WAMP profile diagnostics
+  profile:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-
+        with:
+          fetch-depth: 0
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: 3.14.0
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - name: Bootstrap workspace
-        run: bin/bootstrap
-
-      - name: Run WAMP profile diagnostics
+      - uses: actions/download-artifact@v8
+        with:
+          name: diagnostic-native-ffi-test
+          run-id: 47168801606
+          github-token: ${{ github.token }}
+          path: out/shared-native
+      - name: Compare original complete baselines within unchanged budgets
         env:
-          INPUT_ROUTER_WORKER_COUNTS: ${{ github.event.inputs.router_worker_counts || '1' }}
-          INPUT_NATIVE_RUNTIME_THREAD_COUNTS: ${{ github.event.inputs.native_runtime_thread_counts || '1' }}
-          INPUT_WORKLOAD_TIMEOUT_MS: ${{ github.event.inputs.workload_timeout_ms || '300000' }}
-        run: |
-          set -euo pipefail
-          bin/wamp-profile-diagnostics \
-            --out-dir "${GITHUB_WORKSPACE}/out/wamp-profile-diagnostics" \
-            --router-worker-counts "$INPUT_ROUTER_WORKER_COUNTS" \
-            --native-runtime-thread-counts "$INPUT_NATIVE_RUNTIME_THREAD_COUNTS" \
-            --workload-timeout-ms "$INPUT_WORKLOAD_TIMEOUT_MS"
-
-      - name: Summarize WAMP profile diagnostics
-        if: always()
-        run: |
-          summary=out/wamp-profile-diagnostics/diagnostics-summary.tsv
-          {
-            printf '## WAMP Profile Diagnostics\n\n'
-            if [[ -f "$summary" ]]; then
-              printf '```text\n'
-              cat "$summary"
-              printf '```\n\nFull results and CPU/toolchain details are in the diagnostic artifact.\n'
-            else
-              printf 'Diagnostics did not reach scenario execution. Inspect the setup/build logs.\n'
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload WAMP profile diagnostic artifacts
-        if: always()
+          BASELINE_REF: ${{ inputs.baseline_ref }}
+        run: python3 tool/profile_mcp_kernel.py
+      - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: wamp-profile-diagnostic-artifacts
-          path: out/wamp-profile-diagnostics
+          name: mcp-kernel-matched-${{ github.run_id }}
+          path: out/mcp-kernel-profile
           if-no-files-found: error
