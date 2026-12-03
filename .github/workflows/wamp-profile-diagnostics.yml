@@ -1,50 +1,15 @@
-name: WAMP Reader Buffer Matched Investigation (unqualified)
+name: Reader Buffer and HTTP3 Native Source Coverage (unqualified)
 on:
   workflow_dispatch:
 permissions:
   contents: read
 env:
   CI: true
+  RUSTUP_TOOLCHAIN: 1.99.0
 jobs:
-  matched:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - uses: dart-lang/setup-dart@v1
-        with:
-          sdk: 3.14.0
-      - uses: dtolnay/rust-toolchain@stable
-      - run: bin/bootstrap
-      - name: Build original native executables
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p out/reader-buffer-matched
-          lscpu > out/reader-buffer-matched/hardware.txt
-          cp tool/investigation-native-dependency-lock.lock native/transport/Cargo.lock
-          source bin/common.sh
-          build_native_ffi_test_release
-          cargo build --release --manifest-path native/bench/Cargo.toml --bin http_stream
-      - name: Alternate both native libraries across all 24 original workloads with frozen AOT bundles
-        run: python3 -u tool/wamp_reader_buffer_matched.py
-      - name: Run all eight original diagnostics and gates for candidate
-        run: bin/wamp-profile-diagnostics --out-dir out/reader-buffer-candidate-diagnostics
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: reader-buffer-matched-and-diagnostics-unqualified
-          path: |
-            out/reader-buffer-matched
-            out/reader-buffer-candidate-diagnostics
-          if-no-files-found: error
   coverage:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      RUSTUP_TOOLCHAIN: 1.99.0
     steps:
       - uses: actions/checkout@v5
       - uses: dart-lang/setup-dart@v1
@@ -52,22 +17,27 @@ jobs:
           sdk: 3.14.0
       - uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: 1.99.0
           components: rustfmt,llvm-tools-preview
+          toolchain: 1.99.0
       - run: cargo install cargo-llvm-cov --locked --version 0.9.1
       - run: bin/bootstrap
-      - run: cp tool/investigation-native-dependency-lock.lock native/transport/Cargo.lock
-      - name: Measure both original native coverage channels at frozen sources
+      - name: Prepare dependency lock before frozen measurement
+        run: cp tool/investigation-native-dependency-lock.lock native/transport/Cargo.lock
+      - name: Run original Cargo and all Dart FFI coverage groups
         run: python3 -u tool/wamp_tls_json_coverage.py
-      - name: Preserve toolchains and locks
+      - name: Record actual toolchains and locks
         if: always()
+        shell: bash
         run: |
+          mkdir -p out/native-json-coverage
           rustc -vV > out/native-json-coverage/rustc.txt
           dart --version > out/native-json-coverage/dart.txt 2>&1
+          cargo llvm-cov --version > out/native-json-coverage/llvm-cov.txt
           cp native/transport/Cargo.lock out/native-json-coverage/Cargo.lock
+          cp pubspec.lock out/native-json-coverage/pubspec.lock
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: reader-buffer-native-source-coverage-unqualified
+          name: reader-http3-native-source-coverage-unqualified
           path: out/native-json-coverage
           if-no-files-found: error
