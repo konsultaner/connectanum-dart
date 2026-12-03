@@ -8280,6 +8280,19 @@ fn header_has_token(value: &str, needle: &str) -> bool {
         .any(|token| token.eq_ignore_ascii_case(needle))
 }
 
+fn is_graceful_http3_close(err: &h3::error::ConnectionError) -> bool {
+    // Apply the existing peer application-code-zero policy even when closure
+    // races HTTP/3 setup. Transport/local errors must not match by display text.
+    err.is_h3_no_error()
+        || matches!(
+            err,
+            h3::error::ConnectionError::Remote {
+                0: h3::quic::ConnectionErrorIncoming::ApplicationClose { error_code: 0, .. },
+                ..
+            }
+        )
+}
+
 async fn serve_http3_requests(
     listener_id: ListenerId,
     connection_id: ConnectionId,
@@ -8294,7 +8307,7 @@ async fn serve_http3_requests(
     {
         Ok(conn) => conn,
         Err(err) => {
-            if err.is_h3_no_error() {
+            if is_graceful_http3_close(&err) {
                 registry.finish_http_connection(
                     connection_id,
                     HttpConnectionCloseReason::Graceful,
@@ -8359,16 +8372,8 @@ async fn serve_http3_requests(
             },
             Ok(None) => break,
             Err(err) => {
-                let h3_no_error = err.is_h3_no_error();
+                let graceful_close = is_graceful_http3_close(&err);
                 let err_description = err.to_string();
-                let mut graceful_close = h3_no_error;
-                if !graceful_close {
-                    if let Some(code_segment) = err_description.rsplit(':').next() {
-                        if code_segment.trim().eq_ignore_ascii_case("0x0") {
-                            graceful_close = true;
-                        }
-                    }
-                }
                 let error_message = if graceful_close {
                     None
                 } else {
