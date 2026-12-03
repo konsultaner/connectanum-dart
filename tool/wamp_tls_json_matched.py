@@ -2,7 +2,7 @@
 import hashlib,json,os,statistics,subprocess,time
 from pathlib import Path
 root=Path.cwd();out=root/'out/tls-json-matched';out.mkdir(parents=True,exist_ok=True)
-base=out/'baseline-source';baseline_ref='d536b1d3f99286ce62f203d881ed3c36eae94b8a'
+base=root/'out/tls-json-baseline-source';baseline_ref='d536b1d3f99286ce62f203d881ed3c36eae94b8a'
 subprocess.run(['git','worktree','add','--detach',str(base),baseline_ref],check=True)
 (base/'native/transport/Cargo.lock').write_bytes((root/'native/transport/Cargo.lock').read_bytes())
 env=os.environ.copy()
