@@ -23,7 +23,7 @@ jobs:
       - name: Run complete unmutated MCP baselines within original 45 seconds
         env:
           CONNECTANUM_MCP_STARTUP_TRACE: '1'
-        run: bin/test-mutations --target mcp --baseline-only --shard-index 5 --shard-count 32 --output out/mcp-baseline-trace
+        run: bin/test-mutations --target mcp --baseline-only --output out/mcp-baseline-trace
       - uses: actions/upload-artifact@v7
         if: always()
         with:
