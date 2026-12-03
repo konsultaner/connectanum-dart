@@ -1,10 +1,25 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: WAMP and mutation diagnostic repair qualified.
-Active plan: none.
+Current milestone: repair newly reproduced h2 0.4.21 CI regression.
+Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md),
 [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
+
+Current blocker (2026-12-03): automatic CI on documentation commit `9a130607`
+([run 47100886204](https://github.com/konsultaner/connectanum-dart/actions/runs/47100886204))
+fails both paused-body empty-DATA flood tests on all three original attempts.
+An isolated local reproduction changes only the ignored dependency lock from
+h2 0.4.20 to 0.4.21 and reproduces exactly these failures (3 pass / 2 fail).
+Upstream 0.4.21 permits one initial empty DATA frame per stream; its abusive
+empty-frame strike cap remains 100. The fixture's original 101 total frames
+therefore produce only 100 strikes. The fixture now consumes that allowance
+before the original 101-strike attack; h2's minimum version is 0.4.21.
+All five wire-security cases pass, and a private 100-to-101 upstream cap mutation
+is detected by both flood tests. All 435 Core cases pass with the new dependency.
+Fresh complete local/hosted qualification remains pending;
+the PR stays draft. The interrupted final local `bin/verify` is not a pass.
+The following table records the historical November source qualification.
 
 PR [#139](https://github.com/konsultaner/connectanum-dart/pull/139) has qualified
 source `aaabf8e7`. All seven relevant workflow families pass on their first

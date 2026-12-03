@@ -1,6 +1,6 @@
 # WAMP and Mutation Diagnostic Repair
 
-Status: complete.
+Status: active — h2 0.4.21 follow-up reproduced 2026-12-03.
 Qualification audited: 2026-12-03.
 Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
@@ -23,7 +23,50 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Fix WAMP fragmentation/file-transfer throughput against original floors.
 - [x] Run focused validation, local companion review and complete `bin/verify`.
 - [x] Publish a reviewable branch/PR and run all diagnostic and regular workflows.
-- [x] Audit every final workflow/job, with no unresolved failed required work.
+- [ ] Repair the h2 0.4.21 fixture precondition; retain the 100-strike cap.
+- [ ] Re-run frozen verification and qualify current hosted workflows.
+- [ ] Audit every final workflow/job, with no unresolved failed required work.
+
+## Reopened follow-up — 2026-12-03
+
+The documentation-only final head `9a130607` has a new CI failure in both
+paused-body empty-DATA flood fixtures, repeated in all three attempts of
+Dart VM Coverage (job 144235184374, run 47100886204). The local unchanged
+fixture passes with h2 0.4.20 and fails identically with only h2 updated to
+0.4.21 in an isolated ignored lockfile. Three other wire-security cases pass.
+This dependency was released after the historical source qualification below.
+
+[Upstream 0.4.21 release notes](https://raw.githubusercontent.com/hyperium/h2/v0.4.21/CHANGELOG.md)
+and `recv.rs` explicitly allow one initial empty DATA frame and reset this
+allowance after nonempty DATA. `proto/mod.rs` still caps penalized empty frames
+at 100, with `counts.rs` rejecting the next strike. The existing 101-frame
+fixture now supplies only 100 strikes. Consume the legitimate first-frame
+allowance before the original 101-frame attack, keep the 49-frame positive
+cases, timeout, paused body, PING processing barrier, GOAWAY code/message and
+all production limits unchanged. Prove the original exact strike cap with an
+isolated upstream 100-to-101 mutation, and test both dependency versions.
+Do not modify the global Cargo cache or infer current passes from old runs.
+
+The stopped 2026-12-03 frozen verify did pass the two cases with local h2
+0.4.20 but was interrupted for this diagnosis; it is not complete evidence.
+Focused validation now confirms the correction: all five HTTP/2 wire-security
+cases pass with h2 0.4.20 and 0.4.21. A private copy of h2 0.4.21 with only
+`MAX_RECV_EMPTY_DATA_FRAMES` changed from 100 to 101 makes exactly the two
+flood cases fail again (3 pass / 2 fail), proving the original cap remains
+observable. The upstream registry source is untouched; the attack still has
+101 penalized frames, the positive cases still have 49 total frames, and the
+original five-second timeout and exact GOAWAY code/message remain intact.
+The minimum supported h2 version is now 0.4.21, matching the CI resolution
+and the fixture's precise accounting. The companion review correctly notes
+that the extra frame could mask a 100-to-101 cap change on older h2 0.4.20;
+raising the dependency minimum removes that unsupported accounting mode rather
+than weakening the current gate. The existing .20 compatibility check is
+recorded as historical behavior, not proof of its exact boundary. Other review
+hypotheses are rejected by the actual paused-body PING/GOAWAY tests and source.
+No production Rust statement or benchmark/gate configuration changes.
+
+Fresh complete local/hosted qualification remains required. The November
+results below remain historical, source-qualified evidence.
 
 ## Original evidence
 

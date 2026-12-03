@@ -149,6 +149,12 @@ async fn check_empty_data(padded: bool, flood: bool) {
         send_frame(&mut peer, 1, 4, 1, b"\x83\x86\x84\x01\x09localhost").await;
         let (mut body, _respond) = body_rx.await.unwrap();
         let (flags, payload): (u8, &[u8]) = if padded { (8, &[1, 0]) } else { (0, &[]) };
+        if flood {
+            // h2 0.4.21 permits one initial empty DATA frame per stream.
+            // Consume that allowance before the original 101-strike attack;
+            // the abusive empty-frame cap remains 100, even with a paused body.
+            send_frame(&mut peer, 0, flags, 1, payload).await;
+        }
         let frame_count = if flood { 101 } else { 49 };
         for _ in 0..frame_count {
             send_frame(&mut peer, 0, flags, 1, payload).await;
