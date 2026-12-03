@@ -144,6 +144,42 @@ void main() {
   );
 
   test(
+    'native ASCII scan preserves high bytes in every word lane and tail',
+    () async {
+      for (var tail = 0; tail < 8; tail++) {
+        final asciiPayload = Uint8List.fromList(
+          ascii.encode(canonical(65536 + tail)),
+        );
+        for (final position in [
+          -1,
+          for (var lane = 0; lane < 8; lane++) 4096 + lane,
+          for (var end = 1; end <= 8; end++) asciiPayload.length - end,
+        ]) {
+          final payload = Uint8List.fromList(asciiPayload);
+          if (position >= 0) payload[position] = 0xff;
+          final kinds = <bool>[];
+          final result = await canonicalJsonByteFrames(
+            coalesceNativeWebSocketFrames(Stream.value(frame(payload))),
+            onMessage: kinds.add,
+          ).toList();
+          expect(result, hasLength(1));
+          final info = nativeWebSocketFrame(result.single)!;
+          expect(
+            result.single[0],
+            position < 0 ? 0x82 : 0x81,
+            reason: 'tail=$tail position=$position',
+          );
+          expect(
+            Uint8List.sublistView(result.single, info.headerLength),
+            payload,
+          );
+          expect(kinds, [true]);
+        }
+      }
+    },
+  );
+
+  test(
     'binary SDK streams use native frames without accumulating JSON kinds',
     () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);

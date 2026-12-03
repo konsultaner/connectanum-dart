@@ -311,8 +311,9 @@ bool _ascii(Uint8List bytes, int start, int end) {
     bytes.offsetInBytes + start,
     (end - start) ~/ 8,
   );
-  for (final word in words) {
-    if (word & 0x8080808080808080 != 0) return false;
+  // Indexed reads keep unsigned words out of the iterator's object field.
+  for (var index = 0; index < words.length; index++) {
+    if (words[index] & 0x8080808080808080 != 0) return false;
   }
   start += words.length * 8;
   while (start < end) {

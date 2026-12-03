@@ -5,6 +5,25 @@ Current milestone: complete MCP overflow repair and mixed ARM64 hardware qualifi
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
+Indexed ASCII-scan candidate: replacing the Uint64 iterator with direct indexed
+reads removes its per-word object-field storage while preserving the original
+mask, alignment and tail handling. A controlled local AOT probe scans the same
+64 x 5,592,461-byte native payloads in about 19 ms versus 119–121 ms with the
+original iterator. Its exhaustive differential check covers view offsets 0–15,
+lengths 0–95 and every possible high-bit position. This is diagnostic evidence,
+not qualification of the original WAMP throughput gate. The new native-frame
+word-lane/tail regression and all 62 WebSocket transport tests pass. Same-host
+Linux ABBA measurements with the exact original four-transfer workload and a
+complete original 117-workload run are pending (private run 47227605803).
+
+The V3 reference cohort 47212283056 passes partitions 0 and 1 for both historical
+reference and current programs, then fails the original relative CPU gate for
+reference partition 2, `tcp-5-cbor-65536-1-1` / `wamp_to_mqtt` (7.8535 control
+ratio). Preserve artifact 15781019887, SHA256
+`d07080cf9b8882d2c7a730edb54cb81e7511a15779fde7fb6d20207433556676`.
+This incomplete failed cohort does not qualify V3; no hardware identity has
+been admitted. The independently assigned upper cohort remains in progress.
+
 New blocking result: fresh WAMP diagnostics 47215070339 on `6396224e`
 completes all eight scenarios but fails one unchanged performance gate.
 `websocket_file_json_64m_dart_buffered` reaches lifecycle throughput 1,943.424
@@ -22,7 +41,7 @@ from 22:06:39 to 22:28:59 UTC, including actual Chromium/Dart2Wasm. All 3,204
 captured inputs and HEAD remain unchanged; status is clean before and after.
 Fresh same-source workflows now pass package dry runs (47213894487), canonical
 WAMP profiles (47215068987), strict kTLS (47215068793) and all three ObjectBox
-platforms (47215069375). WAMP diagnostics 47215070339, CI 47213894661 and full
+platforms (47215069375). WAMP diagnostics 47215070339 fails as recorded above; CI 47213894661 and full
 Mutation Diagnostics 47213895453 remain in progress. These do not yet qualify
 all workflows or the additional V3 CPU. The independently audited fresh Base64
 and MessagePack VM reports exceed the unchanged 95% threshold; every remaining

@@ -32,6 +32,36 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Reproduce and synchronize MCP overflow delivery before the first destructive poll.
 - [ ] Qualify the mixed ARM64 gateway runner hardware with the original numerical budgets.
 
+## Indexed ASCII scan candidate
+
+The original `_ascii` Uint64 iterator stores each unsigned word in its generic
+object field. A private differential probe retains the exact original predicate,
+compares indexed reads over every high-bit position for lengths 0–95 and view
+offsets 0–15, then measures symmetric original/indexed/unrolled orders over
+64 scans of the actual 5,592,461-byte native file payload size. Local AOT original
+is 118,808–120,802 us; indexed is 19,285–19,539 us. Select the smaller indexed
+change, preserving mask/alignment/tail and all framing/UTF-8/error semantics.
+The original case remains 4 x 64 MiB with 4-MiB chunks and the unchanged 2,000
+Mbit/s lifecycle floor. Private run 47227605803 compares original/candidate/
+candidate/original on one Linux host and then executes the entire original
+diagnostic suite; do not treat a subset or microbenchmark as qualification.
+
+New native-frame regression probes every word lane and final-byte/tail placement
+with exact original bytes, provenance and opcode expectations. It passes before
+and after the optimization; all 62 transport tests pass afterward. Existing
+strict SDK UTF-8/close/error and fragmented/alignment tests remain unchanged.
+Completed local companion test planning/review found no concrete behavior bug;
+its nonzero-start concern is inapplicable because every actual caller uses zero.
+Fresh full verification and complete hosted workflow qualification are pending.
+
+V3 cohort 47212283056 is failed/incomplete: both programs pass partitions 0–1,
+but historical reference partition 2 exceeds the original relative CPU budget
+for `tcp-5-cbor-65536-1-1` / `wamp_to_mqtt`. Its actual artifact 15781019887
+SHA256 is `d07080cf9b8882d2c7a730edb54cb81e7511a15779fde7fb6d20207433556676`.
+No current partition-2 measurement followed the reference failure. Do not retry
+or discard that failure, claim complete paired qualification, or admit V3 from
+these partial results. The fixed upper cohort is independent and still running.
+
 ## Fresh buffered JSON/WebSocket file-throughput blocker — 2026-12-03
 
 WAMP diagnostics 47215070339 / job 144642324991 on `6396224e` fails the original
@@ -59,7 +89,7 @@ Complete frozen `bin/verify` succeeds on actual source `6396224e` from 22:06:39
 to 22:28:59 UTC, including Chromium/Dart2Wasm, all 3,204 captured inputs and HEAD
 unchanged, with clean status before and after. Fresh same-source package dry
 runs 47213894487, WAMP profiles 47215068987, strict kTLS 47215068793 and all three
-ObjectBox platforms 47215069375 succeed. Fresh WAMP diagnostics 47215070339,
+ObjectBox platforms 47215069375 succeed. Fresh WAMP diagnostics 47215070339 fails as recorded above;
 CI 47213894661, Codecov and the complete 101-job mutation campaign 47213895453
 remain pending. The optional paired FlatBuffers condition is unchanged; its
 skipped job is not an executed campaign. Fresh runtime runs close the missing
