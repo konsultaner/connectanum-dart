@@ -95,6 +95,18 @@ def snapshot(root):
     return {'head': git(root, 'rev-parse', 'HEAD').decode().strip(), 'hashes': hashes}
 
 
+def phase_outcome(summary, exit_code):
+    """Preserve complete failed gates as failed; continue collecting other pairs."""
+    rows = [*summary['results'], *summary['overload']]
+    assert rows and len(summary['profiles']) == 2 and len(summary['results']) == 4
+    for row in rows:
+        assert row['checks'] and all(type(value) is bool for value in row['checks'].values())
+        assert type(row['passed']) is bool and row['passed'] == all(row['checks'].values())
+    passed = all(row['passed'] for row in rows)
+    assert exit_code == (0 if passed else 1), ('unexpected process/gate outcome', exit_code)
+    return passed
+
+
 def run_phase(program_root, library, output, budget, shard):
     # Keep every runner/peer/source-identity global on the current harness.
     # Clone only the unchanged compiler function's globals to choose the worker
@@ -106,7 +118,9 @@ def run_phase(program_root, library, output, budget, shard):
             'programRoot=str(Path(sys.argv[2]).resolve()))),flush=True);'
             'g.compile_worker=types.FunctionType(f.__code__,dict(f.__globals__,ROOT=Path(sys.argv[2])),'
             'f.__name__,f.__defaults__,f.__closure__);'
-            'sys.exit(g.main(sys.argv[3:]))')
+            'result=g.main(sys.argv[3:]);'
+            'print("PRIVATE_PHASE_RETURN "+json.dumps(dict(exitCode=result)),flush=True);'
+            'sys.exit(result)')
     command = [sys.executable, '-c', code, str(ROOT / 'tool'), str(program_root),
                '--matrix', 'release', '--shard', f'{shard}/16', '--output', str(output),
                '--budget', str(budget), '--paho-python', sys.executable,
@@ -130,13 +144,18 @@ def run_phase(program_root, library, output, budget, shard):
                 os.killpg(child.pid, signal.SIGKILL)
                 child.wait()
             raise RuntimeError('Original 90-minute phase budget exceeded')
-    assert result == 0, (output.name, result, str(log))
     observed = [json.loads(line.removeprefix('PRIVATE_HARNESS '))
                 for line in log.read_text().splitlines() if line.startswith('PRIVATE_HARNESS ')]
     assert observed == [dict(runner=str(ROOT / 'tool/run_mqtt_gateway_benchmark.py'),
                              root=str(ROOT), reference=str(ROOT / 'tool/run_mqtt_benchmark_gate.py'),
                              programRoot=str(program_root))]
+    terminal = [json.loads(line.removeprefix('PRIVATE_PHASE_RETURN '))
+                for line in log.read_text().splitlines() if line.startswith('PRIVATE_PHASE_RETURN ')]
+    assert terminal == [dict(exitCode=result)]
     summary = json.loads((output / 'summary.json').read_text())
+    import run_mqtt_gateway_benchmark as gate
+    assert summary['profiles'] == gate.shard_profiles(gate.profiles('release'), f'{shard}/16')
+    assert summary['overload_profiles'] == gate.shard_profiles(gate.overload_profiles(), f'{shard}/16')
     assert not summary['diagnostic_only'] and not summary['source_dirty']
     assert summary['retention_protocol'] == 'bounded_nursery_v1'
     assert summary['cpu_signature_sha256'] == TARGET_CPU
@@ -146,8 +165,7 @@ def run_phase(program_root, library, output, budget, shard):
                                       overload_runs=3, overload_messages=2048,
                                       overload_stall_ms=20000)
     assert len(summary['profiles']) == 2 and len(summary['results']) == 4
-    assert all(row['passed'] and all(row['checks'].values())
-               for row in [*summary['results'], *summary['overload']])
+    passed = phase_outcome(summary, result)
     assert summary['source_commit'] == git(ROOT, 'rev-parse', 'HEAD').decode().strip()
     return {'harnessSourceCommit': summary['source_commit'],
             'observedHarness': {key: value for key, value in observed[0].items() if key != 'programRoot'},
@@ -156,7 +174,11 @@ def run_phase(program_root, library, output, budget, shard):
             'nativeSha256': sha(library), 'profiles': summary['profiles'],
             'summarySha256': sha(output / 'summary.json'), 'logSha256': sha(log),
             'allFiles': {str(p.relative_to(output)): sha(p) for p in sorted(output.rglob('*'))
-                         if p.is_file()}, 'allOriginalNumericalChecksPassed': True}
+                         if p.is_file()}, 'exitCode': result, 'allOriginalNumericalChecksPassed': passed,
+            'failedChecks': [dict(profile=row['profile'], direction=row['direction'],
+                                  checks=[name for name, value in row['checks'].items() if not value])
+                             for row in [*summary['results'], *summary['overload']]
+                             if not row['passed']]}
 
 
 def main():
@@ -265,9 +287,17 @@ def main():
             assert pair['phases']['reference']['observedHarness'] == pair['phases']['current']['observedHarness']
             pair['complete'] = True
             save()
+        assert [pair['shard'] for pair in receipt['pairs']] == shards
+        assert all(pair['complete'] and set(pair['phases']) == {'reference', 'current'}
+                   for pair in receipt['pairs'])
         receipt['completeConfiguredSubset'] = True
-        receipt['hardwareFullyQualified'] = set(shards) == set(range(16))
-        return 0
+        all_passed = all(record['allOriginalNumericalChecksPassed']
+                         for pair in receipt['pairs'] for record in pair['phases'].values())
+        receipt['allOriginalNumericalChecksPassed'] = all_passed
+        receipt['allCurrentOriginalNumericalChecksPassed'] = all(
+            pair['phases']['current']['allOriginalNumericalChecksPassed'] for pair in receipt['pairs'])
+        receipt['hardwareFullyQualified'] = set(shards) == set(range(16)) and all_passed
+        return 0 if all_passed else 1
     except BaseException as error:
         receipt['error'] = repr(error)
         raise
