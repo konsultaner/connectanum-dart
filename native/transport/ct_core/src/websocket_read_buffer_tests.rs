@@ -1,7 +1,143 @@
 use super::*;
 use std::pin::Pin;
+use std::sync::atomic::AtomicUsize;
 use std::task::{Context, Poll};
 use tokio::io::ReadBuf;
+
+struct BurstReadProbe {
+    wire: Bytes,
+    reads: Arc<AtomicUsize>,
+}
+
+impl AsyncRead for BurstReadProbe {
+    fn poll_read(
+        self: Pin<&mut Self>,
+        _: &mut Context<'_>,
+        buffer: &mut ReadBuf<'_>,
+    ) -> Poll<io::Result<()>> {
+        let this = self.get_mut();
+        this.reads.fetch_add(1, Ordering::Relaxed);
+        let len = buffer.remaining().min(this.wire.len());
+        buffer.put_slice(&this.wire.split_to(len));
+        Poll::Ready(Ok(()))
+    }
+}
+
+#[tokio::test]
+async fn websocket_fragment_burst_amortizes_transport_reads_without_changing_retained_frames() {
+    for masked in [false, true] {
+        let mut wire = Vec::new();
+        for value in 0..16u8 {
+            wire.extend(frame(&vec![value; 4096], masked).0);
+        }
+        let reads = Arc::new(AtomicUsize::new(0));
+        let mut reader = websocket_frame_reader(BurstReadProbe {
+            wire: Bytes::from(wire),
+            reads: Arc::clone(&reads),
+        });
+        let pool = Arc::new(WebSocketBufferPool::default());
+        let mut retained = Vec::new();
+        for _ in 0..16 {
+            let WebSocketFrame::Data { payload, .. } =
+                read_websocket_frame_mode(&mut reader, &pool, masked)
+                    .await
+                    .unwrap()
+            else {
+                panic!("expected data frame")
+            };
+            retained.push(payload);
+        }
+        for (value, payload) in retained.iter().enumerate() {
+            assert_eq!(payload.as_ref(), vec![value as u8; 4096]);
+        }
+        // 16 * (4096 payload + 4/8 header) bytes fit in five 16-KiB
+        // reads from this deterministic source; payload reads are capped at 4 KiB.
+        assert!(
+            reads.load(Ordering::Relaxed) <= 5,
+            "one transport read per header field prevents burst amortization: {} reads",
+            reads.load(Ordering::Relaxed)
+        );
+    }
+}
+
+#[tokio::test]
+async fn buffered_websocket_reader_preserves_pending_controls_and_truncated_frames() {
+    for masked in [false, true] {
+        let payload = vec![0x73; 65_537];
+        let (mut wire, payload_start) = frame(&payload, masked);
+        wire[0] = 0x02;
+        let (mut ping, _) = frame(b"ping", masked);
+        ping[0] = 0x89;
+        wire.extend(ping);
+        let (mut continuation, _) = frame(&vec![0x74; 4095], masked);
+        continuation[0] = 0x80;
+        wire.extend(continuation);
+        let (mut pong, _) = frame(b"pong", masked);
+        pong[0] = 0x8a;
+        wire.extend(pong);
+        let (mut truncated, start) = frame(&vec![0xee; 8193], masked);
+        truncated.truncate(start + 17);
+        wire.extend(truncated);
+        let mut reader = websocket_frame_reader(FrameReadProbe {
+            wire,
+            offset: 0,
+            payload_start,
+            initialized_payload_bytes: None,
+            yielded: false,
+        });
+        let pool = Arc::new(WebSocketBufferPool::default());
+        let WebSocketFrame::Data {
+            opcode,
+            fin,
+            payload: retained,
+        } = read_websocket_frame_mode(&mut reader, &pool, masked)
+            .await
+            .unwrap()
+        else {
+            panic!("expected data")
+        };
+        let mut accumulator = WebSocketMessageAccumulator::new(Arc::clone(&pool));
+        accumulator.push(opcode, fin, retained.clone()).unwrap();
+        assert!(accumulator.take_complete().is_none());
+        let WebSocketFrame::Ping(ping) = read_websocket_frame_mode(&mut reader, &pool, masked)
+            .await
+            .unwrap()
+        else {
+            panic!("expected ping")
+        };
+        assert_eq!(ping.as_ref(), b"ping");
+        let WebSocketFrame::Data {
+            opcode,
+            fin,
+            payload: continuation,
+        } = read_websocket_frame_mode(&mut reader, &pool, masked)
+            .await
+            .unwrap()
+        else {
+            panic!("expected continuation")
+        };
+        accumulator.push(opcode, fin, continuation).unwrap();
+        let complete = accumulator.take_complete().unwrap().into_bytes(&pool);
+        let mut expected = payload.clone();
+        expected.extend(vec![0x74; 4095]);
+        assert_eq!(complete.as_ref(), expected);
+        let WebSocketFrame::Pong(pong) = read_websocket_frame_mode(&mut reader, &pool, masked)
+            .await
+            .unwrap()
+        else {
+            panic!("expected pong")
+        };
+        assert_eq!(pong.as_ref(), b"pong");
+        assert!(read_websocket_frame_mode(&mut reader, &pool, masked)
+            .await
+            .is_err());
+        assert!(
+            reader.get_ref().yielded,
+            "partial read must have yielded Pending"
+        );
+        assert_eq!(retained.as_ref(), payload);
+    }
+}
 
 #[tokio::test]
 async fn websocket_json_delivery_retains_large_aligned_arguments() {

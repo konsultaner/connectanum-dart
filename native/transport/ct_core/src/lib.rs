@@ -4623,12 +4623,18 @@ fn spawn_mqtt_websocket_writer<W: AsyncWrite + Unpin + Send + 'static>(
     task.abort_handle()
 }
 
+fn websocket_frame_reader<R: AsyncRead>(reader: R) -> BufReader<R> {
+    // Keep frame headers and adjacent small fragments in one bounded read.
+    // BufReader bypasses its storage for large reads when its buffer is empty.
+    BufReader::with_capacity(16 * 1024, reader)
+}
+
 fn spawn_websocket_reader(
     handle: tokio::runtime::Handle,
     connection_id: ConnectionId,
     serializer: rawsocket::Serializer,
     endpoint_config: Arc<config::EndpointRuntimeConfig>,
-    mut reader: IoReadHalf,
+    reader: IoReadHalf,
     frame_tx: mpsc::Sender<wamp::ParsedMessage>,
     send_tx: mpsc::Sender<OutboundFrame>,
     pong_tx: Option<UnboundedSender<Bytes>>,
@@ -4636,6 +4642,7 @@ fn spawn_websocket_reader(
     expect_masked_frames: bool,
 ) -> AbortHandle {
     let task = handle.spawn(async move {
+        let mut reader = websocket_frame_reader(reader);
         let idle_timeout = endpoint_config.idle_timeout;
         let buffer_pool = Arc::new(WebSocketBufferPool::default());
         let mut accumulator = WebSocketMessageAccumulator::new(Arc::clone(&buffer_pool));
