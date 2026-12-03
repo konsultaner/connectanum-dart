@@ -7337,6 +7337,8 @@ mod rawsocket_writer_tests;
 mod websocket_writer_tests;
 
 #[cfg(test)]
+mod tls_record_read_tests;
+#[cfg(test)]
 mod websocket_read_buffer_tests;
 
 #[cfg(test)]

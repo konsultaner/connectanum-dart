@@ -80,6 +80,29 @@ fn every_json_payload_kind_preserves_split_metadata_and_wire_bytes() {
 }
 
 #[test]
+fn json_keyword_offsets_preserve_whitespace_after_aligned_arguments() {
+    let args = array(65_536);
+    let padded = Bytes::from(format!(" \n{} \t", std::str::from_utf8(&args).unwrap()));
+    let kwargs = "{ \"k\" \t : [ \"é🙂\", 7 ] }";
+    let suffix = format!(" \r\n, \t {kwargs} \r\n]");
+    for split in [0, 1, suffix.len() / 2, suffix.len()] {
+        let segments = vec![
+            Bytes::from_static(b"[16,7,{},\"topic\", "),
+            padded.clone(),
+            Bytes::copy_from_slice(&suffix.as_bytes()[..split]),
+            Bytes::copy_from_slice(&suffix.as_bytes()[split..]),
+        ];
+        let parsed = try_parse_segmented_json(&segments).assert_success();
+        let WampMessage::Publish { payload, .. } = parsed.message else {
+            panic!("expected PUBLISH");
+        };
+        assert_eq!(payload.args.assert_success().as_ref(), args.as_ref());
+        assert_eq!(payload.kwargs.assert_success().as_ref(), kwargs.as_bytes());
+        assert_matches_contiguous(segments);
+    }
+}
+
+#[test]
 fn json_borrowing_bounds_are_exact_and_fallback_stays_compatible() {
     for len in [65_535, 65_536, 65_537] {
         let segments = vec![

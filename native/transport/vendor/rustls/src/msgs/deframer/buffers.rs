@@ -248,7 +248,17 @@ impl DeframerVecBuffer {
         // make sure to reduce the buffer size again (large messages should be rare).
         // Also, reduce the buffer size if there are neither full nor partial messages in it,
         // which usually means that the other side suspended sending data.
-        let need_capacity = Ord::min(allow_max, self.used + READ_SIZE);
+        // Once the initial read contains a partial application-data record,
+        // reserve its bounded remainder instead of growing in repeated 4k steps.
+        // This is only an allocation hint: record validation and both existing
+        // buffer limits remain unchanged, including joined handshake messages.
+        let record_hint = match self.buf.get(..5) {
+            Some([23, 3, 3, high, low]) if !is_joining_hs && self.used >= READ_SIZE => {
+                usize::from(u16::from_be_bytes([*high, *low])).saturating_add(5)
+            }
+            _ => 0,
+        };
+        let need_capacity = Ord::min(allow_max, Ord::max(self.used + READ_SIZE, record_hint));
         if need_capacity > self.buf.len() {
             self.buf.resize(need_capacity, 0);
         } else if self.used == 0 || self.buf.len() > allow_max {

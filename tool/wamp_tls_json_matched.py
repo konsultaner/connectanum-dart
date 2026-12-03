@@ -2,7 +2,7 @@
 import hashlib,json,os,statistics,subprocess,time
 from pathlib import Path
 root=Path.cwd();out=root/'out/tls-json-matched';out.mkdir(parents=True,exist_ok=True)
-base=root/'out/tls-json-baseline-source';baseline_ref='d536b1d3f99286ce62f203d881ed3c36eae94b8a'
+base=root/'out/tls-json-baseline-source';baseline_ref='3a29e2fea65d2a0127347078c7a762beea84796a'
 subprocess.run(['git','worktree','add','--detach',str(base),baseline_ref],check=True)
 (base/'native/transport/Cargo.lock').write_bytes((root/'native/transport/Cargo.lock').read_bytes())
 env=os.environ.copy()
@@ -32,7 +32,7 @@ for i,name in enumerate(['baseline','candidate','candidate','baseline']):
  with (out/f'{i}-{name}.log').open('w') as log:
   subprocess.run(command,cwd=root,env=run_env,stdout=log,stderr=subprocess.STDOUT,check=True)
  with (folder/'gate.log').open('w') as log:
-  gate=subprocess.run(['bin/check-bench-artifacts','--summary',str(folder/'results.summary.json')],cwd=root,stdout=log,stderr=subprocess.STDOUT)
+  gate=subprocess.run(['bin/check-bench-artifacts','--summary',str(folder/'results.summary.json'),'--policy','native/bench/artifact_gate/wamp_websocket_fragmentation_throughput.json'],cwd=root,stdout=log,stderr=subprocess.STDOUT)
  summary=json.loads((folder/'results.summary.json').read_text());assert len(summary['workloads'])==24
  row={'index':i,'version':name,'elapsedSeconds':time.monotonic()-started,'gateExitCode':gate.returncode,'workloads':summary['workloads']};results.append(row)
  assert frozen=={str(p):sha(p) for p in inputs}
@@ -41,5 +41,5 @@ comparison={}
 for workload in [w['workload'] for w in results[0]['workloads']]:
  values={name:{metric:statistics.median(next(w for w in r['workloads'] if w['workload']==workload)[metric] for r in results if r['version']==name) for metric in ['throughput_mbps','lifecycle_throughput_mbps']} for name in libs}
  comparison[workload]=values
-receipt={'qualified':False,'scope':'Same-host ABBA, all 24 original fragmentation workloads, default source-mode Dart worker, unchanged gates. Full original diagnostics are a separate step.','baselineCommit':baseline_ref,'candidateCommit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'nativeLibraries':{k:{'path':str(v),'sha256':sha(v)} for k,v in libs.items()},'frozen':True,'sameTransportDependencyLock':True,'sameDartSources':True,'results':results,'medians':comparison}
+receipt={'qualified':False,'scope':'Same-host ABBA, all 24 original fragmentation workloads, default source-mode Dart worker, explicit original throughput and counter policy. Full original diagnostics are a separate step.','baselineCommit':baseline_ref,'candidateCommit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'nativeLibraries':{k:{'path':str(v),'sha256':sha(v)} for k,v in libs.items()},'frozen':True,'sameTransportDependencyLock':True,'sameDartSources':True,'results':results,'medians':comparison}
 (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
