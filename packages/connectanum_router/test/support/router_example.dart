@@ -6,6 +6,7 @@ import 'package:connectanum_mcp/connectanum_mcp.dart' as mcp;
 import 'package:test/test.dart';
 
 import 'native_lib.dart';
+import 'public_source_kernel.dart';
 
 /// A completed Dart process rejected MCP behavior in the public example.
 /// Compiler, native/preflight, signal and deadline failures are not this type.
@@ -343,20 +344,44 @@ class RouterExample {
       }
       root = root.parent;
     }
+    final startup = Stopwatch();
+    Duration remainingStartup() {
+      final remaining = const Duration(seconds: 20) - startup.elapsed;
+      if (remaining <= Duration.zero) {
+        throw TimeoutException(
+          'Router example startup deadline expired',
+          const Duration(seconds: 20),
+        );
+      }
+      return remaining;
+    }
+
+    var entryPoint =
+        'packages/connectanum_router/example/router_hosted_mcp.dart';
+    if (!useDartRun) {
+      startup.start();
+      final kernel = PublicSourceKernel();
+      addTearDown(kernel.close);
+      entryPoint = (await kernel.compile(
+        entryPoint: File('${root.path}/$entryPoint'),
+        packageConfig: File('${root.path}/.dart_tool/package_config.json'),
+        timeout: remainingStartup(),
+      )).path;
+    }
     final fixture = RouterExample(
       await Process.start(Platform.resolvedExecutable, [
         if (useDartRun)
           'run'
         else ...[
-          // The tests already supply an explicit native library. Compile
-          // the public source in this child without rebuilding package hooks.
+          // Load the fresh current-source kernel in an isolated VM process.
           '--disable-dart-dev',
           '--packages=${root.path}/.dart_tool/package_config.json',
         ],
-        'packages/connectanum_router/example/router_hosted_mcp.dart',
+        entryPoint,
         File(native).absolute.path,
       ], workingDirectory: root.path),
     );
+    if (useDartRun) startup.start();
     // Register before awaiting readiness so test timeouts still reap the child.
     addTearDown(() => fixture.close(expectSuccess: false));
     fixture.subscriptions.add(
@@ -408,7 +433,7 @@ class RouterExample {
             'Router example exited before readiness ($code).\n$report',
           );
         }),
-      ]).timeout(const Duration(seconds: 20));
+      ]).timeout(remainingStartup());
       return fixture;
     } catch (_) {
       await fixture.close(expectSuccess: false);
