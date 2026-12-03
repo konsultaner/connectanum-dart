@@ -127,6 +127,16 @@ typedef CtSendMessageNative =
     ffi.Int32 Function(ffi.Int32, ffi.Pointer<ffi.Uint8>, ffi.Int32);
 typedef CtSendMessageDart = int Function(int, ffi.Pointer<ffi.Uint8>, int);
 
+typedef CtOutboundBufferAllocNative =
+    ffi.Pointer<ffi.Uint8> Function(ffi.Int32);
+typedef CtOutboundBufferAllocDart = ffi.Pointer<ffi.Uint8> Function(int);
+typedef CtOutboundBufferFreeNative =
+    ffi.Int32 Function(ffi.Pointer<ffi.Uint8>, ffi.Int32);
+typedef CtOutboundBufferFreeDart = int Function(ffi.Pointer<ffi.Uint8>, int);
+typedef CtSendMessageOwnedNative =
+    ffi.Int32 Function(ffi.Int32, ffi.Pointer<ffi.Uint8>, ffi.Int32);
+typedef CtSendMessageOwnedDart = int Function(int, ffi.Pointer<ffi.Uint8>, int);
+
 typedef CtForwardPublishEventNative =
     ffi.Int32 Function(
       ffi.Int32,
@@ -1374,6 +1384,30 @@ class CtFfiBindings {
                   call(checkedLegacyMessageHandle(a0), a1, a2, a3);
             })(),
       ctSendMessage = _lookupSendMessage(library),
+      ctOutboundBufferAlloc = _tryLookup(
+        () =>
+            library.lookupFunction<
+              CtOutboundBufferAllocNative,
+              CtOutboundBufferAllocDart
+            >(
+              'ct_outbound_buffer_alloc',
+            ),
+      ),
+      ctOutboundBufferFree = _tryLookup(
+        () =>
+            library.lookupFunction<
+              CtOutboundBufferFreeNative,
+              CtOutboundBufferFreeDart
+            >(
+              'ct_outbound_buffer_free',
+            ),
+      ),
+      ctSendMessageOwned = _tryLookup(
+        () => library
+            .lookupFunction<CtSendMessageOwnedNative, CtSendMessageOwnedDart>(
+              'ct_send_message_owned',
+            ),
+      ),
       ctApplyRouterConfig = library
           .lookupFunction<CtApplyRouterConfigNative, CtApplyRouterConfigDart>(
             'ct_apply_router_config',
@@ -1678,6 +1712,9 @@ class CtFfiBindings {
   final CtForwardResultFromCallDart ctForwardResultFromCall;
   final CtForwardErrorFromErrorDart ctForwardErrorFromError;
   final CtSendMessageDart ctSendMessage;
+  final CtOutboundBufferAllocDart? ctOutboundBufferAlloc;
+  final CtOutboundBufferFreeDart? ctOutboundBufferFree;
+  final CtSendMessageOwnedDart? ctSendMessageOwned;
   final CtApplyRouterConfigDart ctApplyRouterConfig;
   final CtReloadTlsDart ctReloadTls;
   final CtConnectionMaxRawsocketExponentDart ctConnectionMaxRawsocketExponent;
