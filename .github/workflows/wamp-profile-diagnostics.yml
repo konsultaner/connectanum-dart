@@ -1,4 +1,4 @@
-name: WAMP Remaining Source Mode CPU Investigation (unqualified)
+name: WAMP Remaining AOT CPU Investigation (unqualified)
 on:
   workflow_dispatch:
 permissions:
@@ -16,7 +16,7 @@ jobs:
           sdk: 3.14.0
       - uses: dtolnay/rust-toolchain@stable
       - run: bin/bootstrap
-      - name: Profile three unchanged remaining source-mode workloads
+      - name: Profile three unchanged workloads with a frozen AOT worker
         shell: bash
         run: |
           set -euo pipefail
@@ -33,6 +33,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: wamp-remaining-source-cpu-unqualified
+          name: wamp-remaining-fixed-aot-cpu-unqualified
           path: out/wamp-profile-diagnostics
           if-no-files-found: error
