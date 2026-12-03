@@ -5,6 +5,19 @@ Current milestone: complete MCP overflow repair and mixed ARM64 hardware qualifi
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
+Latest verification: complete quiet `bin/verify` succeeds on `6396224e`
+from 22:06:39 to 22:28:59 UTC, including actual Chromium/Dart2Wasm. All 3,204
+captured inputs and HEAD remain unchanged; status is clean before and after.
+Fresh same-source workflows now pass package dry runs (47213894487), canonical
+WAMP profiles (47215068987), strict kTLS (47215068793) and all three ObjectBox
+platforms (47215069375). WAMP diagnostics 47215070339, CI 47213894661 and full
+Mutation Diagnostics 47213895453 remain in progress. These do not yet qualify
+all workflows or the additional V3 CPU. The independently audited fresh Base64
+and MessagePack VM reports exceed the unchanged 95% threshold; every remaining
+configured target and native batch is still required. The native inventories
+are independently regenerated as 92 RawSocket and 363 WAMP candidates with zero
+helper exclusions and matching actual CI AST/source/build pins.
+
 Current CI on `7e941941` is not qualified. Gateway regression shards 13 and 14
 fail their original exact CPU-signature guard before any workload. Actual
 artifacts identify Neoverse V3 (`0x41/0xd84`, revision 1), signature

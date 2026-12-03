@@ -32,6 +32,42 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Reproduce and synchronize MCP overflow delivery before the first destructive poll.
 - [ ] Qualify the mixed ARM64 gateway runner hardware with the original numerical budgets.
 
+## Current verification checkpoint — 2026-12-03
+
+Complete frozen `bin/verify` succeeds on actual source `6396224e` from 22:06:39
+to 22:28:59 UTC, including Chromium/Dart2Wasm, all 3,204 captured inputs and HEAD
+unchanged, with clean status before and after. Fresh same-source package dry
+runs 47213894487, WAMP profiles 47215068987, strict kTLS 47215068793 and all three
+ObjectBox platforms 47215069375 succeed. Fresh WAMP diagnostics 47215070339,
+CI 47213894661, Codecov and the complete 101-job mutation campaign 47213895453
+remain pending. The optional paired FlatBuffers condition is unchanged; its
+skipped job is not an executed campaign. Fresh runtime runs close the missing
+resolved-dependency provenance in the earlier tracked-input carry proof.
+
+The fresh complete Base64 VM report passes at 99.54955% and MessagePack VM at
+95.81152%, both against the unchanged 95% floor. Independent Dart inventories
+retain all eight original candidate sets and match every actual current source,
+test and support pin. Independent native AST scopes and complete inventories
+retain 92 RawSocket / 363 WAMP production candidates and zero helper exclusions.
+The actual same-run Rust dependency lock matches; the different ignored local
+lock is preserved. The first native macOS WAMP batch has all 46 outcomes
+independently recomputed (37 canonical assertion kills, nine compile errors),
+with successful original/restored baselines and exact partition/tool/input pins.
+These partial reports do not replace all 12 final reports and 24 native archives.
+
+Private V3 cohort 47212283056 passes both strict historical artifact checks and
+all 45 Linux native-runtime/ownership cases before measuring paired programs.
+Observed canonical phases take about 16 minutes, so the complete 32-phase pair
+campaign may exceed a single private job's outer window. A fixed second-half
+cohort for original partitions 8–15 is assigned before its measurements. Every
+profile still requires reference/current measurements on the same actual host,
+the exact four-CPU V3 signature and identical benchmark/peer/program/native pins.
+All numerical limits, workload counts and original phase budgets remain fixed.
+Preserve every overlapping failure; do not select successful outcomes from
+unresolved failed measurements. Only the complete independently audited union
+of all 16 partitions / 32 profiles can support the additional hardware entry.
+No CPU identity is admitted yet, and no private driver/workflow is ported.
+
 ## MCP overflow baseline repair — 2026-12-03
 
 Complete mutation run 47183702767 on `7e941941` has 101 jobs: 92 success,
