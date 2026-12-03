@@ -1,10 +1,11 @@
-name: Integrated Native Source Coverage Collection (unqualified)
+name: Integrated CI Toolchain Native Source Coverage Collection (unqualified)
 on:
   workflow_dispatch:
 permissions:
   contents: read
 env:
   CI: true
+  RUSTUP_TOOLCHAIN: 1.99.0
 jobs:
   coverage:
     runs-on: ubuntu-latest
@@ -17,6 +18,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: llvm-tools-preview
+          toolchain: 1.99.0
       - run: cargo install cargo-llvm-cov --locked --version 0.9.1
       - run: bin/bootstrap
       - name: Prepare dependency lock before frozen measurement
@@ -36,6 +38,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: native-integrated-source-coverage-unqualified
+          name: native-integrated-ci-toolchain-source-coverage-unqualified
           path: out/native-json-coverage
           if-no-files-found: error
