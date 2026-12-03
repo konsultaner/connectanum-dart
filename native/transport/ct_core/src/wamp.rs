@@ -30,6 +30,9 @@ mod flatbuffers_segmented_tests;
 #[cfg(test)]
 mod test_allocations;
 
+#[cfg(test)]
+mod segmented_json_tests;
+
 use serde_json::value::RawValue;
 
 type ValueMap = BTreeMap<Value, Value>;
@@ -789,7 +792,88 @@ fn cbor_header_integer(data: &[u8], byte_count: usize) -> Result<u64, ParseError
 #[derive(Deserialize)]
 struct BorrowedFields<'a>(#[serde(borrow)] Vec<&'a RawValue>);
 
+/// Keep an aligned argument array in its original frame allocation. Both the
+/// array and the bounded surrounding document are validated by serde_json.
+/// The pointer check proves the substituted value is the whole arguments field.
+pub(crate) fn try_parse_segmented_json(segments: &[Bytes]) -> Option<ParsedMessage> {
+    const METADATA_LIMIT: usize = 65_536;
+    // Empty frames must not turn a bounded metadata preview into an unbounded
+    // allocation of cloned owners. Other shapes retain the normal fallback.
+    if segments.len().checked_mul(std::mem::size_of::<Bytes>())? > METADATA_LIMIT {
+        return None;
+    }
+    let (index, _) = segments.iter().enumerate().max_by_key(|(_, b)| b.len())?;
+    let (before, tail) = segments.split_at(index);
+    let (candidate, after) = tail.split_first()?;
+    if candidate.len() < METADATA_LIMIT {
+        return None;
+    }
+    let preview_len = before
+        .iter()
+        .chain(after)
+        .try_fold(4usize, |len, segment| len.checked_add(segment.len()))?;
+    if preview_len > METADATA_LIMIT {
+        return None;
+    }
+    let text = std::str::from_utf8(candidate).ok()?;
+    let value: &RawValue = serde_json::from_str(text).ok()?;
+    if !value.get().starts_with('[') {
+        return None;
+    }
+    let args = candidate.slice_ref(value.get().as_bytes());
+    let mut preview = Vec::with_capacity(preview_len);
+    for segment in before {
+        preview.extend_from_slice(segment);
+    }
+    let marker_start = preview.len();
+    preview.extend_from_slice(b"null");
+    let marker_end = preview.len();
+    for segment in after {
+        preview.extend_from_slice(segment);
+    }
+    let preview = Bytes::from(preview);
+    let text = std::str::from_utf8(&preview).ok()?;
+    let BorrowedFields(fields) = serde_json::from_str(text).ok()?;
+    // Argument positions are shared by the existing JSON and CBOR bindings.
+    let spec = cbor_payload_spec(json_u64(fields.first()?, "message code").ok()?)?;
+    if !std::ptr::eq(
+        fields.get(spec.args_index)?.get().as_bytes(),
+        preview.get(marker_start..marker_end)?,
+    ) {
+        return None;
+    }
+    let mut payload = json_payload(
+        &preview,
+        spec.args_label,
+        fields.get(spec.args_index).copied(),
+        spec.kwargs_label,
+        fields.get(spec.kwargs_index).copied(),
+    )
+    .ok()?;
+    let raw = RawFrame::from_segments(segments.to_vec());
+    if let Some(kwargs) = &payload.kwargs {
+        let offset = (kwargs.as_ptr() as usize)
+            .checked_sub(preview.as_ptr() as usize)?
+            .checked_sub(marker_end)?;
+        let start = marker_start
+            .checked_add(candidate.len())?
+            .checked_add(offset)?;
+        let end = start.checked_add(kwargs.len())?;
+        payload.kwargs = Some(raw.slice_or_copy(&(start..end)).ok()?);
+    }
+    payload.args = Some(args);
+    let mut parsed = parse_json_message(RawFrame::Contiguous(preview)).ok()?;
+    replace_message_payload(&mut parsed.message, payload);
+    parsed.raw = raw;
+    Some(parsed)
+}
+
 fn parse_json_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError> {
+    if let RawFrame::Segmented { segments, .. } = &raw_payload {
+        if let Some(parsed) = try_parse_segmented_json(segments) {
+            return Ok(parsed);
+        }
+    }
     let raw_payload = raw_payload.into_bytes();
     let slice = raw_payload.as_ref();
     let mut deserializer = serde_json::Deserializer::from_slice(slice);

@@ -3,6 +3,31 @@ use std::pin::Pin;
 use std::task::{Context, Poll};
 use tokio::io::ReadBuf;
 
+#[tokio::test]
+async fn websocket_json_delivery_retains_large_aligned_arguments() {
+    let args = Bytes::from(format!("[\"{}\"]", "a".repeat(65_532)));
+    let data = CompletedWebSocketMessage::Segmented {
+        segments: vec![
+            Bytes::from_static(b"[36,7,9,{},"),
+            args.clone(),
+            Bytes::from_static(b",{\"worker\":7}]"),
+        ],
+        len: args.len() + b"[36,7,9,{},,{\"worker\":7}]".len(),
+    };
+    let pool = Arc::new(WebSocketBufferPool::default());
+    let (tx, mut rx) = mpsc::channel(1);
+    handle_websocket_message(rawsocket::Serializer::Json, data, &pool, &tx)
+        .await
+        .unwrap();
+    let parsed = rx.recv().await.unwrap();
+    let wamp::WampMessage::Event { payload, .. } = parsed.message else {
+        panic!("expected EVENT");
+    };
+    assert_eq!(payload.args.unwrap().as_ptr(), args.as_ptr());
+    assert_eq!(payload.kwargs.unwrap().as_ref(), b"{\"worker\":7}");
+    assert!(matches!(parsed.raw, wamp::RawFrame::Segmented { .. }));
+}
+
 struct FrameReadProbe {
     wire: Vec<u8>,
     offset: usize,
