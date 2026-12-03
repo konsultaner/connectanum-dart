@@ -1,4 +1,4 @@
-name: WAMP TLS Record Read Matched Investigation (unqualified)
+name: WAMP Remaining Source Mode CPU Investigation (unqualified)
 on:
   workflow_dispatch:
 permissions:
@@ -6,36 +6,33 @@ permissions:
 env:
   CI: true
 jobs:
-  matched:
+  profile:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: 3.14.0
       - uses: dtolnay/rust-toolchain@stable
       - run: bin/bootstrap
-      - name: Build original native executables
+      - name: Profile three unchanged remaining source-mode workloads
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p out/tls-json-matched
-          lscpu > out/tls-json-matched/hardware.txt
+          mkdir -p out/wamp-profile-diagnostics
+          lscpu > out/wamp-profile-diagnostics/hardware.txt
+          uname -a > out/wamp-profile-diagnostics/kernel.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y binutils
+          gprofng --version > out/wamp-profile-diagnostics/gprofng-version.txt
           source bin/common.sh
           build_native_ffi_test_release
           cargo build --release --manifest-path native/bench/Cargo.toml --bin http_stream
-      - name: Alternate both native libraries across all 24 original source-mode workloads
-        run: python3 -u tool/wamp_tls_json_matched.py
-      - name: Run all eight original diagnostics and gates for candidate
-        run: bin/wamp-profile-diagnostics --out-dir out/tls-json-candidate-diagnostics
+          python3 -u tool/wamp_native_perf_investigation.py | tee out/wamp-profile-diagnostics/profile-run.log
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: tls-record-read-matched-and-diagnostics-unqualified
-          path: |
-            out/tls-json-matched
-            out/tls-json-candidate-diagnostics
+          name: wamp-remaining-source-cpu-unqualified
+          path: out/wamp-profile-diagnostics
           if-no-files-found: error
