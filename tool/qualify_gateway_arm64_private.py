@@ -42,6 +42,49 @@ def git(root, *args):
     return subprocess.check_output(['git', *args], cwd=root)
 
 
+
+def prepare_native_artifact(root, directory, phase):
+    """Reuse a fixed historical artifact without rewriting its provenance.
+
+    Canonical same-run reuse requires HEAD identity too. These private paired
+    workspaces intentionally overlay ONLY measurement/test setup. Compare every
+    other canonical identity field exactly, bind both literal artifact commits,
+    and prove the complete native tree equals its actual program-source commit.
+    """
+    import importlib.util
+    root = root.resolve()
+    directory = directory.resolve()
+    program = {'reference': REFERENCE_PROGRAM, 'current': CURRENT_PROGRAM}[phase]
+    recorded_commit = {'reference': REFERENCE_PROGRAM,
+                       'current': '34baced304ff7848230fc53c219a03f08828e4df'}[phase]
+    spec = importlib.util.spec_from_file_location('private_native_identity', root / 'tool/ci_native_artifact.py')
+    identity = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(identity)
+    manifest_path = directory / 'manifest.json'
+    manifest_bytes = manifest_path.read_bytes()
+    manifest = json.loads(manifest_bytes)
+    expected = {**identity.identity(), 'librarySha256': sha(directory / 'libct_ffi.so'),
+                'cargoLockSha256': sha(directory / 'Cargo.lock')}
+    assert manifest == dict(expected, commit=recorded_commit), 'Native artifact identity differs beyond the fixed recorded commit'
+    assert (manifest['librarySha256'], manifest['cargoLockSha256']) == NATIVE[phase]
+    assert not git(root, 'diff', '--name-only', program, 'HEAD', '--', 'native/transport').strip()
+    lock = root / 'native/transport/Cargo.lock'
+    if lock.exists():
+        assert sha(lock) == manifest['cargoLockSha256'], 'Existing native lock differs'
+    else:
+        shutil.copy2(directory / 'Cargo.lock', lock)
+    destination = root / 'native/transport/target/ffi-test/release/libct_ffi.so'
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(directory / 'libct_ffi.so', destination)
+    assert sha(destination) == manifest['librarySha256']
+    assert manifest_path.read_bytes() == manifest_bytes, 'Historical manifest must remain unchanged'
+    print(json.dumps(dict(privateNativePreparation=True, phase=phase,
+                          recordedArtifactCommit=recorded_commit, programCommit=program,
+                          workspaceCommit=expected['commit'], librarySha256=sha(destination),
+                          cargoLockSha256=sha(lock), manifestSha256=sha(manifest_path),
+                          allOtherCanonicalIdentityFieldsEqual=True)), flush=True)
+    return destination.resolve()
+
 def snapshot(root):
     assert not git(root, 'status', '--porcelain').strip(), root
     files = git(root, 'ls-files', '-z').decode().split('\0')

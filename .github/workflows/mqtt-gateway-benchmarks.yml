@@ -68,16 +68,27 @@ jobs:
           merge-multiple: true
           digest-mismatch: error
       - name: Verify the original actual native artifact against reference programs
-        working-directory: reference
         run: |
           set -euo pipefail
-          python3 tool/ci_native_artifact.py prepare --directory ../reference-native
-          dart pub get
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'tool')
+          from qualify_gateway_arm64_private import prepare_native_artifact
+          prepare_native_artifact(Path('../reference'), Path('../reference-native'), 'reference')
+          PY
+          (cd ../reference && dart pub get)
       - name: Verify the current actual native artifact and new ownership tests
         run: |
           set -euo pipefail
-          library="$(python3 tool/ci_native_artifact.py prepare --directory ../current-native)"
-          export CONNECTANUM_NATIVE_LIB="$library"
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'tool')
+          from qualify_gateway_arm64_private import prepare_native_artifact
+          prepare_native_artifact(Path('.'), Path('../current-native'), 'current')
+          PY
+          export CONNECTANUM_NATIVE_LIB="$PWD/native/transport/target/ffi-test/release/libct_ffi.so"
           dart pub get
           dart test packages/connectanum_router/test/native/owned_send_failure_test.dart \
             packages/connectanum_router/test/native/native_runtime_test.dart \
