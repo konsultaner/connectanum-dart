@@ -1,3 +1,4 @@
+import '../private_wamp_timing.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -207,7 +208,9 @@ class _Coalescer {
     _readingHeader = true;
   }
 
-  Uint8List _nativeFrame() {
+  Uint8List _nativeFrame() =>
+      PrivateWampTiming.measure('coalesce', _messageBytes, _nativeFrameImpl);
+  Uint8List _nativeFrameImpl() {
     final headerLength = _messageBytes < 126
         ? 2
         : _messageBytes < 65536

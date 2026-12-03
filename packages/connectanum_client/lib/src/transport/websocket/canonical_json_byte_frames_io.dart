@@ -1,3 +1,4 @@
+import '../private_wamp_timing.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -301,7 +302,14 @@ bool _canonicalPrefix(Uint8List bytes) {
   return false;
 }
 
-bool _ascii(Uint8List bytes, int start, int end) {
+bool _ascii(Uint8List bytes, int start, int end) => end - start < 65536
+    ? _asciiImpl(bytes, start, end)
+    : PrivateWampTiming.measure(
+        'ascii',
+        end - start,
+        () => _asciiImpl(bytes, start, end),
+      );
+bool _asciiImpl(Uint8List bytes, int start, int end) {
   while (start < end && (bytes.offsetInBytes + start) % 8 != 0) {
     if (bytes[start++] > 127) return false;
   }

@@ -1,3 +1,4 @@
+import '../transport/private_wamp_timing.dart';
 import 'dart:typed_data';
 
 import '../transport/native/message_binding.dart';
@@ -56,10 +57,14 @@ class _NativeBytesFileTransferDigest extends _NativeFileTransferDigest {
   }) {
     ensureOpen();
     final expectedLength = bytes.length;
-    final hashedBytes = consumeNativeOwnership
-        ? runtime.updateSha256ByConsumingExternalBytes(handle, bytes) ??
-              runtime.updateSha256(handle, bytes, anchor: anchor)
-        : runtime.updateSha256(handle, bytes, anchor: anchor);
+    final hashedBytes = PrivateWampTiming.measure(
+      'digestAdd',
+      bytes.length,
+      () => consumeNativeOwnership
+          ? runtime.updateSha256ByConsumingExternalBytes(handle, bytes) ??
+                runtime.updateSha256(handle, bytes, anchor: anchor)
+          : runtime.updateSha256(handle, bytes, anchor: anchor),
+    );
     if (hashedBytes != expectedLength) {
       throw StateError(
         'Native file digest hashed $hashedBytes of $expectedLength bytes',

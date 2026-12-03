@@ -1,3 +1,4 @@
+import '../private_wamp_timing.dart';
 import 'dart:typed_data';
 
 import 'package:connectanum_core/connectanum_core.dart';
@@ -89,7 +90,13 @@ Uint8List? _encodeCanonicalBase64FrameWithNative(
     : null;
 Uint8List? _encodeCanonicalBase64WithNative(Uint8List input) =>
     _encodeTransportBase64(input, 0, 0);
-Uint8List? _encodeTransportBase64(Uint8List input, int prefix, int suffix) {
+Uint8List? _encodeTransportBase64(Uint8List input, int prefix, int suffix) =>
+    PrivateWampTiming.measure(
+      'base64Encode',
+      input.length,
+      () => _encodeTransportBase64Impl(input, prefix, suffix),
+    );
+Uint8List? _encodeTransportBase64Impl(Uint8List input, int prefix, int suffix) {
   final reserve = prefix != 0 || suffix != 0;
   if (input.length < nativeCanonicalBase64Threshold) {
     return null;
@@ -125,7 +132,13 @@ Uint8List? _encodeTransportBase64(Uint8List input, int prefix, int suffix) {
   }
 }
 
-Uint8List? _decodeCanonicalBase64WithNative(
+Uint8List? _decodeCanonicalBase64WithNative(Object input, int start, int end) =>
+    PrivateWampTiming.measure(
+      'base64Decode',
+      end - start,
+      () => _decodeCanonicalBase64WithNativeImpl(input, start, end),
+    );
+Uint8List? _decodeCanonicalBase64WithNativeImpl(
   Object input,
   int start,
   int end,

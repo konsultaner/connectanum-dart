@@ -1,3 +1,4 @@
+import 'package:connectanum_client/src/transport/private_wamp_timing.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -189,6 +190,10 @@ Future<void> main(List<String> args) async {
       }
     }
   } finally {
+    PrivateWampTiming.report({
+      'nativeCanonicalByteFramesSupported':
+          nativeRuntime.supportsCanonicalByteFrames,
+    });
     NativeClientRuntime.shutdownShared();
   }
 }

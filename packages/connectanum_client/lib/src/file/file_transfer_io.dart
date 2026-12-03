@@ -1,3 +1,4 @@
+import '../transport/private_wamp_timing.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -34,7 +35,11 @@ Stream<Uint8List> _openFileChunks(File file, int chunkSize) async* {
     while (true) {
       // Async readInto first receives an owned IO buffer, then copies it into
       // the destination. Keep that owned buffer for complete reads instead.
-      var chunk = await opened.read(chunkSize);
+      var chunk = await PrivateWampTiming.measureAsync(
+        'fileRead',
+        chunkSize,
+        () => opened.read(chunkSize),
+      );
       if (chunk.isEmpty) {
         break;
       }
