@@ -1,4 +1,4 @@
-name: WAMP JSON Segment Matched Investigation (unqualified)
+name: Native JSON Source Coverage Collection (unqualified)
 on:
   workflow_dispatch:
 permissions:
@@ -6,36 +6,36 @@ permissions:
 env:
   CI: true
 jobs:
-  matched:
+  coverage:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: 3.14.0
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - run: cargo install cargo-llvm-cov --locked --version 0.9.1
       - run: bin/bootstrap
-      - name: Build original native executables
+      - name: Prepare dependency lock before frozen measurement
+        run: cargo generate-lockfile --manifest-path native/transport/Cargo.toml
+      - name: Run original Cargo and all Dart FFI coverage groups
+        run: python3 -u tool/wamp_tls_json_coverage.py
+      - name: Record actual toolchains and locks
+        if: always()
         shell: bash
         run: |
-          set -euo pipefail
-          mkdir -p out/tls-json-matched
-          lscpu > out/tls-json-matched/hardware.txt
-          source bin/common.sh
-          build_native_ffi_test_release
-          cargo build --release --manifest-path native/bench/Cargo.toml --bin http_stream
-      - name: Alternate both native libraries across all 24 original source-mode workloads
-        run: python3 -u tool/wamp_tls_json_matched.py
-      - name: Run all eight original diagnostics and gates for candidate
-        run: bin/wamp-profile-diagnostics --out-dir out/tls-json-candidate-diagnostics
+          mkdir -p out/native-json-coverage
+          rustc -vV > out/native-json-coverage/rustc.txt
+          dart --version > out/native-json-coverage/dart.txt 2>&1
+          cargo llvm-cov --version > out/native-json-coverage/llvm-cov.txt
+          cp native/transport/Cargo.lock out/native-json-coverage/Cargo.lock
+          cp pubspec.lock out/native-json-coverage/pubspec.lock
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: tls-json-matched-and-diagnostics-unqualified
-          path: |
-            out/tls-json-matched
-            out/tls-json-candidate-diagnostics
+          name: native-json-source-coverage-unqualified
+          path: out/native-json-coverage
           if-no-files-found: error
