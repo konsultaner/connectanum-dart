@@ -25,14 +25,17 @@ for name in names:
  if p.is_file() and sha(p)!=sha(base/name):changed.add(name)
 assert changed==allowed,changed
 workers={};snapshots={}
-for version,tree in trees.items():
+for version,tree in [('baseline',base)]:
  folder=out/(version+'-worker')
  with (out/(version+'-worker-build.log')).open('w') as log:
   subprocess.run(['dart','build','cli','--target','bin/wamp_client_worker.dart','--output',str(folder)],cwd=tree/'packages/connectanum_bench',env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
  workers[version]=folder/'bundle/bin/wamp_client_worker';assert workers[version].is_file()
  files=list(folder.rglob('libdartaotwamp_client_worker.so'));assert len(files)==1
  snapshots[version]=sha(files[0])
-assert len(set(snapshots.values()))==1,snapshots
+# Hold the original AOT client executable constant while changing server code.
+# Full candidate qualification below rebuilds its own canonical AOT worker.
+workers['candidate']=workers['baseline']
+snapshots['candidate']=snapshots['baseline']
 bench=root/'native/bench/target/release/http_stream'
 scenario=root/'native/bench/scenarios/wamp_websocket_fragmentation_throughput.toml'
 config=root/'native/bench/bench_router.json'
@@ -40,7 +43,7 @@ inputs=[lib,bench,scenario,config]
 for tree in trees.values():
  inputs.extend(tree/n for n in subprocess.check_output(['git','ls-files','-z'],cwd=tree,text=True).split('\0') if n and (tree/n).is_file())
  inputs.extend(tree/n for n in ['pubspec.lock','native/transport/Cargo.lock','.dart_tool/package_config.json'])
-for version in trees:inputs.extend(p for p in (out/(version+'-worker')).rglob('*') if p.is_file())
+inputs.extend(p for p in (out/'baseline-worker').rglob('*') if p.is_file())
 frozen={str(p):sha(p) for p in inputs};(out/'frozen-inputs.json').write_text(json.dumps(frozen,indent=2)+'\n')
 rows=[]
 for index,version in enumerate(['baseline','candidate','candidate','baseline']):
@@ -76,6 +79,6 @@ for index,version in enumerate(['baseline','candidate','candidate','baseline']):
  rows.append({'index':index,'version':version,'sourceRoot':str(trees[version]),'gateExitCode':gate.returncode,'seconds':time.monotonic()-started,'observedNativeLibraries':list(observed.values()),'workloads':summary['workloads']})
  assert frozen=={str(p):sha(p) for p in inputs}
  medians={workload:{variant:{metric:statistics.median(next(w for w in row['workloads'] if w['workload']==workload)[metric] for row in rows if row['version']==variant) for metric in ['throughput_mbps','lifecycle_throughput_mbps']} for variant in trees if any(row['version']==variant for row in rows)} for workload in [w['workload'] for w in summary['workloads']]}
- receipt={'qualified':False,'scope':'Same-host ABBA all24 original workloads and explicit policies; frozen source tree per version, same native library and driver, byte-identical frozen AOT client snapshots; actual descendant native-library maps verified. Canonical full117 remains separate.','baselineCommit':ref,'candidateCommit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'frozen':True,'sameNativeLibrarySha256':expected_lib,'sameAotSnapshotSha256':snapshots['baseline'],'changedDartSources':sorted(changed),'results':rows,'medians':medians}
+ receipt={'qualified':False,'scope':'Same-host server-source ABBA all24 original workloads and explicit policies; frozen server source tree per version, same native library and driver, one original-source frozen canonical AOT client used in every round; actual descendant native-library maps verified. Canonical full117 independently rebuilds the candidate worker.','baselineCommit':ref,'candidateCommit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'clientSourceCommit':ref,'frozen':True,'sameNativeLibrarySha256':expected_lib,'sameAotSnapshotSha256':snapshots['baseline'],'changedDartSources':sorted(changed),'results':rows,'medians':medians}
  (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
  print(json.dumps({'index':index,'version':version,'gateExitCode':gate.returncode,'nativeProcesses':len({x['pid'] for x in observed.values()}),'tlsPubsubLife':{w['workload']:w['lifecycle_throughput_mbps'] for w in summary['workloads'] if 'tls_pubsub' in w['workload']}}),flush=True)

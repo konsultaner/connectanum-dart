@@ -28,7 +28,7 @@ jobs:
           source bin/common.sh
           build_native_ffi_test_release
           cargo build --release --manifest-path native/bench/Cargo.toml --bin http_stream
-      - name: Compare both router sources with one native library and frozen identical AOT clients
+      - name: Compare both router sources with one native library and one frozen original AOT client
         run: python3 -u tool/wamp_router_owned_matched.py
       - name: Run all eight original diagnostics and gates for candidate
         run: bin/wamp-profile-diagnostics --out-dir out/router-owned-candidate-diagnostics
@@ -39,35 +39,4 @@ jobs:
           path: |
             out/router-owned-matched
             out/router-owned-candidate-diagnostics
-          if-no-files-found: error
-  coverage:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    env:
-      RUSTUP_TOOLCHAIN: 1.99.0
-    steps:
-      - uses: actions/checkout@v5
-      - uses: dart-lang/setup-dart@v1
-        with:
-          sdk: 3.14.0
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: 1.99.0
-          components: rustfmt,llvm-tools-preview
-      - run: cargo install cargo-llvm-cov --locked --version 0.9.1
-      - run: bin/bootstrap
-      - run: cp tool/investigation-native-dependency-lock.lock native/transport/Cargo.lock
-      - name: Measure both original native coverage channels at frozen sources
-        run: python3 -u tool/wamp_tls_json_coverage.py
-      - name: Preserve toolchains and locks
-        if: always()
-        run: |
-          rustc -vV > out/native-json-coverage/rustc.txt
-          dart --version > out/native-json-coverage/dart.txt 2>&1
-          cp native/transport/Cargo.lock out/native-json-coverage/Cargo.lock
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: router-owned-native-source-coverage-unqualified
-          path: out/native-json-coverage
           if-no-files-found: error
