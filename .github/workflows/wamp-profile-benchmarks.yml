@@ -1,55 +1,34 @@
-name: PRIVATE Linux WebSocket envelope diagnostic
+name: PRIVATE matched Linux ASCII scan diagnostic
 on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: 3.14.0
-      - uses: actions/download-artifact@v8
-        with:
-          artifact-ids: '15778241906'
-          run-id: 47213895453
-          github-token: ${{ github.token }}
-          path: out/actual-native
-          merge-multiple: true
-          digest-mismatch: error
-      - name: Verify fixed actual native artifact and source pins
-        run: |
-          python3 - <<'PY'
-          import json,hashlib
-          from pathlib import Path
-          root=Path('out/actual-native');m=json.loads((root/'manifest.json').read_text())
-          assert m['commit']=='6396224ecfd9634c8ead464d7262837ad91ea6c1'
-          assert hashlib.sha256((root/'libct_ffi.so').read_bytes()).hexdigest()==m['librarySha256']=='a790d64699e5b912dee4bc5b43dc787ab78d4d0917d2cc972aebcf2940b4f848'
-          assert hashlib.sha256((root/'Cargo.lock').read_bytes()).hexdigest()==m['cargoLockSha256']=='5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541'
-          assert m['features']==['ffi-test'] and m['profile']=='release'
-          assert all(hashlib.sha256(Path(n).read_bytes()).hexdigest()==h for n,h in m['sourceHashes'].items())
-          print('Actual6396artifact and all965native source pins verified; manifest unchanged')
-          PY
-      - run: dart pub get
-      - name: Probe JIT and AOT envelope ownership on ordinary, readonly and file buffers
+      - uses: dtolnay/rust-toolchain@stable
+      - run: bin/bootstrap
+      - name: Same-host original workload ABBA; no qualification from subset
         run: |
           set -euo pipefail
-          dart run packages/connectanum_bench/tool/private_ws_envelope_probe.dart "$PWD/out/actual-native/libct_ffi.so" | tee out/probe-jit.jsonl
-          dart compile exe packages/connectanum_bench/tool/private_ws_envelope_probe.dart -o out/probe-exe
-          out/probe-exe "$PWD/out/actual-native/libct_ffi.so" | tee out/probe-aot.jsonl
-          dart compile aot-snapshot packages/connectanum_bench/tool/private_ws_envelope_probe.dart -o out/probe.aot
-          probe_aot_runtime="$(dirname "$(command -v dart)")/dartaotruntime"
-          test -x "$probe_aot_runtime"
-          "$probe_aot_runtime" out/probe.aot "$PWD/out/actual-native/libct_ffi.so" | tee out/probe-aot-snapshot.jsonl
+          mkdir -p out/ascii-probe
+          lscpu > out/ascii-probe/lscpu.txt
+          dart compile exe packages/connectanum_bench/tool/private_ascii_scan_probe.dart -o out/ascii-probe/scan
+          out/ascii-probe/scan > out/ascii-probe/scan.jsonl
+          python3 tool/private_ws_ascii_abba.py
+      - name: Complete original diagnostics on candidate
+        run: bin/wamp-profile-diagnostics --out-dir "$PWD/out/full-candidate"
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: PRIVATE-Linux-WebSocket-envelope-probe
-          path: |
-            out/probe-*.jsonl
-            out/actual-native/manifest.json
+          name: PRIVATE-Linux-WebSocket-ASCII-probe
+          path: out
           if-no-files-found: error
