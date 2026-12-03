@@ -5220,6 +5220,18 @@ Future<McpStreamableWampEventBatch> pollMcpSmokeEventBatches(
   throw StateError('Timed out waiting for $label MCP pub/sub events.');
 }
 
+Future<void> smokeMcpPubSubQueueOverflow(
+  McpStreamableHttpClient client,
+  RouterSession serviceSession, {
+  required String label,
+  required bool directJson,
+}) => _smokeMcpPubSubQueueOverflow(
+  client,
+  serviceSession,
+  label: label,
+  directJson: directJson,
+);
+
 Future<void> _smokeMcpPubSubQueueOverflow(
   McpStreamableHttpClient client,
   RouterSession serviceSession, {
@@ -5260,6 +5272,24 @@ Future<void> _smokeMcpPubSubQueueOverflow(
         'example.events.task',
         argumentsKeywords: {'taskId': taskId},
         options: PublishOptions(acknowledge: true),
+      );
+    }
+
+    // Publisher ACKs do not imply delivery to the separate MCP session. This
+    // WAMP-backed read puts a RESULT behind all three EVENTs on that receiving
+    // session before the first destructive poll. The resource publishes nothing.
+    final deliveryId = '$label-$suffix-overflow-delivery';
+    if (directJson) {
+      await client.readResourceDirect(
+        _dynamicResourceUri,
+        id: deliveryId,
+        headers: subscribeHeaders,
+      );
+    } else {
+      await client.readResource(
+        _dynamicResourceUri,
+        id: deliveryId,
+        headers: subscribeHeaders,
       );
     }
 
