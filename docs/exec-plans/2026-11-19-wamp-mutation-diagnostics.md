@@ -1,6 +1,6 @@
 # WAMP and Mutation Diagnostic Repair
 
-Status: active — final native assertion and MQTT synchronization qualification, 2026-12-03.
+Status: active — integrated kernel fixture final qualification, 2026-12-03.
 Qualification audited: 2026-12-03.
 Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
@@ -28,6 +28,59 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [ ] Audit every final workflow/job, with no unresolved failed required work.
 - [x] Repair new JSON tests' non-assertion failure paths without changing the classifier.
 - [x] Reproduce and repair MQTT complete-frame waits without changing runtime or deadlines.
+- [x] Qualify a fresh-current-source kernel fixture within the original MCP budgets.
+
+## Further MCP baseline deadline — 2026-12-03
+
+Source `5ad88298` passes quiet complete verification from 18:19:55 to
+18:42:28 UTC, with actual Chromium/Dart2Wasm and all 3,198 captured inputs/HEAD
+unchanged and clean status. Hosted MQTT QoS-0 now passes the integration and
+unchanged benchmark gates. The next complete `bin/test-fast` baseline also passes.
+
+Mutation run 47168801606 nevertheless fails MCP shard 12/32, job 144477613942,
+at its unchanged 45-second unmutated baseline deadline, before any mutant.
+Artifact 15757839584 SHA256 is
+`d74159cd512315e32f021edf285d7d0bf320c72c86cbe0e91db7aee85fc4217c`.
+All 1,268 completed reporter tests succeed; its final event is at 36.813 seconds,
+while command startup also consumes the original overall budget. Public-example
+setup alone takes 12.906 seconds. No survivor or score result is inferred.
+
+Keep every original test, all 2,263 candidates, test concurrency two, the
+20-second fixture deadline and 45-second command deadline. A local same-source
+ABBA startup probe measures 4.10/4.12 seconds from source versus 2.65/2.67 seconds
+with fresh kernel compilation included. This is local evidence only. Direct
+FrontendServerClient ownership avoids the public compiler command's extra
+process; each fixture receives a new compiler/output and current mutated source.
+Actual MCP source-stack failure matching, fresh-source A/B, compiler failure and
+late-start cancellation are verified by four real-process regressions. All
+309 router CLI/evidence/canonical lifecycle cases pass; both full local MCP
+baselines pass, with terminal reporter times 18.030 and 16.820 seconds (excluding
+outer command startup). The original command budgets remain enforced.
+
+Private same-Linux-runner comparison 47181463529 compares source/kernel/kernel/
+source with the same actual shared native library, dependency graph and original
+baseline harness. Its private diagnostic workflow override is not the original
+WAMP qualification and must never be ported to the repair branch. Preserve all
+negative controls, verify artifacts and require fresh complete campaigns after
+any helper change. The stopped old mutation campaign is not a pass and cannot be
+carried across its now-changed test/support inputs.
+
+The Linux comparison now succeeds on private candidate `1813739c`. All four
+source and four kernel clean/restored phases have terminal successful reporters;
+all 2,263 inventory identities and original test hash sets are identical. The
+native library and resolved dependency graph are shared. Source controls also
+pass on this host; this does not erase the earlier timeout or imply a universal
+host guarantee. Median reporter times are 25.009 seconds from source and 23.260
+with fresh kernels, with compilation still inside the original budgets.
+Artifact 15764240734 SHA256 is
+`f309f24101f1bc5b4d302c8717bb49c729eaee184a545f03e87a4ec27d2d1d67`.
+The exact reviewed implementation is integrated after a passing complete
+`bin/test-fast` baseline. Only the helper, its four regressions, caller, explicit
+development dependency and declared mutation support file are ported. The private
+profiler and diagnostic-workflow override are excluded. [Research notes](../research/2026-12-03-mcp-fixture-kernel.md)
+record the API, process ownership, controls and error provenance. Fresh complete
+verification, main CI/Codecov/package checks and full 101-job mutation campaign
+are still required. No runtime, original test, inventory operator or limit changes.
 
 ## MQTT complete-frame synchronization — 2026-12-03
 

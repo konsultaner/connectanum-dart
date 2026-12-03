@@ -1,7 +1,7 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: finish assertion and MQTT test synchronization repairs, then qualify all workflows.
+Current milestone: qualify the integrated fresh-kernel MCP fixture with unchanged budgets.
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
@@ -68,11 +68,44 @@ suite passes 156 tests (seven Paho tests skip without PAHO_PYTHON); hosted full
 validation remains required. No runtime, budget, deadline or polling interval
 changes. Quiet verification on `8c45be1d` is intentionally stopped for this
 proven test-only repair with all inputs/HEAD unchanged; it is not a pass. The
-full mutation campaign on that source continues with unchanged configured inputs:
+full mutation campaign initially continued with unchanged configured inputs:
 all 68 unique Dart source/test/support pins, all 965 native source pins and every
 other tracked input outside the unrelated MQTT test/status docs match exactly.
 No report or commit provenance is retagged; final complete artifacts must still
 be audited against these current inputs. Fresh CI exercises the changed test.
+
+Previous source `5ad88298` passes complete quiet `bin/verify` from 18:19:55
+to 18:42:28 UTC, including actual Chromium/Dart2Wasm, all 3,198 captured inputs
+and HEAD unchanged with clean status before/after. Its hosted MQTT QoS-0 job
+passes both the repaired integration test and the unchanged benchmark gate.
+The subsequent `bin/test-fast` baseline also passes before further changes.
+
+Full Mutation Diagnostics 47168801606 is not qualified: MCP shard 12/32,
+job 144477613942, exceeds the original 45-second unmutated baseline deadline
+before any mutant. The verified artifact 15757839584 SHA256 is
+`d74159cd512315e32f021edf285d7d0bf320c72c86cbe0e91db7aee85fc4217c`.
+All 1,268 completed reporter tests succeed; the last event is at 36.813 seconds,
+with additional Dart startup time counted by the original command deadline.
+The public-example setup takes 12.906 seconds on that hosted run.
+The incomplete campaign is stopped for a source-bound fixture optimization,
+not retried unchanged or called a pass. Any helper change requires a fresh full
+mutation campaign; the previous input-equivalence carry no longer qualifies it.
+
+A private fresh-kernel candidate retains the actual current public source in
+its own VM process, original source-stack error oracles, and all 2,263 mutation
+candidates/tests. Compilation and readiness share the original 20-second
+fixture budget and remain inside the original 45-second command budget.
+Four cleanup/freshness/source-stack regressions, all 309 router CLI/evidence/
+lifecycle tests and both complete local MCP baselines pass. Same-Linux-runner
+comparison 47181463529 also passes all source/kernel clean and restored
+baselines with identical original test hashes, independent inventories, native
+binary and resolved package graph. Median reporter times are 25.009 seconds
+from source and 23.260 with fresh kernels; every phase still satisfies the
+original 45-second command budget. Source controls also pass on this host and
+do not override the previous failure. Verified artifact 15764240734 SHA256 is
+`f309f24101f1bc5b4d302c8717bb49c729eaee184a545f03e87a4ec27d2d1d67`.
+The reviewed helper is integrated; private profiling workflows/scripts are not.
+Fresh complete verification, CI/Codecov and all 101 mutation jobs remain pending.
 
 Earlier automatic CI on documentation commit `9a130607`
 ([run 47100886204](https://github.com/konsultaner/connectanum-dart/actions/runs/47100886204))
