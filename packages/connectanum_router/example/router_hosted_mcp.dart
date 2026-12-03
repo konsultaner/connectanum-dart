@@ -27,6 +27,16 @@ const String _unsupportedProtocolVersion = '2099-01-01';
 final Set<String> _observedExampleTaskLookups = <String>{};
 
 Future<void> main(List<String> args) async {
+  final startupClock = Stopwatch()..start();
+  void startupTrace(String phase) {
+    if (Platform.environment['CONNECTANUM_MCP_STARTUP_TRACE'] == '1') {
+      stderr.writeln(
+        'MCP_STARTUP_TRACE ${startupClock.elapsedMicroseconds} $phase',
+      );
+    }
+  }
+
+  startupTrace('enter main');
   final smokeAndExit = args.contains('--smoke-and-exit');
   String? nativeLibraryPath;
   for (final arg in args) {
@@ -51,6 +61,7 @@ Future<void> main(List<String> args) async {
   }
 
   runtime.start();
+  startupTrace('native runtime started');
 
   final router = Router(
     RouterConfig(
@@ -76,15 +87,22 @@ Future<void> main(List<String> args) async {
   McpStreamableHttpClient? secureMcpClient;
 
   try {
+    startupTrace("await _registerExampleApi(serviceSession);");
     await _registerExampleApi(serviceSession);
+    startupTrace(
+      "await _smokeMcpProtocolVersionCompatibility(binding, label: 'public');",
+    );
     await _smokeMcpProtocolVersionCompatibility(binding, label: 'public');
+    startupTrace("await _smokeMcpEndpoint(");
     await _smokeMcpEndpoint(
       publicMcpClient,
       label: 'public',
       serviceSession: serviceSession,
     );
 
+    startupTrace("await _assertSecureMcpRequiresBearer(binding);");
     await _assertSecureMcpRequiresBearer(binding);
+    startupTrace("await _assertSecureMcpRequiresBearer(");
     await _assertSecureMcpRequiresBearer(
       binding,
       endpoint: _secureJsonPostMcpEndpoint(binding),
@@ -95,12 +113,14 @@ Future<void> main(List<String> args) async {
       binding,
       authId: _otherTicketAuthId,
     );
+    startupTrace("await _smokeMcpProtocolVersionCompatibility(");
     await _smokeMcpProtocolVersionCompatibility(
       binding,
       label: 'secure',
       secure: true,
       authGrant: grant,
     );
+    startupTrace("await _assertSecureMcpRejectsBearer(");
     await _assertSecureMcpRejectsBearer(
       binding,
       'example-unknown-access-token',
@@ -109,6 +129,7 @@ Future<void> main(List<String> args) async {
           'Bearer-protected JSON-response MCP endpoint accepted an unknown '
           'access token.',
     );
+    startupTrace("await _smokeSecureJsonPostMcpEndpoint(");
     await _smokeSecureJsonPostMcpEndpoint(
       binding,
       grant,
@@ -119,17 +140,20 @@ Future<void> main(List<String> args) async {
       _mcpEndpoint(binding, secure: true),
       grant,
     );
+    startupTrace("await _smokeMcpEndpoint(");
     await _smokeMcpEndpoint(
       secureMcpClient,
       label: 'secure',
       serviceSession: serviceSession,
     );
+    startupTrace("await _smokeSecureMcpSessionIsolation(");
     await _smokeSecureMcpSessionIsolation(
       binding,
       grant,
       otherGrant: otherGrant,
       serviceSession: serviceSession,
     );
+    startupTrace("await _smokeSecureMcpRefreshAndRevocation(binding, grant);");
     await _smokeSecureMcpRefreshAndRevocation(binding, grant);
 
     final endpoint = _mcpEndpoint(binding);
@@ -156,6 +180,7 @@ Future<void> main(List<String> args) async {
       final interrupt = ProcessSignal.sigint.watch().listen(stop);
       final terminate = ProcessSignal.sigterm.watch().listen(stop);
       try {
+        startupTrace('ready');
         print('Press Ctrl+C to stop.');
         await stopped.future;
       } finally {
@@ -165,12 +190,15 @@ Future<void> main(List<String> args) async {
       }
     }
   } finally {
+    startupTrace("await _closeMcpClient(publicMcpClient);");
     await _closeMcpClient(publicMcpClient);
     final secureClient = secureMcpClient;
     if (secureClient != null) {
       await _closeMcpClient(secureClient);
     }
+    startupTrace("await serviceSession.close();");
     await serviceSession.close();
+    startupTrace("await binding.dispose();");
     await binding.dispose();
     runtime.shutdown();
     runtime.dispose();

@@ -374,7 +374,10 @@ class RouterExample {
       fixture.process.stderr
           .transform(utf8.decoder)
           .transform(const LineSplitter())
-          .listen(diagnostics.writeln, onDone: stderrDone.complete),
+          .listen((line) {
+            diagnostics.writeln(line);
+            if (line.startsWith('MCP_STARTUP_TRACE ')) stderr.writeln(line);
+          }, onDone: stderrDone.complete),
     );
     try {
       await Future.any([
