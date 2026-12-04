@@ -2271,6 +2271,124 @@ void main() {
     });
   });
 
+  group('Lazy Event encoded fragments', () {
+    test(
+      'preserves raw JSON arguments, keywords and metadata without decoding',
+      () {
+        final args = Uint8List.fromList(utf8.encode(r' [ "\u0061", "水😀" ] '));
+        final kwargs = Uint8List.fromList(utf8.encode(' { "worker" : 1 } '));
+        final event = Event(17, 19, EventDetails(publisher: 23, topic: '水😀'))
+          ..setLazyPayload(
+            argumentsBytes: args,
+            argumentsDecoder: (_) => fail('arguments decoded'),
+            argumentsKeywordsBytes: kwargs,
+            argumentsKeywordsDecoder: (_) => fail('keywords decoded'),
+            encoding: LazyPayloadEncoding.json,
+          );
+        final serializer = Serializer();
+        final fragments = serializer.serializeLazyEventFragments(event);
+        expect(fragments, isNotNull);
+        expect(fragments, contains(same(args)));
+        expect(fragments, contains(same(kwargs)));
+        final bytes = fragments!.expand((p) => p).toList();
+        expect(json.decode(utf8.decode(bytes)), [
+          36,
+          17,
+          19,
+          {'publisher': 23, 'topic': '水😀'},
+          ['a', '水😀'],
+          {'worker': 1},
+        ]);
+        expect(event.hasLazyArguments, isTrue);
+        expect(event.hasLazyArgumentsKeywords, isTrue);
+        expect(serializer.serializeFragments(event), isNull);
+      },
+    );
+
+    test(
+      'combines encoded and materialized payload fields with implicit arguments',
+      () {
+        for (final fields in [
+          (true, false, false),
+          (false, true, false),
+          (false, true, true),
+        ]) {
+          final (encodedArgs, encodedKwargs, omitArgs) = fields;
+          final event =
+              Event(
+                1,
+                2,
+                EventDetails(),
+                arguments: encodedArgs || omitArgs ? null : ['materialized'],
+                argumentsKeywords: encodedKwargs ? null : {'materialized': 7},
+              )..setLazyPayload(
+                argumentsBytes: encodedArgs
+                    ? Uint8List.fromList(utf8.encode('["encoded"]'))
+                    : null,
+                argumentsDecoder: encodedArgs
+                    ? (_) => fail('arguments decoded')
+                    : null,
+                argumentsKeywordsBytes: encodedKwargs
+                    ? Uint8List.fromList(utf8.encode('{"encoded":8}'))
+                    : null,
+                argumentsKeywordsDecoder: encodedKwargs
+                    ? (_) => fail('keywords decoded')
+                    : null,
+                encoding: LazyPayloadEncoding.json,
+              );
+          final fragments = Serializer().serializeLazyEventFragments(event);
+          expect(fragments, isNotNull);
+          expect(
+            json.decode(utf8.decode(fragments!.expand((p) => p).toList())),
+            [
+              36,
+              1,
+              2,
+              {},
+              encodedArgs
+                  ? ['encoded']
+                  : omitArgs
+                  ? []
+                  : ['materialized'],
+              encodedKwargs ? {'encoded': 8} : {'materialized': 7},
+            ],
+          );
+        }
+      },
+    );
+
+    test('ineligible lazy Event leaves one-shot metadata untouched', () {
+      for (final mismatch in [false, true]) {
+        final oneShot = TransferableTypedData.fromList([
+          Uint8List.fromList([1, 2, 3]),
+        ]);
+        final event =
+            Event(
+              1,
+              2,
+              EventDetails(
+                pptScheme: mismatch ? null : 'mqtt',
+                custom: {'oneShot': oneShot},
+              ),
+            )..setLazyPayload(
+              argumentsBytes: Uint8List.fromList([0x81, 0x01]),
+              argumentsDecoder: (_) => fail('arguments decoded'),
+              encoding: mismatch
+                  ? LazyPayloadEncoding.cbor
+                  : LazyPayloadEncoding.json,
+            );
+        expect(Serializer().serializeLazyEventFragments(event), isNull);
+        expect(oneShot.materialize().asUint8List(), [1, 2, 3]);
+      }
+      expect(
+        Serializer().serializeLazyEventFragments(
+          Event(1, 2, EventDetails(), arguments: [1]),
+        ),
+        isNull,
+      );
+    }, testOn: 'vm');
+  });
+
   group('Event byte fragments', () {
     test(
       'JSON Event fragment binary slices preserve wire bytes and ownership',

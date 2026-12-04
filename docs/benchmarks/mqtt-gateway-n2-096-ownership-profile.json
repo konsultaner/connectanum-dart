@@ -1,0 +1,392 @@
+{
+  "diagnosticOnly": true,
+  "canonicalQualification": false,
+  "scope": "One original release profile on runtime9c30572c before lazy Event forwarding; final complete new-runtime gateway inventory remains required.",
+  "actualRun": 47306243912,
+  "actualJob": 144949879470,
+  "actualSourceCommit": "096655c503d1f02e835b6a8afdc612c5d5e895ab",
+  "equivalentRuntimeCommit": "9c30572cb33e5fe18411859b3867801d3ac1e4cd",
+  "onlyPrivateCollectorAndWorkflowDiffer": true,
+  "artifact": {
+    "id": 15828005955,
+    "bytes": 22673680,
+    "sha256": "f745b666748e2d2034f6db60b5f8905d5d0de937c350e59fad60b0674d80a409"
+  },
+  "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+  "workload": {
+    "matrix": "release",
+    "shard": "11/32",
+    "runs": 5,
+    "messages": 5000,
+    "warmup": 200,
+    "warmup_seconds": 1,
+    "drain_seconds": 0.5,
+    "load_timeout_seconds": 300,
+    "overload_runs": 3,
+    "overload_messages": 2048,
+    "overload_stall_ms": 20000
+  },
+  "normalVmOptions": null,
+  "retentionVmOptions": "--new_gen_semi_max_size=8",
+  "nativeLibrarySha256": "5557e814dc3359d8b649f010c3d5cf99a336b6762aa0e8e5f0efc735babd779c",
+  "cargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541",
+  "sourceFrozen": true,
+  "nativeFrozen": true,
+  "allOriginalChecksPassed": true,
+  "results": [
+    {
+      "profile": "tls-3.1.1-json-65536-4-16",
+      "direction": "mqtt_to_wamp",
+      "delivered_per_sec": 2330.9124088569547,
+      "payload_mib_per_sec": 145.68202555355967,
+      "p50_us": 14523,
+      "p95_us": 25458,
+      "p99_us": 27020,
+      "broker_cpu_seconds_per_million": 374.5,
+      "peak_rss_bytes": 50335744,
+      "drained_rss_bytes": 43778048,
+      "retained_growth_bytes": 6549504,
+      "rss_growth_bytes_per_cycle": 1317273.6,
+      "processes": {
+        "subscriber-0": {
+          "cpu_seconds_per_million_messages": 621.6,
+          "warm_rss_bytes": 24379392,
+          "peak_rss_bytes": 39329792,
+          "drained_rss_bytes": 36118528,
+          "retained_bytes": 11358208
+        },
+        "subscriber-1": {
+          "cpu_seconds_per_million_messages": 624.8000000000001,
+          "warm_rss_bytes": 24338432,
+          "peak_rss_bytes": 39329792,
+          "drained_rss_bytes": 36032512,
+          "retained_bytes": 11550720
+        },
+        "publisher": {
+          "cpu_seconds_per_million_messages": 848.8,
+          "warm_rss_bytes": 34603008,
+          "peak_rss_bytes": 50675712,
+          "drained_rss_bytes": 50675712,
+          "retained_bytes": 16084992
+        },
+        "subscriber-2": {
+          "cpu_seconds_per_million_messages": 622.0,
+          "warm_rss_bytes": 24576000,
+          "peak_rss_bytes": 39329792,
+          "drained_rss_bytes": 35536896,
+          "retained_bytes": 11153408
+        },
+        "subscriber-3": {
+          "cpu_seconds_per_million_messages": 619.6,
+          "warm_rss_bytes": 24387584,
+          "peak_rss_bytes": 39329792,
+          "drained_rss_bytes": 36335616,
+          "retained_bytes": 12017664
+        },
+        "broker": {
+          "cpu_seconds_per_million_messages": 373.5,
+          "warm_rss_bytes": 44740608,
+          "peak_rss_bytes": 50335744,
+          "drained_rss_bytes": 43778048,
+          "retained_bytes": 0
+        }
+      },
+      "throughput_ratio": 1.38370372891209,
+      "p95_over_control_sum": 0.5585344449319877,
+      "p99_over_control_sum": 0.5447141359567776,
+      "cpu_over_control_sum": 0.8294573643410853,
+      "max_rate_cv": 0.014487169032774081,
+      "max_p99_cv": 0.014766052990050007,
+      "max_cpu_cv": 0.017206178327239283,
+      "retention": {
+        "protocol": "bounded_nursery_v1",
+        "vm_options": "--new_gen_semi_max_size=8",
+        "processes": {
+          "subscriber-1": {
+            "cpu_seconds_per_million_messages": 634.8000000000001,
+            "warm_rss_bytes": 26857472,
+            "peak_rss_bytes": 39329792,
+            "drained_rss_bytes": 26648576,
+            "retained_bytes": 1331200
+          },
+          "subscriber-0": {
+            "cpu_seconds_per_million_messages": 630.8000000000001,
+            "warm_rss_bytes": 25796608,
+            "peak_rss_bytes": 39329792,
+            "drained_rss_bytes": 28692480,
+            "retained_bytes": 860160
+          },
+          "subscriber-2": {
+            "cpu_seconds_per_million_messages": 628.8,
+            "warm_rss_bytes": 24231936,
+            "peak_rss_bytes": 39329792,
+            "drained_rss_bytes": 28762112,
+            "retained_bytes": 4530176
+          },
+          "publisher": {
+            "cpu_seconds_per_million_messages": 867.5999999999998,
+            "warm_rss_bytes": 15863808,
+            "peak_rss_bytes": 39329792,
+            "drained_rss_bytes": 18522112,
+            "retained_bytes": 2633728
+          },
+          "broker": {
+            "cpu_seconds_per_million_messages": 378.79999999999984,
+            "warm_rss_bytes": 31043584,
+            "peak_rss_bytes": 45436928,
+            "drained_rss_bytes": 31965184,
+            "retained_bytes": 3788800
+          },
+          "subscriber-3": {
+            "cpu_seconds_per_million_messages": 626.0,
+            "warm_rss_bytes": 26370048,
+            "peak_rss_bytes": 39329792,
+            "drained_rss_bytes": 28295168,
+            "retained_bytes": 3383296
+          }
+        },
+        "retained_growth_bytes": 6995968,
+        "rss_growth_bytes_per_cycle": 490700.8
+      },
+      "checks": {
+        "rate_repeatability": true,
+        "p99_repeatability": true,
+        "cpu_repeatability": true,
+        "absolute_throughput": true,
+        "absolute_p95": true,
+        "absolute_p99": true,
+        "absolute_cpu": true,
+        "throughput": true,
+        "p95": true,
+        "p99": true,
+        "cpu": true,
+        "peak_rss": true,
+        "drained_rss": true,
+        "retained_growth": true,
+        "lifecycle_slope": true,
+        "subscriber-0_peak_rss_bytes": true,
+        "subscriber-0_drained_rss_bytes": true,
+        "subscriber-0_retained_bytes": true,
+        "subscriber-0_cpu_seconds_per_million_messages": true,
+        "subscriber-1_peak_rss_bytes": true,
+        "subscriber-1_drained_rss_bytes": true,
+        "subscriber-1_retained_bytes": true,
+        "subscriber-1_cpu_seconds_per_million_messages": true,
+        "publisher_peak_rss_bytes": true,
+        "publisher_drained_rss_bytes": true,
+        "publisher_retained_bytes": true,
+        "publisher_cpu_seconds_per_million_messages": true,
+        "subscriber-2_peak_rss_bytes": true,
+        "subscriber-2_drained_rss_bytes": true,
+        "subscriber-2_retained_bytes": true,
+        "subscriber-2_cpu_seconds_per_million_messages": true,
+        "subscriber-3_peak_rss_bytes": true,
+        "subscriber-3_drained_rss_bytes": true,
+        "subscriber-3_retained_bytes": true,
+        "subscriber-3_cpu_seconds_per_million_messages": true,
+        "broker_peak_rss_bytes": true,
+        "broker_drained_rss_bytes": true,
+        "broker_retained_bytes": true,
+        "broker_cpu_seconds_per_million_messages": true
+      },
+      "passed": true
+    },
+    {
+      "profile": "tls-3.1.1-json-65536-4-16",
+      "direction": "wamp_to_mqtt",
+      "delivered_per_sec": 1405.9728256384205,
+      "payload_mib_per_sec": 87.87330160240128,
+      "p50_us": 16324,
+      "p95_us": 25339,
+      "p99_us": 27810,
+      "broker_cpu_seconds_per_million": 459.5000000000001,
+      "peak_rss_bytes": 48513024,
+      "drained_rss_bytes": 44437504,
+      "retained_growth_bytes": 8581120,
+      "rss_growth_bytes_per_cycle": 2097561.6,
+      "processes": {
+        "subscriber-1": {
+          "cpu_seconds_per_million_messages": 1203.2,
+          "warm_rss_bytes": 19558400,
+          "peak_rss_bytes": 39329792,
+          "drained_rss_bytes": 30052352,
+          "retained_bytes": 10235904
+        },
+        "subscriber-2": {
+          "cpu_seconds_per_million_messages": 1206.0,
+          "warm_rss_bytes": 19435520,
+          "peak_rss_bytes": 39329792,
+          "drained_rss_bytes": 29999104,
+          "retained_bytes": 10305536
+        },
+        "subscriber-3": {
+          "cpu_seconds_per_million_messages": 1210.0,
+          "warm_rss_bytes": 19529728,
+          "peak_rss_bytes": 39329792,
+          "drained_rss_bytes": 29978624,
+          "retained_bytes": 10223616
+        },
+        "broker": {
+          "cpu_seconds_per_million_messages": 459.80000000000007,
+          "warm_rss_bytes": 41779200,
+          "peak_rss_bytes": 48513024,
+          "drained_rss_bytes": 44437504,
+          "retained_bytes": 1155072
+        },
+        "subscriber-0": {
+          "cpu_seconds_per_million_messages": 1218.0,
+          "warm_rss_bytes": 19419136,
+          "peak_rss_bytes": 39329792,
+          "drained_rss_bytes": 30023680,
+          "retained_bytes": 10395648
+        },
+        "publisher": {
+          "cpu_seconds_per_million_messages": 1722.0,
+          "warm_rss_bytes": 31993856,
+          "peak_rss_bytes": 42405888,
+          "drained_rss_bytes": 33447936,
+          "retained_bytes": 7610368
+        }
+      },
+      "throughput_ratio": 0.8346301792348216,
+      "p95_over_control_sum": 0.5539305701294159,
+      "p99_over_control_sum": 0.5579967495334979,
+      "cpu_over_control_sum": 0.9881720430107529,
+      "max_rate_cv": 0.011595178032677327,
+      "max_p99_cv": 0.02052677321774196,
+      "max_cpu_cv": 0.013477807177325824,
+      "retention": {
+        "protocol": "bounded_nursery_v1",
+        "vm_options": "--new_gen_semi_max_size=8",
+        "processes": {
+          "publisher": {
+            "cpu_seconds_per_million_messages": 1735.1999999999996,
+            "warm_rss_bytes": 27418624,
+            "peak_rss_bytes": 39329792,
+            "drained_rss_bytes": 29347840,
+            "retained_bytes": 3338240
+          },
+          "subscriber-3": {
+            "cpu_seconds_per_million_messages": 1206.0,
+            "warm_rss_bytes": 22908928,
+            "peak_rss_bytes": 39329792,
+            "drained_rss_bytes": 22745088,
+            "retained_bytes": 0
+          },
+          "subscriber-0": {
+            "cpu_seconds_per_million_messages": 1208.4,
+            "warm_rss_bytes": 21667840,
+            "peak_rss_bytes": 39329792,
+            "drained_rss_bytes": 20889600,
+            "retained_bytes": 0
+          },
+          "broker": {
+            "cpu_seconds_per_million_messages": 470.3,
+            "warm_rss_bytes": 26898432,
+            "peak_rss_bytes": 40603648,
+            "drained_rss_bytes": 31842304,
+            "retained_bytes": 5644288
+          },
+          "subscriber-1": {
+            "cpu_seconds_per_million_messages": 1199.2,
+            "warm_rss_bytes": 20164608,
+            "peak_rss_bytes": 39329792,
+            "drained_rss_bytes": 24514560,
+            "retained_bytes": 6270976
+          },
+          "subscriber-2": {
+            "cpu_seconds_per_million_messages": 1188.0,
+            "warm_rss_bytes": 18604032,
+            "peak_rss_bytes": 39329792,
+            "drained_rss_bytes": 24399872,
+            "retained_bytes": 7266304
+          }
+        },
+        "retained_growth_bytes": 3043328,
+        "rss_growth_bytes_per_cycle": 0
+      },
+      "checks": {
+        "rate_repeatability": true,
+        "p99_repeatability": true,
+        "cpu_repeatability": true,
+        "absolute_throughput": true,
+        "absolute_p95": true,
+        "absolute_p99": true,
+        "absolute_cpu": true,
+        "throughput": true,
+        "p95": true,
+        "p99": true,
+        "cpu": true,
+        "peak_rss": true,
+        "drained_rss": true,
+        "retained_growth": true,
+        "lifecycle_slope": true,
+        "subscriber-1_peak_rss_bytes": true,
+        "subscriber-1_drained_rss_bytes": true,
+        "subscriber-1_retained_bytes": true,
+        "subscriber-1_cpu_seconds_per_million_messages": true,
+        "subscriber-2_peak_rss_bytes": true,
+        "subscriber-2_drained_rss_bytes": true,
+        "subscriber-2_retained_bytes": true,
+        "subscriber-2_cpu_seconds_per_million_messages": true,
+        "subscriber-3_peak_rss_bytes": true,
+        "subscriber-3_drained_rss_bytes": true,
+        "subscriber-3_retained_bytes": true,
+        "subscriber-3_cpu_seconds_per_million_messages": true,
+        "broker_peak_rss_bytes": true,
+        "broker_drained_rss_bytes": true,
+        "broker_retained_bytes": true,
+        "broker_cpu_seconds_per_million_messages": true,
+        "subscriber-0_peak_rss_bytes": true,
+        "subscriber-0_drained_rss_bytes": true,
+        "subscriber-0_retained_bytes": true,
+        "subscriber-0_cpu_seconds_per_million_messages": true,
+        "publisher_peak_rss_bytes": true,
+        "publisher_drained_rss_bytes": true,
+        "publisher_retained_bytes": true,
+        "publisher_cpu_seconds_per_million_messages": true
+      },
+      "passed": true
+    }
+  ],
+  "independentRawRecomputation": {
+    "diagnosticOnly": true,
+    "canonicalQualification": false,
+    "rawRecomputationPassed": true,
+    "phases": [
+      {
+        "index": 0,
+        "variant": "candidate",
+        "exitCode": 0,
+        "rawFiles": {
+          "tls-3.1.1-json-65536-4-16/mqtt_to_mqtt/raw.jsonl": "6932b926386cd22916bf9d82cfa0e2b7cec24775f7fe62c797afac8ea18904dd",
+          "tls-3.1.1-json-65536-4-16/wamp_to_wamp/raw.jsonl": "a6fcafc549e3d458d94f929a00a4a45641a67bd9edd837e86b1bbdbee7ce6304",
+          "tls-3.1.1-json-65536-4-16/wamp_to_wamp_ack/raw.jsonl": "8b242430b457827d53634fabf6dc668ca4acd743eb66c1117bc3db730bc7fd1b",
+          "tls-3.1.1-json-65536-4-16/mqtt_to_wamp/raw.jsonl": "34be8ae3e831f72261db87d577149a35204d293734ee4ff551a04976663dde33",
+          "tls-3.1.1-json-65536-4-16/wamp_to_mqtt/raw.jsonl": "bd5b39b08e11876c87edb8c312b3ccfa6cd415c2d0386bc0452e8f213e411993",
+          "tls-3.1.1-json-65536-4-16/mosquitto/raw.jsonl": "214673d367532c84dd6d785286318b9f2eb259269dc0b18da4edd3c1398f4477",
+          "retention/tls-3.1.1-json-65536-4-16/mqtt_to_wamp/raw.jsonl": "aafc0526cb3a74048fd7bf2f5ed39aeed3e4763a36bf2df9a2d1bda29c714434",
+          "retention/tls-3.1.1-json-65536-4-16/wamp_to_mqtt/raw.jsonl": "7561e3e371e56aa8a26c4b7fe77fe13399368135ab7d1f95609c53f4c6f96987"
+        },
+        "normalRows": 30,
+        "retentionRows": 10,
+        "checksMatchSavedSummary": true,
+        "compiledBundlesMatch": true,
+        "findings": [
+          {
+            "profile": "tls-3.1.1-json-65536-4-16",
+            "direction": "mqtt_to_wamp",
+            "brokerDrainedRssBytes": 43778048,
+            "failedChecks": []
+          },
+          {
+            "profile": "tls-3.1.1-json-65536-4-16",
+            "direction": "wamp_to_mqtt",
+            "brokerDrainedRssBytes": 44437504,
+            "failedChecks": []
+          }
+        ]
+      }
+    ]
+  }
+}

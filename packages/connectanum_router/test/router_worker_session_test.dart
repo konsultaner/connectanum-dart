@@ -145,6 +145,84 @@ void _sendSharedJsonFrames(SendPort target) {
 }
 
 void main() {
+  for (final codec in [
+    NativeMessageSerializer.json,
+    NativeMessageSerializer.cbor,
+  ]) {
+    for (final ack in [false, true]) {
+      test(
+        'large lazy Event snapshot preserves $codec wire and ACK=$ack',
+        () async {
+          final jsonArgs = ' [ "${'a' * 32768}", "\\u0061" ] ';
+          const jsonKwargs = ' { "worker" : 1 } ';
+          final args = codec == NativeMessageSerializer.json
+              ? Uint8List.fromList(utf8.encode(jsonArgs))
+              : Uint8List.fromList([
+                  0x9f,
+                  0x79,
+                  0x80,
+                  0x00,
+                  ...List.filled(32768, 0x61),
+                  0x61,
+                  0x61,
+                  0xff,
+                ]);
+          final kwargs = codec == NativeMessageSerializer.json
+              ? Uint8List.fromList(utf8.encode(jsonKwargs))
+              : Uint8List.fromList([
+                  0xbf,
+                  0x66,
+                  ...'worker'.codeUnits,
+                  0x18,
+                  0x01,
+                  0xff,
+                ]);
+          final expected = codec == NativeMessageSerializer.json
+              ? utf8.encode('[36,17,19,{},$jsonArgs,$jsonKwargs]')
+              : <int>[0x86, 0x18, 0x24, 0x11, 0x13, 0xa0, ...args, ...kwargs];
+          final event = event_msg.Event(17, 19, event_msg.EventDetails())
+            ..setLazyPayload(
+              argumentsBytes: args,
+              argumentsDecoder: (_) => fail('arguments decoded'),
+              argumentsKeywordsBytes: kwargs,
+              argumentsKeywordsDecoder: (_) => fail('keywords decoded'),
+              encoding: codec == NativeMessageSerializer.json
+                  ? LazyPayloadEncoding.json
+                  : LazyPayloadEncoding.cbor,
+            );
+          final target = ReceivePort();
+          final accepted = ReceivePort();
+          try {
+            final pending = target.first;
+            sendWorkerMessagePayload(target.sendPort, codec, event, {
+              'type': 'worker_send',
+              'connectionId': 23,
+              'listenerId': 29,
+              if (ack) 'acceptedReply': accepted.sendPort,
+            });
+            args.fillRange(0, args.length, 0);
+            kwargs.fillRange(0, kwargs.length, 0);
+            final frame = await pending as Map;
+            expect(frame['connectionId'], 23);
+            expect(frame['listenerId'], 29);
+            expect(frame['acceptedReply'], ack ? accepted.sendPort : isNull);
+            expect(frame['payload'], isA<TransferableTypedData>());
+            expect(
+              (frame['payload'] as TransferableTypedData)
+                  .materialize()
+                  .asUint8List(),
+              expected,
+            );
+            expect(event.hasLazyArguments, isTrue);
+            expect(event.hasLazyArgumentsKeywords, isTrue);
+          } finally {
+            target.close();
+            accepted.close();
+          }
+        },
+      );
+    }
+  }
   test('immutable JSON batch transfers each encoded body once', () async {
     final port = ReceivePort();
     try {

@@ -1090,6 +1090,22 @@ class Serializer extends AbstractSerializer {
     return serializeToString(message);
   }
 
+  /// Preserve already encoded ordinary Event payloads without a String copy.
+  List<Uint8List>? serializeLazyEventFragments(Event message) {
+    if (message.details.pptScheme != null ||
+        message.hasDecodedPptPayload ||
+        message.transparentBinaryPayload != null ||
+        message.lazyPayloadEncoding != LazyPayloadEncoding.json ||
+        (message.debugEncodedArgumentsBytes == null &&
+            message.debugEncodedArgumentsKeywordsBytes == null)) {
+      return null;
+    }
+    final details = _serializeEventDetails(message.details, allowOmit: false);
+    final prefix =
+        '[${MessageTypes.codeEvent},${message.subscriptionId},${message.publicationId},$details';
+    return _serializeLazyJsonPayloadFragments(prefix, message);
+  }
+
   @override
   List<Uint8List>? serializeFragments(AbstractMessage message) {
     if (message is Event &&

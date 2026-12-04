@@ -411,6 +411,33 @@ void sendWorkerMessagePayload(
     }
   }
   frameBatch?.flush();
+  if (message is event_msg.Event &&
+      message.details.pptScheme == null &&
+      !message.hasDecodedPptPayload &&
+      message.transparentBinaryPayload == null &&
+      (message.hasLazyArguments || message.hasLazyArgumentsKeywords) &&
+      (message.debugEncodedArgumentsBytes?.length ?? 0) +
+              (message.debugEncodedArgumentsKeywordsBytes?.length ?? 0) >=
+          16 * 1024) {
+    final fragments = switch (serializer) {
+      NativeMessageSerializer.json
+          when message.lazyPayloadEncoding == LazyPayloadEncoding.json =>
+        _jsonSerializer.serializeLazyEventFragments(message),
+      NativeMessageSerializer.cbor
+          when message.lazyPayloadEncoding == LazyPayloadEncoding.cbor =>
+        _cborSerializer.serializeEventFragments(message),
+      _ => null,
+    };
+    if (fragments != null) {
+      // Snapshot encoded payloads into the owned transfer without first
+      // gathering a full managed frame or converting JSON through a String.
+      target.send({
+        ...envelope,
+        'payload': TransferableTypedData.fromList(fragments),
+      });
+      return;
+    }
+  }
   if ((serializer == NativeMessageSerializer.cbor ||
           serializer == NativeMessageSerializer.json) &&
       message is event_msg.Event &&

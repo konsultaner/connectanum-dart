@@ -6,40 +6,45 @@ Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
 Branch: `codex/fix-wamp-mutation-diagnostics`.
 
-## Combined Socket and JSON ownership repair — qualification pending
+## Lazy Event forwarding — measurement pending
 
-PR #139 remains on `6f1c4b80`; this separate candidate is not yet integrated.
-The final regular CI on that PR has 53 successful jobs and two failures: original
-N2 gateway shard 11 and its dependent aggregate. Both Codecov checks pass.
+The separate combined runtime `9c30572c` passes frozen `bin/verify`
+(09:23:54–09:49:04 UTC, 3210 inputs and HEAD unchanged, clean before/after,
+actual Chromium/Dart2Wasm), all nine regular WAMP profile scenarios (102 original
+workloads), strict kTLS validation and all three ObjectBox platforms.
 
-The first immutable JSON fan-out prototype (`8cb3a434`) passes frozen
-`bin/verify` and 222 worker/live MQTT/Paho tests, but fails the controlled original
-N2 ABBA (`47292794261`). Both baseline phases pass; both candidate phases exceed
-the unchanged 61,865,984-byte normal broker drained-RSS cap (63,455,232 and
-65,302,528 bytes). The separately collected bounded-nursery retention checks
-pass; this is not evidence of a live-object leak. Preserve all four phases.
+The original N2 failing TLS/JSON/64-KiB profile now passes both directions,
+all five normal and five independent retention cycles and every control under
+the unchanged budgets. MQTT→WAMP broker drained RSS is 43,778,048 bytes versus
+the original 61,865,984-byte limit. The [scoped proof](../benchmarks/mqtt-gateway-n2-096-ownership-profile.json)
+retains actual run `47306243912`, source/artifact/native identities and the
+complete raw recomputation. This single-profile result is not the full matrix.
+The earlier failed fan-out ABBA remains preserved; no numeric retry was selected.
 
-The next implementation transfers each shared encoded body once per isolate
-batch, then materializes it once at the receiving boundary. It retains the
-1-MiB/64-frame limits, immutable command scope, codec-boundary flushes and ordinary
-caller snapshots. All 223 worker/live MQTT/Paho tests pass with zero skips,
-including transferred identity, snapshot, idempotent materialization and forwarding.
-No workload, budget, GC, queue, timing or delivery policy changes.
+Full canonical WAMP diagnostics `47306515460` run all 117 original cases.
+All seven other scenario gates, including the previously failing Dart file cases
+and heavy transfers, pass. Four native TLS WebSocket 4-MiB pub/sub cases fail
+eight original 2000-Mbit/s data/lifecycle metrics. Independent recomputation
+confirms all original sample inventories, 1053 transport-counter checks and
+147 numeric checks, preserving all eight failures. Separate CPU samples include
+setup outside workload timing and do not establish a GC/JIT cause.
 
-Plain Linux/macOS Socket and WebSocket connections use public `RawSocket` owned
-reads to avoid the SDK gather-copy. TLS and overridden I/O keep SDK behavior.
-The adapter has 33 passing Socket/TLS/API/race tests; all 174 VM transport tests
-and 63 browser tests pass. Two SDK-parity defects (close/done future identity and
-outgoing source-error routing) were reproduced and repaired. Analysis is clean.
-The fixed AMD 9V74 ABBA retains every failed baseline and passes both original
-2000-Mbit/s metrics in all four prototype candidate phases; see the
-[scoped portable evidence](../benchmarks/wamp-direct-read-amd9v74-da5-abba.json).
-It does not qualify the final combined runtime or claim an Intel measurement.
+This candidate removes full-frame intermediate copies for ordinary compatible
+lazy JSON/CBOR Events of at least 16 KiB. JSON uses an explicit fragment method;
+CBOR already preserves encoded payloads and now avoids its managed gather before
+the owned transfer. Full-frame transfers still snapshot caller bytes; batch
+bounds, ACK metadata, codec/PPT fallbacks, native Rust and all numeric, workload,
+queue, GC and timing policies remain unchanged. The existing JSON Event
+fragment API retains its unsupported-lazy contract. New exact-wire, mixed-field,
+metadata and mutation-after-send contracts pass with the existing suites:
+207 Core/worker VM cases and 74 real Chromium/Dart2Wasm JSON cases; analysis is
+clean. All 293 worker/live MQTT/Paho cases also pass with zero skips. Fresh
+numerical qualification remains pending.
 
-Next: measure this transferred-body implementation against the original N2
-profile gates, run the complete canonical WAMP inventory and all 32 ARM gateway
-profiles on the combined source, and complete frozen local verification plus final
-CI and affected mutation validation. Every numeric threshold remains unchanged.
+PR #139 remains on `6f1c4b80` until the new runtime is qualified. Its last regular
+CI has 53 successful jobs and the N2 gateway/dependent aggregate failures;
+both Codecov checks pass. The complete `9c30572c` gateway matrix and mutation
+campaign are still running and remain evidence of that exact source only.
 
 
 ## Complete current ARM qualification — 2026-12-03
