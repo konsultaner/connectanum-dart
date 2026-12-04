@@ -6,6 +6,24 @@ Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
 Branch: `codex/fix-wamp-mutation-diagnostics`.
 
+## Temporary native-file lifecycle attribution
+
+Source `37ec7f4f` fresh WAMP diagnostics `47370213209` completes all 117 workloads
+but misses three unchanged 2000-Mbit/s native heavy-file lifecycle floors.
+The 1-GiB workload takes 50.807 seconds total versus 1.787 seconds in the data
+window; the concurrent 256-MiB workload takes 20.081 versus 3.529 seconds and
+the pipelined 256-MiB workload 4.895 versus 0.887 seconds. No cause has yet been
+established. Earlier qualification is not substituted for these failures.
+
+This temporary branch adds opt-in bounded phase attribution only. It retains
+all eight original heavy-file workloads, payload sizes, iterations, concurrency,
+file write/flush/close behavior, session cleanup, lifecycle/data boundaries,
+original policies and numerical gates. Trace-only numeric results cannot serve
+as production qualification. Parent worker start/ready/response/stop and child
+file preparation plus per-worker session/cleanup phases share a trace artifact;
+monotonic per-phase deltas and process identities distinguish their costs.
+The original integration branch remains unchanged while frozen verification runs.
+
 ## Current blocker — V3 WSS/CBOR gateway peak memory
 
 Final CI `47355301691`, gateway shard 7 (`145130007727`), fails the original

@@ -1188,25 +1188,35 @@ class WampWorkloadRunner {
   Future<List<WampSample>> _runFileTransferScenario(
     WampScenario scenario,
   ) async {
+    final lifecycle = Stopwatch()..start();
+    void trace(String phase) =>
+        _traceFileLifecycle(phase, lifecycle, scenario.payloadBytes);
+    trace('scenario.start');
     final directory = await Directory.systemTemp.createTemp(
       'connectanum-file-bench-',
     );
     try {
       final file = File('${directory.path}/payload.bin');
+      trace('scenario.write.start');
       await _writeBenchmarkFile(file, scenario.payloadBytes);
+      trace('scenario.write.done');
       final source = await wamp_client.wampFileSourceFromPath(
         file.path,
         name: 'payload.bin',
         contentType: 'application/octet-stream',
       );
+      trace('scenario.source.ready');
       final workers = List.generate(
         scenario.concurrency,
         (workerId) => _runFileTransferWorker(workerId, scenario, source),
       );
       final results = await Future.wait(workers);
+      trace('scenario.workers.done');
       return results.expand((samples) => samples).toList(growable: false);
     } finally {
+      trace('scenario.delete.start');
       await directory.delete(recursive: true);
+      trace('scenario.delete.done');
     }
   }
 
@@ -1215,6 +1225,13 @@ class WampWorkloadRunner {
     WampScenario scenario,
     wamp_client.WampFileSource source,
   ) async {
+    final phaseClock = Stopwatch()..start();
+    void trace(String phase) => _traceFileLifecycle(
+      'worker.$workerId.$phase',
+      phaseClock,
+      scenario.payloadBytes,
+    );
+    trace('start');
     WampSession? sender;
     WampSession? receiver;
     WampRegistration? registration;
@@ -1233,6 +1250,7 @@ class WampWorkloadRunner {
           logLabel: logLabel,
           details: details,
         );
+        trace('cleanup.$logLabel.done');
       } catch (error, stackTrace) {
         cleanupFailure ??= (error, stackTrace);
         _logger.warning('$logLabel cleanup failed $details');
@@ -1246,6 +1264,7 @@ class WampWorkloadRunner {
         timeoutLabel: 'file_sender',
         logLabel: 'file sender',
       );
+      trace('sender.ready');
       final peerScenario = _peerScenario(scenario);
       receiver = await _openSession(
         peerScenario,
@@ -1253,6 +1272,7 @@ class WampWorkloadRunner {
         timeoutLabel: 'file_receiver',
         logLabel: 'file receiver',
       );
+      trace('receiver.ready');
       pendingRegistration = (receiver as WampFileSession).registerFileReceiver(
         procedure,
         maxConcurrentTransfers: scenario.inFlightPerSession,
@@ -1270,6 +1290,7 @@ class WampWorkloadRunner {
           targetUri: procedure,
         ),
       );
+      trace('registration.ready');
       return await _runWithInFlightLimit(
         iterations: scenario.iterations,
         maxInFlight: scenario.inFlightPerSession,
@@ -1286,6 +1307,7 @@ class WampWorkloadRunner {
       operationFailed = true;
       rethrow;
     } finally {
+      trace('cleanup.start');
       if (registration == null && pendingRegistration != null) {
         // A timed-out registration may still arrive after its session is closed.
         unawaited(
@@ -1345,6 +1367,7 @@ class WampWorkloadRunner {
           ),
         );
       }
+      trace('cleanup.done');
       final failure = cleanupFailure;
       if (!operationFailed && failure != null) {
         Error.throwWithStackTrace(failure.$1, failure.$2);
@@ -1382,22 +1405,31 @@ class WampWorkloadRunner {
   }
 
   Future<void> _writeBenchmarkFile(File file, int length) async {
+    final clock = Stopwatch()..start();
+    void trace(String phase) => _traceFileLifecycle(phase, clock, length);
+    trace('write.open.start');
     final handle = await file.open(mode: FileMode.write);
+    trace('write.open.done');
     try {
       const blockSize = 1024 * 1024;
       final block = Uint8List(blockSize);
       for (var index = 0; index < block.length; index += 1) {
         block[index] = index & 0xff;
       }
+      trace('write.buffer.ready');
       var remaining = length;
       while (remaining > 0) {
         final writeLength = remaining < block.length ? remaining : block.length;
         await handle.writeFrom(block, 0, writeLength);
         remaining -= writeLength;
       }
+      trace('write.loop.done');
       await handle.flush();
+      trace('write.flush.done');
     } finally {
+      trace('write.close.start');
       await handle.close();
+      trace('write.close.done');
     }
   }
 
@@ -4089,4 +4121,18 @@ class _CompletedWampSample {
 
   final int iteration;
   final WampSample sample;
+}
+
+// Temporary phase attribution only; never used as qualification evidence.
+void _traceFileLifecycle(String phase, Stopwatch clock, int length) {
+  final path = Platform.environment['CONNECTANUM_TRACE_FILE_PHASE_PATH'];
+  if (path == null) return;
+  try {
+    File(path).writeAsStringSync(
+      '${jsonEncode({'phase': phase, 'elapsed_us': clock.elapsedMicroseconds, 'wall_us': DateTime.now().microsecondsSinceEpoch, 'pid': pid, 'payload_bytes': length})}\n',
+      mode: FileMode.append,
+    );
+  } on FileSystemException catch (error) {
+    stderr.writeln('FILE_TRACE_ERROR $error');
+  }
 }

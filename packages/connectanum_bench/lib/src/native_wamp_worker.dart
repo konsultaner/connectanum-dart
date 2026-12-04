@@ -170,7 +170,27 @@ class NativeWampWorker {
   }
 
   Future<NativeWampWorkerResult> _runScenario(WampScenario scenario) async {
+    final phaseClock = Stopwatch()..start();
+    final traceRunId = DateTime.now().microsecondsSinceEpoch;
+    int? traceChildPid;
+    void trace(String phase) {
+      if (scenario.mode != WampMode.fileTransfer) return;
+      final path = Platform.environment['CONNECTANUM_TRACE_FILE_PHASE_PATH'];
+      if (path == null) return;
+      try {
+        File(path).writeAsStringSync(
+          '${jsonEncode({"phase": phase, "elapsed_us": phaseClock.elapsedMicroseconds, "wall_us": DateTime.now().microsecondsSinceEpoch, "pid": pid, "payload_bytes": scenario.payloadBytes, "run_id": traceRunId, "child_pid": traceChildPid})}\n',
+          mode: FileMode.append,
+        );
+      } on FileSystemException catch (error) {
+        stderr.writeln('FILE_TRACE_ERROR $error');
+      }
+    }
+
+    trace('parent.start');
     final generation = await _ensureStarted();
+    traceChildPid = generation.process!.pid;
+    trace('parent.worker.ready');
     final completer = Completer<_WorkerResponse>();
     final metricsCollector = generation.metricsCollector;
     DartVmMetricsRssSampler? rssSampler;
@@ -189,6 +209,7 @@ class NativeWampWorker {
       stdin.writeln(jsonEncode(scenario.toJson()));
       await stdin.flush();
       final response = await completer.future;
+      trace('parent.response.received');
       final error = response.error;
       if (error != null) {
         throw StateError(error);
@@ -239,7 +260,9 @@ class NativeWampWorker {
       if (!succeeded ||
           !reuseSuccessfulWorkers ||
           (scenario.mode != WampMode.rpc && scenario.mode != WampMode.pubsub)) {
+        trace('parent.stop.start');
         await _stop(generation);
+        trace('parent.stop.done');
       }
     }
   }

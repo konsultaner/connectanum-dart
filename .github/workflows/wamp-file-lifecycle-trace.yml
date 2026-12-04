@@ -1,0 +1,45 @@
+name: WAMP File Lifecycle Trace
+on:
+  push:
+    branches: ['codex/trace-wamp-file-lifecycle-20261203']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.14.0
+      - uses: dtolnay/rust-toolchain@stable
+      - run: bin/bootstrap
+      - name: Trace unchanged heavy workload and original strict gate
+        env:
+          CONNECTANUM_TRACE_FILE_PHASE_PATH: ${{ github.workspace }}/out/file-lifecycle.trace.jsonl
+        run: |
+          set -euo pipefail
+          source bin/common.sh
+          build_native_ffi_test_release
+          mkdir -p out/file-heavy
+          touch "$CONNECTANUM_TRACE_FILE_PHASE_PATH"
+          date -u > out/host-info.txt
+          cat /proc/cpuinfo >> out/host-info.txt
+          sha256sum "$CONNECTANUM_NATIVE_LIB" > out/native-library.sha256
+          cargo run --release --manifest-path native/bench/Cargo.toml --bin http_stream -- \
+            --native-lib "$CONNECTANUM_NATIVE_LIB" \
+            --scenario "$PWD/native/bench/scenarios/wamp_file_transfer_heavy.toml" \
+            --results "$PWD/out/file-heavy/bench_results.jsonl" \
+            --artifact-dir "$PWD/out/file-heavy" \
+            --router-worker-counts 1 --native-runtime-thread-counts 1 \
+            --workload-timeout-ms 300000
+          bin/check-bench-artifacts --summary "$PWD/out/file-heavy/bench_results.summary.json" \
+            --policy "$PWD/native/bench/artifact_gate/wamp_file_transfer_heavy.json"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: wamp-file-lifecycle-trace
+          path: out
+          if-no-files-found: error
