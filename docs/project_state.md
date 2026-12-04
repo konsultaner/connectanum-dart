@@ -1,55 +1,78 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: finish WAMP file-throughput and final hosted qualification; complete strict ARM64 evidence is now integrated.
+Current milestone: WAMP/Mutation diagnostic repair verified; PR #139 awaits review.
 
-## Current qualification — final CI pending
+## Verified diagnostic repair
 
-Runtime `ad72e842` passes canonical WAMP diagnostics `47312730340` on its first
-complete run: all eight original scenarios and all 117 workloads pass. Independent
-raw recomputation verifies every original sample inventory, all 1053 strict
+All seven diagnostic/CI workflow families pass on the repaired runtime. Runtime
+checkpoint `150ba5e3` passes all 58 PR checks: 55 regular CI jobs,
+one publication dry-run job and two Codecov checks. The [qualification evidence](benchmarks/wamp-mutation-150-qualification.json) records actual
+campaign sources, artifact digests, full inventories and independent raw audits.
+No numerical, workload, queue, timing, GC, mutation-inventory, operator,
+assertion-classifier or equivalence policy is relaxed.
+
+Canonical WAMP diagnostics `47312730340` passes all eight original scenarios and
+117 workloads on `ad72e842`. Independent recomputation verifies all 1053 strict
 transport-counter checks and all 147 numeric rules, including the unchanged
 2000-Mbit/s data/lifecycle floors. Artifact `15830491375` has SHA-256
 `413d86ef0a471e0392f4af846b32c415a31af5e5b14c8a02bf8c6009afb842b0`.
-The earlier `9c30572c` native TLS misses remain preserved; native publications
-can bypass the optimized Dart fallback, so this pass does not establish a causal
+The earlier `9c30572c` native TLS misses remain preserved. Native publications can
+bypass the optimized Dart fallback; this pass does not establish a causal
 native-TLS speedup or identical performance across hosted CPUs.
 
 The runtime combines owned Socket reads, one transferred immutable JSON body
 per batch and direct owned transfer of compatible encoded lazy JSON/CBOR Events.
 JSON avoids its String conversion; CBOR avoids the managed full-frame gather.
-The existing JSON Event fragment API keeps its unsupported-lazy contract.
-Full-frame transfers retain snapshot semantics, ACK metadata and codec/PPT
-fallbacks. Native Rust, batch bounds and every numeric, workload, queue, GC and
-timing policy remain unchanged. Current focused verification passes 208 Core/
-worker VM cases, 293 worker/live MQTT/Paho cases with zero skips, 74 real
-Chromium/Dart2Wasm JSON cases and clean analysis. The additional large cross-codec
-fallback test changes no runtime source from the measured `ad72e842`.
+The original JSON Event fragment API retains its unsupported-lazy contract.
+Snapshot semantics, ACK metadata, codec/PPT fallbacks and existing batch bounds
+remain covered. Focused checks pass 208 Core/worker VM cases, 293 worker/live
+MQTT/Paho cases with zero skips, 74 real Chromium/Dart2Wasm JSON cases and analysis.
 
-The original N2 failing TLS/JSON/64-KiB profile passes both directions, five
-normal/five separate retention cycles and every control on parent `9c30572c`.
-MQTT→WAMP broker drained RSS is 43,778,048 bytes versus the unchanged
-61,865,984-byte limit. The [scoped proof](benchmarks/mqtt-gateway-n2-096-ownership-profile.json)
-retains actual run `47306243912`, source/artifact/native identities and the full
-raw recomputation. This single-profile result is not the final complete matrix.
-The failed first fan-out ABBA remains preserved; no numeric retry was selected.
+Regular CI `47316856416` on `150ba5e3` passes all 55 jobs. All 32 original gateway
+profiles, both directions, five normal/five separate retention cycles, every
+control and both original overload profiles pass independent recomputation:
+960 normal, 320 retention, 12 overload and 12 overload-retention samples, with
+2148 original numerical checks. The original failing N2 TLS/JSON/64-KiB profile
+now records MQTT→WAMP broker drained RSS of 43,343,872 bytes against the unchanged
+61,865,984-byte limit. Actual N2/V3 hardware signatures are retained per shard;
+the separately qualified exact V3 signature does not admit unknown hardware.
+The failed first fan-out ABBA remains preserved.
 
-Parent `9c30572c` passes frozen `bin/verify` (09:23:54–09:49:04 UTC, 3210 inputs
-and HEAD unchanged, clean before/after, actual Chromium/Dart2Wasm) and the separate
-unchanged `bin/test-fast` baseline. Its regular WAMP profiles (all nine scenarios,
-102 original workloads), strict kTLS and all three ObjectBox platforms pass.
-The full parent gateway/mutation campaigns remain explicitly scoped to that
-source. Complete current PR CI, current frozen verification, current gateway
-inventory and the fresh mutation campaign are required before final handoff.
-PR #139 remains a draft; no merge is authorized.
+Fresh Mutation Diagnostics `47315705911` passes all 101 jobs on actual source
+`67d62347`. All twelve final reports, 24 native batch archives and four aggregate
+links pass independent inventory/source/tool/dependency/log/assertion audits.
+Every Dart target passes its original 95% floor. Both configured native targets
+(`core-rawsocket` and `core-wamp`) score 100% on each of Linux and macOS:
+718 viable mutants are killed and 192 compile errors
+are recorded separately. Native reports certify the configured target inventories;
+they do not claim whole-component or production-readiness certification.
 
-The strict publication check flagged the copied public TLS test key in the
-client package. Its bytes and SHA-256 are identical to the already-declared
-router remote-auth fixture. The client now declares exactly that fixture path
-in `false_secrets`, matching the existing router convention; other secret
-validation and every numerical gate remain active. Package dependencies and
-SDK constraints are unchanged. Strict post-commit publication validation is
-pending.
+Frozen `bin/verify` passes on `67d62347` from 10:23:58 to 10:50:18 UTC, with all
+3211 inputs and HEAD unchanged, clean before/after and actual Chromium/Dart2Wasm.
+Regular WAMP profiles `47315715029` pass all nine scenarios and 102 workloads;
+strict kTLS `47315720695`, all three ObjectBox hosts `47315725649` and strict
+package publication dry runs `47316856315` also pass. The ordinary WAMP profile
+campaign intentionally leaves its mutually exclusive paired FlatBuffers job
+unselected; no selected workload is skipped.
+
+Source identities are preserved: `ad72e842` → `67d62347` adds documentation and
+one cross-codec fallback test; `67d62347` → `150ba5e3` adds documentation and the
+exact public client TLS fixture declaration. All runtime/test source and SDK/
+dependency fields are unchanged in the latter step. The fixture is byte-identical
+to the already-declared router test key; other secret validation stays active.
+The merge tree in CI `47316856416` equals `150ba5e3`; both CI native artifacts verify all
+965 current native inputs, Rust/Cargo pins, features and actual library/lock
+digests. The mutation build matches the actual CI x64 library and Cargo.lock.
+No historical result is retagged as a new campaign.
+
+PR #139 contains the repair and remains a draft for review; it is not merged.
+Qualification notes and evidence added after `150ba5e3` change documentation only.
+
+## Historical checkpoints
+
+The checkpoints below retain their original source scope and historical failures.
+The verified qualification above supersedes their former pending-status notes.
 
 Complete independent raw audit of composite runtime `3764ab21` passes all
 32 original ARM profiles, both directions, every normal/control/retention check
@@ -138,7 +161,7 @@ fresh original-reference/candidate measurements; all 32 candidate profiles and
 every unchanged numeric, overload and retention gate remain mandatory. No CPU
 registration or numerical budget change has been integrated.
 
-Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
+Completed diagnostic plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
 Complete Mutation Diagnostics `47228676059` succeeds with all 101 actual checks.

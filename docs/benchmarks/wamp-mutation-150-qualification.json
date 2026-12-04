@@ -1,0 +1,1409 @@
+{
+  "schemaVersion": 1,
+  "qualifiedRuntimeHead": "150ba5e3bfc15c9f3c15cacbd2f5e04f8a8ae310",
+  "baseMaster": "0a3d96e663363e8d1830baeb127cf4e33c6bbf41",
+  "scope": "Actual completed campaigns retain their source identities. Subsequent qualification notes and this JSON are documentation only.",
+  "allSevenWorkflowFamiliesPassed": true,
+  "workflows": [
+    {
+      "name": "CI current150",
+      "run": 47316856416,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": 55,
+      "counts": {
+        "success": 55
+      },
+      "failures": [],
+      "actualSource": "150ba5e3bfc15c9f3c15cacbd2f5e04f8a8ae310",
+      "url": "https://github.com/konsultaner/connectanum-dart/actions/runs/47316856416",
+      "completePaginatedJobsSha256": "f73511da9f3ff06d1923619f084a5d4763ad449e256b1f939247d0cb4dfb8d09"
+    },
+    {
+      "name": "Publish current150",
+      "run": 47316856315,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": 1,
+      "counts": {
+        "success": 1
+      },
+      "failures": [],
+      "actualSource": "150ba5e3bfc15c9f3c15cacbd2f5e04f8a8ae310",
+      "url": "https://github.com/konsultaner/connectanum-dart/actions/runs/47316856315",
+      "completePaginatedJobsSha256": "5b16ea2289d44c9d90f22f9aab8d1f8a2d028fefc97b962ee198213be12563e9"
+    },
+    {
+      "name": "WAMP Diagnostics117 runtimead72",
+      "run": 47312730340,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": 1,
+      "counts": {
+        "success": 1
+      },
+      "failures": [],
+      "actualSource": "ad72e842f6ab71075af4c67b8ed7c32d050506c1",
+      "url": "https://github.com/konsultaner/connectanum-dart/actions/runs/47312730340",
+      "completePaginatedJobsSha256": "e88907b34e983ff25bc9122dd8d1f6035630009fd9a55614ac0a917c3db690fb"
+    },
+    {
+      "name": "WAMP Profiles runtime67",
+      "run": 47315715029,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": 2,
+      "counts": {
+        "success": 1,
+        "skipped": 1
+      },
+      "failures": [],
+      "actualSource": "67d62347fae5ab6623b38b363606c776c7af442e",
+      "url": "https://github.com/konsultaner/connectanum-dart/actions/runs/47315715029",
+      "completePaginatedJobsSha256": "b3247584c82c5bc5429e5a27cc3ecb96b3c9ba54abdc50f270a06296af61d320",
+      "intentionalNotSelectedJob": "The workflow selects the ordinary WAMP profile campaign; the paired FlatBuffers campaign is mutually exclusive."
+    },
+    {
+      "name": "kTLS runtime67",
+      "run": 47315720695,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": 1,
+      "counts": {
+        "success": 1
+      },
+      "failures": [],
+      "actualSource": "67d62347fae5ab6623b38b363606c776c7af442e",
+      "url": "https://github.com/konsultaner/connectanum-dart/actions/runs/47315720695",
+      "completePaginatedJobsSha256": "7360a4a674a5cf4454867b957dffde7741bb550e55f7ae5d1c1b9713d69294b4"
+    },
+    {
+      "name": "ObjectBox runtime67",
+      "run": 47315725649,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": 3,
+      "counts": {
+        "success": 3
+      },
+      "failures": [],
+      "actualSource": "67d62347fae5ab6623b38b363606c776c7af442e",
+      "url": "https://github.com/konsultaner/connectanum-dart/actions/runs/47315725649",
+      "completePaginatedJobsSha256": "df45e6b9aa876e7daccf0c5d9d38a4a79b6badbd90b9881350d24409d3f750a4"
+    },
+    {
+      "name": "Mutation full101 runtime67",
+      "run": 47315705911,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": 101,
+      "counts": {
+        "success": 101
+      },
+      "failures": [],
+      "actualSource": "67d62347fae5ab6623b38b363606c776c7af442e",
+      "url": "https://github.com/konsultaner/connectanum-dart/actions/runs/47315705911",
+      "completePaginatedJobsSha256": "7ece0afa7d1a544f3ff31559c75e0aa0c33dca69debb64dc93a9a3b29fdd6939"
+    }
+  ],
+  "prChecks": {
+    "head": "150ba5e3bfc15c9f3c15cacbd2f5e04f8a8ae310",
+    "successful": 58,
+    "includesCodecovPatchAndProject": true
+  },
+  "localFrozenVerification": {
+    "head": "67d62347fae5ab6623b38b363606c776c7af442e",
+    "startedAtUtc": "2026-12-04T10:23:58.352045+00:00",
+    "command": [
+      "bin/verify"
+    ],
+    "fileCount": 3211,
+    "cleanBefore": true,
+    "completedAtUtc": "2026-12-04T10:50:18.842818+00:00",
+    "exitCode": 0,
+    "changedFiles": [],
+    "sourceFrozen": true,
+    "headUnchanged": true,
+    "cleanAfter": true,
+    "passed": true
+  },
+  "localFrozenVerificationReceiptSha256": "9ac21d3d9b7b252492cb746b37f0e61fa071fa879bd66ab395890dfa0a6d52a6",
+  "localFrozenVerificationLogSha256": "eb65325384e55b6eafa4a9fcb6c114d652e57a6edf7d79bebdc8923749b25f87",
+  "runtimeSourceEquivalence": {
+    "actualCurrentHead": "150ba5e3bfc15c9f3c15cacbd2f5e04f8a8ae310",
+    "mutationAndFullVerifySource": "67d62347fae5ab6623b38b363606c776c7af442e",
+    "onlyChangedPaths": [
+      "docs/exec-plans/2026-11-19-wamp-mutation-diagnostics.md",
+      "docs/project_state.md",
+      "packages/connectanum_client/pubspec.yaml"
+    ],
+    "exactPublicationOnlyAddition": "# Public TLS test fixture, identical to the router remote-auth test key.\nfalse_secrets:\n  - /test/fixtures/direct_read_tls/server_key.pem\n",
+    "allRuntimeAndTestSourceFilesUnchanged": true,
+    "allDependencyAndSdkFieldsUnchanged": true,
+    "priorMutationOutcomesRetagged": false,
+    "wampActualMeasuredSource": "ad72e842f6ab71075af4c67b8ed7c32d050506c1",
+    "ad72To67OnlyDocumentationAndOneAdditionalFallbackTest": [
+      "docs/exec-plans/2026-11-19-wamp-mutation-diagnostics.md",
+      "docs/project_state.md",
+      "packages/connectanum_router/test/router_worker_session_test.dart"
+    ]
+  },
+  "actualCiNativeBuilds": {
+    "actualRun": 47316856416,
+    "branchHead": "150ba5e3bfc15c9f3c15cacbd2f5e04f8a8ae310",
+    "records": {
+      "ci-native-ffi-test": {
+        "schemaVersion": 1,
+        "commit": "10e210d2f582b14dd17dc8494b0ad00275e5946b",
+        "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)\nbinary: rustc\ncommit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4\ncommit-date: 2026-09-28\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.0\nLLVM version: 23.1.1",
+        "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+        "system": "Linux",
+        "machine": "x86_64",
+        "profile": "release",
+        "features": [
+          "ffi-test"
+        ],
+        "rustflags": "",
+        "encodedRustflags": "",
+        "buildTarget": "",
+        "profileOverrides": {},
+        "librarySha256": "a790d64699e5b912dee4bc5b43dc787ab78d4d0917d2cc972aebcf2940b4f848",
+        "cargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541",
+        "all965CurrentInputsMatch": true
+      },
+      "ci-gateway-native-arm64": {
+        "schemaVersion": 1,
+        "commit": "10e210d2f582b14dd17dc8494b0ad00275e5946b",
+        "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)\nbinary: rustc\ncommit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4\ncommit-date: 2026-09-28\nhost: aarch64-unknown-linux-gnu\nrelease: 1.99.0\nLLVM version: 23.1.1",
+        "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+        "system": "Linux",
+        "machine": "aarch64",
+        "profile": "release",
+        "features": [
+          "ffi-test"
+        ],
+        "rustflags": "",
+        "encodedRustflags": "",
+        "buildTarget": "",
+        "profileOverrides": {},
+        "librarySha256": "5557e814dc3359d8b649f010c3d5cf99a336b6762aa0e8e5f0efc735babd779c",
+        "cargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541",
+        "all965CurrentInputsMatch": true
+      }
+    },
+    "mergeTreeCheckPending": false,
+    "actualMergeCommit": "10e210d2f582b14dd17dc8494b0ad00275e5946b",
+    "actualMergeTree": "932ff024e991fb6a62c4ba216eb59cb830b221c0",
+    "branchTree": "932ff024e991fb6a62c4ba216eb59cb830b221c0",
+    "treeIdentical": true,
+    "parents": [
+      "0a3d96e663363e8d1830baeb127cf4e33c6bbf41",
+      "150ba5e3bfc15c9f3c15cacbd2f5e04f8a8ae310"
+    ]
+  },
+  "gateway": {
+    "run": 47316856416,
+    "branchHead": "150ba5e3bfc15c9f3c15cacbd2f5e04f8a8ae310",
+    "actualCheckout": "10e210d2f582b14dd17dc8494b0ad00275e5946b",
+    "allOriginalNumericAndWorkloadPoliciesUnchanged": true,
+    "compiledBundlesNotIncludedInPublicArtifacts": true,
+    "shards": [
+      {
+        "shard": 0,
+        "artifactId": 15836778017,
+        "artifactSha256": "sha256:d0c93ea087e28ec11542ff9dc842679264dabb2963c1cadd025dfe428d740591",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "profiles": [
+          "tcp-5-json-128-1-1",
+          "ws-3.1.1-json-1024-1-16"
+        ],
+        "overloadProfiles": [
+          "overload-tcp"
+        ],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 6,
+        "overloadRetentionRows": 6,
+        "numericChecks": 138,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "tcp-5-json-128-1-1/mqtt_to_mqtt/raw.jsonl": "008d4c7ad4cea4abf9c48b6299f498e75dbb3833a029fd881a7a1bbf3777e25d",
+          "tcp-5-json-128-1-1/wamp_to_wamp/raw.jsonl": "9d7fb9d0de2b49fd16f30afd5673009149bf3996952861d8e0c54a0ff75c3528",
+          "tcp-5-json-128-1-1/wamp_to_wamp_ack/raw.jsonl": "d27bc4580c847f1b7779d02e32a42e672d5cb84668050716ac1ab9bf3c02e2c3",
+          "tcp-5-json-128-1-1/mqtt_to_wamp/raw.jsonl": "8924f8066c557d00cd203b71f62e250af963cf048abc14e7182cd1b2e2c34b28",
+          "tcp-5-json-128-1-1/wamp_to_mqtt/raw.jsonl": "98f7622190b0ae72e4e405bf686446ae1387483505715aef1a868be1068bffc4",
+          "tcp-5-json-128-1-1/mosquitto/raw.jsonl": "ebbfafb0d1d1ac73c087731b8ae30a9bea3d15cff915b3843a38f60ae333849b",
+          "ws-3.1.1-json-1024-1-16/mqtt_to_mqtt/raw.jsonl": "e4d08ccac6528ed5b1da3c13096417db122727eabeb3eab894ddbf578c928ea5",
+          "ws-3.1.1-json-1024-1-16/wamp_to_wamp/raw.jsonl": "b35e08ec80655abd1669bcfe2e52cbeffa61b2f20241631cf0249d1a13505b58",
+          "ws-3.1.1-json-1024-1-16/wamp_to_wamp_ack/raw.jsonl": "f6aab00e6be15be273fc7ac87bbd54d4351eaf0e4a84e5195e932058208f9292",
+          "ws-3.1.1-json-1024-1-16/mqtt_to_wamp/raw.jsonl": "3eba44a049762a1025a2fbaf4c038e7da7e648588531419f2ce1129114fcfc9d",
+          "ws-3.1.1-json-1024-1-16/wamp_to_mqtt/raw.jsonl": "420bb4828d11f5f1a5da11522836cd05ccb1fcd250f3d293ae3bd021989d3249",
+          "ws-3.1.1-json-1024-1-16/mosquitto/raw.jsonl": "f0e1fe9bbffe17a44facf52016cbe32d26527184b1f7da50aae7582f76ade6b4",
+          "retention/tcp-5-json-128-1-1/mqtt_to_wamp/raw.jsonl": "c4adce809c10089d5bf7e2431c8b5ca464f11d75d278f154e79fab9f80c3fffc",
+          "retention/tcp-5-json-128-1-1/wamp_to_mqtt/raw.jsonl": "ab49364dc94a815c38eb5f6f117c257310efeb199005814e046ce2e2f9f0eda8",
+          "retention/ws-3.1.1-json-1024-1-16/mqtt_to_wamp/raw.jsonl": "5ed583d83f4ea804bb933364cc5fa751995c4d043f4c10d1496408b227fdaef7",
+          "retention/ws-3.1.1-json-1024-1-16/wamp_to_mqtt/raw.jsonl": "979e7d08e84976fd799c2a01dea2262178df11b57ba74e21c901574113b46511",
+          "overload-tcp/mqtt_to_wamp/raw.jsonl": "743831b9ff7d183bad16f4c969170b21262b3282fe88449c45a48d6ccf3c7c39",
+          "overload-tcp/wamp_to_mqtt/raw.jsonl": "0afe72055bb0f3a864ae6c53f2baf95f81c251c4260e6346e6f370322bfa0372",
+          "retention/overload-tcp/mqtt_to_wamp/raw.jsonl": "f78ab082eb86fecfcfcb542fa041ba380c80202ca507542ca8e543f31cf4cb39",
+          "retention/overload-tcp/wamp_to_mqtt/raw.jsonl": "b985037edeb49fe8bdae1fcdf16e5c6666a782b63960ed6a2796ce65c1f7abff"
+        },
+        "summarySha256": "da8551407a10f52384932fff2571844a2aa355d950e6334cf97b83d5f7e71a79",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 1,
+        "artifactId": 15839469395,
+        "artifactSha256": "sha256:e426bfc6581d1912915399452d9ca85c7bf1d4710cd279dd46c0901e4f9186a0",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "profiles": [
+          "tcp-5-msgpack-1024-4-16",
+          "ws-3.1.1-msgpack-65536-4-1"
+        ],
+        "overloadProfiles": [
+          "overload-wss"
+        ],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 6,
+        "overloadRetentionRows": 6,
+        "numericChecks": 186,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "tcp-5-msgpack-1024-4-16/mqtt_to_mqtt/raw.jsonl": "9f027d445db54a04c742bdaf31e7ec855f274b8ef19c1ed2b40d7869afc68c73",
+          "tcp-5-msgpack-1024-4-16/wamp_to_wamp/raw.jsonl": "2c91cee66fe5751557302889e621de8f47301b366f4668f5534ab021c75007a2",
+          "tcp-5-msgpack-1024-4-16/wamp_to_wamp_ack/raw.jsonl": "5656e33162e7cecfa23ad56a1722f3a3a36ea5b43722f77df8221c2ce6f36dde",
+          "tcp-5-msgpack-1024-4-16/mqtt_to_wamp/raw.jsonl": "7e4a3c70b018a59af10b0127adce2265a414cc6e4ae13684b429bf887e136e2d",
+          "tcp-5-msgpack-1024-4-16/wamp_to_mqtt/raw.jsonl": "86aa67382f03d3ac5afee7fa9bb54978132aea9a2fbede043d0ac3584c43d8be",
+          "tcp-5-msgpack-1024-4-16/mosquitto/raw.jsonl": "5a6ea0d28088bb5bf0a051cf232f24bacbb1ea8f5f8824f0554063f00ff4e76a",
+          "ws-3.1.1-msgpack-65536-4-1/mqtt_to_mqtt/raw.jsonl": "69bd864d3affe3a5421076a19014163cfd08b81128c29fd97c5381625224fb31",
+          "ws-3.1.1-msgpack-65536-4-1/wamp_to_wamp/raw.jsonl": "17a166f8c11256d00fe95c874a17aaa77b92c491b675a7267a9185b94e01e1fb",
+          "ws-3.1.1-msgpack-65536-4-1/wamp_to_wamp_ack/raw.jsonl": "fca103f686c2f126b939e140589409aef945f80e87b963a8247e3acb4b9f4334",
+          "ws-3.1.1-msgpack-65536-4-1/mqtt_to_wamp/raw.jsonl": "a38f350c6ca3cc5ecab5539f4381503848d39dc6709b3a168eaeb8f78735fab4",
+          "ws-3.1.1-msgpack-65536-4-1/wamp_to_mqtt/raw.jsonl": "ed346d249427e7e0ea15cd2263e32574cc95988c5efa3a23fc05134bb8c943f2",
+          "ws-3.1.1-msgpack-65536-4-1/mosquitto/raw.jsonl": "f1e53dbb35f4e0c932d2f649050a90b919494122be76a53e75de241b556840b1",
+          "retention/tcp-5-msgpack-1024-4-16/mqtt_to_wamp/raw.jsonl": "04bede66a1776d703bd46a4cb4fdd44bfc7ae8a196436978b8e3a0db32da7af5",
+          "retention/tcp-5-msgpack-1024-4-16/wamp_to_mqtt/raw.jsonl": "b8eebb8d95409e71048f32fb68b8fb40236fa7e363cfd23c02ea0fe5f461d6c1",
+          "retention/ws-3.1.1-msgpack-65536-4-1/mqtt_to_wamp/raw.jsonl": "29efeb59923f26b3afceab624b0a76da34594999327b2e4b10094d0529272e1a",
+          "retention/ws-3.1.1-msgpack-65536-4-1/wamp_to_mqtt/raw.jsonl": "975ac5ea1194c9906ed47c9cb401cdcb7b24bf073dc698084c78667157701eee",
+          "overload-wss/mqtt_to_wamp/raw.jsonl": "7cd087d7cd3da31082690d014363046b436af78161302bc15f5821ae6d97fd74",
+          "overload-wss/wamp_to_mqtt/raw.jsonl": "b571781378b9fd7dc7509179faa8db6bae526940ff8a6552ad5a92da58d6b74d",
+          "retention/overload-wss/mqtt_to_wamp/raw.jsonl": "8c3ef5b9544e68d3a7a3f06df72ef4fb545c6dd53457200fd544043532869ce3",
+          "retention/overload-wss/wamp_to_mqtt/raw.jsonl": "626a51c31f43b2cee7706cfb61355d5756eacda83ca8bb932261b0304ec86e4e"
+        },
+        "summarySha256": "c320241f1871fdf9dbcad5e97d15e12ee8d10a0d317ad411a1ecdad03d843355",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 2,
+        "artifactId": 15835382938,
+        "artifactSha256": "sha256:cde44dff9c3b76443d822eaafbb1290e0acdc41ae09e94cd10a07d30a2052891",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "profiles": [
+          "tcp-5-cbor-65536-1-1",
+          "wss-5-flatbuffers-128-1-16"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 108,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "tcp-5-cbor-65536-1-1/mqtt_to_mqtt/raw.jsonl": "85ea78404efb34434da1dac5d383c457020bb220cf7e41095aedbc773e50e547",
+          "tcp-5-cbor-65536-1-1/wamp_to_wamp/raw.jsonl": "5178e13c669d415117ba4b00dfab55adbe6a3cca2aabfe0e622b5c1ddfae9941",
+          "tcp-5-cbor-65536-1-1/wamp_to_wamp_ack/raw.jsonl": "b0e73dcd53faf38ac7a29ea96d1f54087a0d45edd6e4ad50ac4a02d0e5249876",
+          "tcp-5-cbor-65536-1-1/mqtt_to_wamp/raw.jsonl": "ae7a49fd022f497aec085dbc19d875bfe7caa189fe3566f1ca6222a73ffcc0e9",
+          "tcp-5-cbor-65536-1-1/wamp_to_mqtt/raw.jsonl": "f722456e286eb81f13fcb094b35613a5816ae97827d658e5a4f7072d1f38143e",
+          "tcp-5-cbor-65536-1-1/mosquitto/raw.jsonl": "2e8e21ed210ddc0e4fdfeb1429d35171e08781bb03d4669068e8e4e8e790cb62",
+          "wss-5-flatbuffers-128-1-16/mqtt_to_mqtt/raw.jsonl": "6645f6a3a55a31c3c1684841b8332ff13dd15dd64e594a2bae3dce06c8f1fd88",
+          "wss-5-flatbuffers-128-1-16/wamp_to_wamp/raw.jsonl": "964f0ec4eef582ef14a204853ad8a3fd906cf05dce34b3fc989ac6f8dd70c39e",
+          "wss-5-flatbuffers-128-1-16/wamp_to_wamp_ack/raw.jsonl": "581a7ba42b83c15cfa8bd0f7c26598c51b7633f0e28d3be816f5d8bfe1c45371",
+          "wss-5-flatbuffers-128-1-16/mqtt_to_wamp/raw.jsonl": "3a46a66281196f04c06a2db8427e9df2e4ef327070eeb36578f0230ee4cae87d",
+          "wss-5-flatbuffers-128-1-16/wamp_to_mqtt/raw.jsonl": "96cddc89db01b186cd03080882815242177601b143f085eb33a5e6a15eeb7f8c",
+          "wss-5-flatbuffers-128-1-16/mosquitto/raw.jsonl": "02a74ac1f680eac93d984560a7473d4064a6e4fd51846ecf06aba3cd66ecd38d",
+          "retention/tcp-5-cbor-65536-1-1/mqtt_to_wamp/raw.jsonl": "48ce53bbdd1b5b364450db205aab17750e613994a59140927beaeed694ff95e5",
+          "retention/tcp-5-cbor-65536-1-1/wamp_to_mqtt/raw.jsonl": "891d952f75bf21fc68a557552ac93e9f20b757c92e541a445d49ef87b3754723",
+          "retention/wss-5-flatbuffers-128-1-16/mqtt_to_wamp/raw.jsonl": "8eebeadfe7562b50a9bd903626986699bd8a63270506f736a7e4a72486e0909a",
+          "retention/wss-5-flatbuffers-128-1-16/wamp_to_mqtt/raw.jsonl": "5e18a847f4f1d82580bf6327c3a94332733dc2e65945ddacfa9b2a31e44b44a1"
+        },
+        "summarySha256": "972fc91491a723ca7cbe3668584857f3acdd6e29de042459db03654f05cee9b3",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 3,
+        "artifactId": 15837944010,
+        "artifactSha256": "sha256:fa5177b3b6f3d403d7d145b67126b2c86c30bb6cd8e52586267ac132a90db793",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "profiles": [
+          "tcp-3.1.1-msgpack-128-4-1",
+          "wss-5-json-1024-4-1"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 156,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "tcp-3.1.1-msgpack-128-4-1/mqtt_to_mqtt/raw.jsonl": "92bf55ecd662c0eaa3e772bf293d725673412f348a1c241cf8c0b5f0685828af",
+          "tcp-3.1.1-msgpack-128-4-1/wamp_to_wamp/raw.jsonl": "07e55520240b7161f89064f8f55fff8e7338be8dbe78a2f4478cdbbda7f8847f",
+          "tcp-3.1.1-msgpack-128-4-1/wamp_to_wamp_ack/raw.jsonl": "87470eb22a16ad2d6d36ea44af7e1dc3e1ed12ad8b8dccde1043248e53f3da58",
+          "tcp-3.1.1-msgpack-128-4-1/mqtt_to_wamp/raw.jsonl": "1df1bc8de746b38981e1063bfcefba347c2061e3521137bc9341874a65fa6c65",
+          "tcp-3.1.1-msgpack-128-4-1/wamp_to_mqtt/raw.jsonl": "4a0910dd9826c37d7e37d708510709a6dbfb2b3838592e930273870c11c22e6e",
+          "tcp-3.1.1-msgpack-128-4-1/mosquitto/raw.jsonl": "b844bead9aa9232a2e761c503f806089d5d302530037b3ce8adddd2609d4ec6d",
+          "wss-5-json-1024-4-1/mqtt_to_mqtt/raw.jsonl": "b429282d03b70dda23acf9cc27e8e93ea0cdf586739eab773e9607b6c749a376",
+          "wss-5-json-1024-4-1/wamp_to_wamp/raw.jsonl": "9d606d0a680f32a12ded0de52c1e37c46004e15fe03a58b006437b41a2adeb1e",
+          "wss-5-json-1024-4-1/wamp_to_wamp_ack/raw.jsonl": "e59a176aedd1444920b02e92665ee6a24c0977f287c865ebd8ea3ddb6b3596c0",
+          "wss-5-json-1024-4-1/mqtt_to_wamp/raw.jsonl": "44664a139646fc1cd318946244840f7c83ac7e13aed495c8ec9e97c75f65ed80",
+          "wss-5-json-1024-4-1/wamp_to_mqtt/raw.jsonl": "ab6a7dac10afcf6c167056866a060af7975428dd02eb7e69ff018ab34cc5d37e",
+          "wss-5-json-1024-4-1/mosquitto/raw.jsonl": "1adf4da5fb7963575d7d0f4e128610841b13425a95dbbc28f4228c648d9102e2",
+          "retention/tcp-3.1.1-msgpack-128-4-1/mqtt_to_wamp/raw.jsonl": "4ddf259edbf7118d0cfb8c1546e1f15de39905b8a02fb958c2ef68c7ae069839",
+          "retention/tcp-3.1.1-msgpack-128-4-1/wamp_to_mqtt/raw.jsonl": "4c4bf741169990e86a46d1f95f5ce7f14deb1c548fa6cae5291db14c6e07f414",
+          "retention/wss-5-json-1024-4-1/mqtt_to_wamp/raw.jsonl": "eef41f5c5b1715e07dbd02bf83da006cbd22fb39b4a3048538f0212cb76ade1a",
+          "retention/wss-5-json-1024-4-1/wamp_to_mqtt/raw.jsonl": "062090452f35c7c25075a2645f72f439325d3bef59fa8c4a28bfafde3be89c36"
+        },
+        "summarySha256": "56b0be679a07e0eaf9071367c8d79a80fa9b578a91f84ad16b29fbcefdea3456",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 4,
+        "artifactId": 15837905176,
+        "artifactSha256": "sha256:8fdf976ea0c596a37aadc982c846c86bb68e221041af6bba4a936613532cb751",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "profiles": [
+          "tcp-3.1.1-cbor-1024-1-16",
+          "wss-5-msgpack-65536-1-16"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 108,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "tcp-3.1.1-cbor-1024-1-16/mqtt_to_mqtt/raw.jsonl": "bdac77aefd744a1a64fff356138c5d286a07e5353999b8e599ae01586fa9cb91",
+          "tcp-3.1.1-cbor-1024-1-16/wamp_to_wamp/raw.jsonl": "67b000d779b9a4480fa3459edae4d7d9025ced85426b8fa9c24bc0a68cb58bf3",
+          "tcp-3.1.1-cbor-1024-1-16/wamp_to_wamp_ack/raw.jsonl": "8e309df54ff1c619afd7e50b5eab6eb073e4de931e2da4c3a0fdabdf17dc6c3b",
+          "tcp-3.1.1-cbor-1024-1-16/mqtt_to_wamp/raw.jsonl": "9ced367dfa99de51549567680ed3d884761123be2f27e7b602677a48a4e21204",
+          "tcp-3.1.1-cbor-1024-1-16/wamp_to_mqtt/raw.jsonl": "65d56be43786625e4fa6d431e627fb224c5fa844c599332e2f61b5887a319076",
+          "tcp-3.1.1-cbor-1024-1-16/mosquitto/raw.jsonl": "a013f7268bf21666903eebf3a4a4e3140671f9c635902fb4c0ca055362c975db",
+          "wss-5-msgpack-65536-1-16/mqtt_to_mqtt/raw.jsonl": "96d997cd06b88da8e1f947372c91ee13d98bce53e855304df2763b0ea12aa927",
+          "wss-5-msgpack-65536-1-16/wamp_to_wamp/raw.jsonl": "e3443ad8ee67def9e03cebe6c6ecbc8fd73680e63d71432a51784961d76a238f",
+          "wss-5-msgpack-65536-1-16/wamp_to_wamp_ack/raw.jsonl": "05221eddc06c3bc77bf738216e57256c8ee774d8b3a7115b6b11993d95fd40b1",
+          "wss-5-msgpack-65536-1-16/mqtt_to_wamp/raw.jsonl": "76768313e1fe68c66f4459a206276df2da4e01f9b5932715d768364fecee9372",
+          "wss-5-msgpack-65536-1-16/wamp_to_mqtt/raw.jsonl": "2ab0ecae69837b33b0f4579eeb2e864f3151f59c81a2f4f660d71298b2336123",
+          "wss-5-msgpack-65536-1-16/mosquitto/raw.jsonl": "6a78d017ca4fd60ad351f54e25bc6425ab7bf856b185228ef2c3751252adbbf0",
+          "retention/tcp-3.1.1-cbor-1024-1-16/mqtt_to_wamp/raw.jsonl": "1a342fe29a83e59a09adc5c4c7f3b3bec7a8b8b829897288f80bd353548060f6",
+          "retention/tcp-3.1.1-cbor-1024-1-16/wamp_to_mqtt/raw.jsonl": "fb757d29295c6b38d88129ccaf45a9f880c3ecdcd7d2044be342f37fc09860ed",
+          "retention/wss-5-msgpack-65536-1-16/mqtt_to_wamp/raw.jsonl": "b8360f571f35948f42e1d9b279de3bc227eb75d74e927c8dc6ae489c600b1ae2",
+          "retention/wss-5-msgpack-65536-1-16/wamp_to_mqtt/raw.jsonl": "0363105576673fb18a58efd314efd8b46b8d8a9a8c70979d7e5f000fb3c6255d"
+        },
+        "summarySha256": "8fa6a5268bc6b9fe604ae9332868f1df0479cf9186e3c8b9bf0603eda4b5ca84",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 5,
+        "artifactId": 15838597461,
+        "artifactSha256": "sha256:f5dd13c30e97f0c27ef2ff645c164919465cbf73821bb435a70f3327bd542c82",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "profiles": [
+          "tcp-3.1.1-flatbuffers-65536-4-1",
+          "wss-3.1.1-json-128-4-16"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 156,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "tcp-3.1.1-flatbuffers-65536-4-1/mqtt_to_mqtt/raw.jsonl": "3d51440e52392ed055834feb37106d8f68f2dba0c4ab047175a0901e0a783def",
+          "tcp-3.1.1-flatbuffers-65536-4-1/wamp_to_wamp/raw.jsonl": "ff58bf545df2dfeb81cf026fd02b49f7681964d587609ed1d71c9d2f0db0392a",
+          "tcp-3.1.1-flatbuffers-65536-4-1/wamp_to_wamp_ack/raw.jsonl": "428491dd0ae3258766485301af23bdeb88df0e52484ef79c079b48ced60863b3",
+          "tcp-3.1.1-flatbuffers-65536-4-1/mqtt_to_wamp/raw.jsonl": "a18acd01cf6a16bb56e7e79ec3ed01faa14131da80fa295b940389030d9fbd85",
+          "tcp-3.1.1-flatbuffers-65536-4-1/wamp_to_mqtt/raw.jsonl": "c0d5772c731d582cd1b545e79fe41436e20cc21a2528c9cb88e169169820ea18",
+          "tcp-3.1.1-flatbuffers-65536-4-1/mosquitto/raw.jsonl": "ce458cfe18ceac28dfee0d21289a62cc8f73f786b15a93d9b728dae25e21d835",
+          "wss-3.1.1-json-128-4-16/mqtt_to_mqtt/raw.jsonl": "f046ef913024cc3960b16eebcb01f594d04e5bc12bb31c2b340e6a3d9c30f619",
+          "wss-3.1.1-json-128-4-16/wamp_to_wamp/raw.jsonl": "adb4c88d9961bb63a10c628b8607d2f8329f3645387da15eed3027604a874cd3",
+          "wss-3.1.1-json-128-4-16/wamp_to_wamp_ack/raw.jsonl": "ee4af015bd9c2b59ba934b391decb869771fe2e6c9051533fb6f731910070324",
+          "wss-3.1.1-json-128-4-16/mqtt_to_wamp/raw.jsonl": "e8c9068aecfcfce523ef7323ab23ef2dcb55cef640e5b3ea1a049765cd58b074",
+          "wss-3.1.1-json-128-4-16/wamp_to_mqtt/raw.jsonl": "c1f818be551b918dcb47efca86257b97c38399fc64384cd83d84825e85979ac3",
+          "wss-3.1.1-json-128-4-16/mosquitto/raw.jsonl": "59972a3d229b10905b17a85d4d9da1589857f8abccefb098c5c23e46545c8268",
+          "retention/tcp-3.1.1-flatbuffers-65536-4-1/mqtt_to_wamp/raw.jsonl": "1bf7617f937c1cc20c5e3c2bde9580eb624a156964b2ef20e531db5b0b2a7b8a",
+          "retention/tcp-3.1.1-flatbuffers-65536-4-1/wamp_to_mqtt/raw.jsonl": "ee8c04b22a77366010d564c11bca3d783aef86432187aa28ae4b6726503605f6",
+          "retention/wss-3.1.1-json-128-4-16/mqtt_to_wamp/raw.jsonl": "a91e5f253e59f5c88ce68657b8b91209d6beb956eb94904ba505617f425c8ce0",
+          "retention/wss-3.1.1-json-128-4-16/wamp_to_mqtt/raw.jsonl": "35b8b3ab1ee35827e0e70fe5a73529844260b4df3c08535578a11abd681988db"
+        },
+        "summarySha256": "9b8c93c443cec34d52b6d4b70790c792a24044af477415383dcf919d8b2ea01f",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 6,
+        "artifactId": 15837769596,
+        "artifactSha256": "sha256:ab83f871f9c2fbd00d9327c3edc30daf5d79d246a3add1e1f570abd708a655e4",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "profiles": [
+          "tls-5-msgpack-128-1-16",
+          "wss-3.1.1-msgpack-1024-1-1"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 108,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "tls-5-msgpack-128-1-16/mqtt_to_mqtt/raw.jsonl": "c94d628f9d8f1361e7935f7ef35e60c916aba450b6c88c7cdbfb0252d69cb10e",
+          "tls-5-msgpack-128-1-16/wamp_to_wamp/raw.jsonl": "6acb44a85552e8cda212f2665e243186ff5bef79210265439047ec22ba9bf43e",
+          "tls-5-msgpack-128-1-16/wamp_to_wamp_ack/raw.jsonl": "980fe0a528f0237af14a475663773c5ccd4516bd871be3d2153921e262fc9135",
+          "tls-5-msgpack-128-1-16/mqtt_to_wamp/raw.jsonl": "cfea1e3cfa8b670e880f51c8a3c49dbde0e4fc63e512eb9110eefcf4b8f0645c",
+          "tls-5-msgpack-128-1-16/wamp_to_mqtt/raw.jsonl": "03a86738f901a674cf68270305f4a5b65594da8e7735c2bc0159673f067ce2da",
+          "tls-5-msgpack-128-1-16/mosquitto/raw.jsonl": "681e210abd0e6a42d36c2f212ba09693b23d1d8e8302c693b4aa8c65bdac334c",
+          "wss-3.1.1-msgpack-1024-1-1/mqtt_to_mqtt/raw.jsonl": "c89d30d7d3d6c29648bbfb3e69a86182a42b1368ea6a07bf9e6e79cbe023fe3f",
+          "wss-3.1.1-msgpack-1024-1-1/wamp_to_wamp/raw.jsonl": "4bdacebca64b5f3e284b923534353cdf9963a85f0f799aa2b83a582989dac9d0",
+          "wss-3.1.1-msgpack-1024-1-1/wamp_to_wamp_ack/raw.jsonl": "e76f557f6fed4dc7ed2bf6b6804f35676874fe2269146864182e34b44363de77",
+          "wss-3.1.1-msgpack-1024-1-1/mqtt_to_wamp/raw.jsonl": "95318c5763c87bb9235ac7094d09604792bac4fd5055ca7643eb41a88198cd0a",
+          "wss-3.1.1-msgpack-1024-1-1/wamp_to_mqtt/raw.jsonl": "a7da0541153c365154aeeffdd1994ef8ab364d4328b995c0f5a75c94d7da67db",
+          "wss-3.1.1-msgpack-1024-1-1/mosquitto/raw.jsonl": "00e27b1e3b827631b5cc3220058a72667edd1d4abd57c8f05a1ddf26ee8fa0c0",
+          "retention/tls-5-msgpack-128-1-16/mqtt_to_wamp/raw.jsonl": "af2c1ee4fecdf4ecc211a53c1c8d6fa5dadf0367b68cbe05b15eb6e229c06629",
+          "retention/tls-5-msgpack-128-1-16/wamp_to_mqtt/raw.jsonl": "472d7416bda826a97036d3f3e498559d6e883c95e658cfef85f904d4ff9ece30",
+          "retention/wss-3.1.1-msgpack-1024-1-1/mqtt_to_wamp/raw.jsonl": "ccfcb7883a37bb7e35050ccb7ce818a7f78f37c340b8f7e98bbc9ea994245186",
+          "retention/wss-3.1.1-msgpack-1024-1-1/wamp_to_mqtt/raw.jsonl": "0588fc51758c223ee1b4518bf60c99ce493e49f3ff5449e01f6ce9f8fdef49a3"
+        },
+        "summarySha256": "0823495c45f31190f704a03bfe487709b1c9562474800a808aa49749c3561aa7",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 7,
+        "artifactId": 15839843846,
+        "artifactSha256": "sha256:4841fe88f9637c87a69cd06d38e9c2fdbec33e128359caa9688899c0c21367f0",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "profiles": [
+          "tls-5-cbor-1024-4-1",
+          "wss-3.1.1-cbor-65536-4-16"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 156,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "tls-5-cbor-1024-4-1/mqtt_to_mqtt/raw.jsonl": "072170d4e3e7a925fdd62310159da89c5c1e744fe3c3079c595999459e3815f5",
+          "tls-5-cbor-1024-4-1/wamp_to_wamp/raw.jsonl": "51e3061a86e396bf52e6d05d53f608ad5652af3c3a339273fc5568ae95aead7e",
+          "tls-5-cbor-1024-4-1/wamp_to_wamp_ack/raw.jsonl": "0d0e5ed39f22bc180270e2a6836eac941fd5ab5ef912c9aee4191597de14f966",
+          "tls-5-cbor-1024-4-1/mqtt_to_wamp/raw.jsonl": "1502cfab5d3cc9287f7dfb7927d0438e50e13d4a19413c99f6c587d314d365fc",
+          "tls-5-cbor-1024-4-1/wamp_to_mqtt/raw.jsonl": "9b4ca442366fd4dbba3163065ada3ff5359aeac17392421342304a06022510f4",
+          "tls-5-cbor-1024-4-1/mosquitto/raw.jsonl": "d14d062781efafcb57c74ed640d7dbd46cf717ca665d00162eb21de4148d8e51",
+          "wss-3.1.1-cbor-65536-4-16/mqtt_to_mqtt/raw.jsonl": "54535594852bb5145de2c709631b801d0e8179d5888ca19d453cf27adc681f17",
+          "wss-3.1.1-cbor-65536-4-16/wamp_to_wamp/raw.jsonl": "7bc8b9657e21e069a3c109de6bd9dfa58a1022d24566f316ff6065599775965f",
+          "wss-3.1.1-cbor-65536-4-16/wamp_to_wamp_ack/raw.jsonl": "3aac6f70d6af79d592e3029d073125a2ea2b910bafc50c030c844330db867a4b",
+          "wss-3.1.1-cbor-65536-4-16/mqtt_to_wamp/raw.jsonl": "ba0140bb75cfc4c6f4d104ddc3035bc05c09388f8364856c05020cbcf62be99c",
+          "wss-3.1.1-cbor-65536-4-16/wamp_to_mqtt/raw.jsonl": "06391a513f0778b02c3c6c6acdeefad13b26a00bf12a242260742bdc8a99d42d",
+          "wss-3.1.1-cbor-65536-4-16/mosquitto/raw.jsonl": "3675173291bd1f49c249b9aed856cdd3621ee2205e7630f83ed8048522cd0cbb",
+          "retention/tls-5-cbor-1024-4-1/mqtt_to_wamp/raw.jsonl": "bd50a078b3312f82a5b7591c29b5019385271605178451c239b282a9567fcf40",
+          "retention/tls-5-cbor-1024-4-1/wamp_to_mqtt/raw.jsonl": "8ef257b38abf290b5999d03ba02b1d2e027c4b65f745d7f3fb1b3fa260b6a169",
+          "retention/wss-3.1.1-cbor-65536-4-16/mqtt_to_wamp/raw.jsonl": "aecc290d01a8ea711cc9a816bc868a83c052286090295bca6423b3709267e54d",
+          "retention/wss-3.1.1-cbor-65536-4-16/wamp_to_mqtt/raw.jsonl": "9e8dfe6fd50393ac6171cb9ca2a473ab279dc89603db3d9bde7e9d206cf44c50"
+        },
+        "summarySha256": "5c12ff01290be0816ea45b3c017c82799721567a789b4779b6d2b82ef7ea5ed5",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 8,
+        "artifactId": 15841529221,
+        "artifactSha256": "sha256:e8a4c9ab299849aab813dcab017ba2fac7a240db016b8717a8daabe520928f57",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "profiles": [
+          "tls-5-flatbuffers-65536-1-16",
+          "tcp-5-json-128-1-1-paho"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 108,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "tls-5-flatbuffers-65536-1-16/mqtt_to_mqtt/raw.jsonl": "838eed4cdb84da18292160bda0fbb11fa5be945a07c39ac43fd8181d723be15c",
+          "tls-5-flatbuffers-65536-1-16/wamp_to_wamp/raw.jsonl": "e1f55269b5e80f0d9c48df2dac3c7603e6b57aad4b28e9b1dbeeaddb954114ff",
+          "tls-5-flatbuffers-65536-1-16/wamp_to_wamp_ack/raw.jsonl": "fe35a0eeaeb676e30952bcd8dbb787281c34b90510dc58232349306027e75448",
+          "tls-5-flatbuffers-65536-1-16/mqtt_to_wamp/raw.jsonl": "7449e6fad4619ad9220208f2efdc589a445dffe4c0a1754657e327e7709a8160",
+          "tls-5-flatbuffers-65536-1-16/wamp_to_mqtt/raw.jsonl": "ca9ce16989974ee34ef4058473afa237ef5ada8f466aa3767e2ce6ec55e08343",
+          "tls-5-flatbuffers-65536-1-16/mosquitto/raw.jsonl": "a7da24852ec2d52afa9201a18e4925336c9a6c6515a86c4538d36ec96b2e4de8",
+          "tcp-5-json-128-1-1-paho/mqtt_to_mqtt/raw.jsonl": "20e5bf3fa7e0069183eb368e215dfa81200c79d6c1d781ea0b1e821dd603311b",
+          "tcp-5-json-128-1-1-paho/wamp_to_wamp/raw.jsonl": "f7ea73b155898c0054ba724847944023d3dcf0d3b6b966955c2e1cca7059e400",
+          "tcp-5-json-128-1-1-paho/wamp_to_wamp_ack/raw.jsonl": "ccaa12b31df7a39197a5097e03b1ada0886ebb0cd86d4eb70e05bd9b61891683",
+          "tcp-5-json-128-1-1-paho/mqtt_to_wamp/raw.jsonl": "1451a805b62f70e99d1fd120348bb677b4417e115124905637c3aba2595d450d",
+          "tcp-5-json-128-1-1-paho/wamp_to_mqtt/raw.jsonl": "91d5ba2269d08269324010f38ac8f1a26e3e5a01223089bd7640465c685588a6",
+          "tcp-5-json-128-1-1-paho/mosquitto/raw.jsonl": "0a0bbcdf1ac76cd196432eda54d384e4087c2ada45be82b2030ddaee1e133c75",
+          "retention/tls-5-flatbuffers-65536-1-16/mqtt_to_wamp/raw.jsonl": "a57ebbabf2681ff08714bd22536f0af207c08798f2408f8666c89941b62fe5a5",
+          "retention/tls-5-flatbuffers-65536-1-16/wamp_to_mqtt/raw.jsonl": "fd0ec917e6ebd1f766d7c3e9c67fb41fea471c179718e19de6116de8b48f4f7c",
+          "retention/tcp-5-json-128-1-1-paho/mqtt_to_wamp/raw.jsonl": "b3ac76d7783ce0ec4eaba323384c73fdd70df0a514284b953eda1a98564f625b",
+          "retention/tcp-5-json-128-1-1-paho/wamp_to_mqtt/raw.jsonl": "c2846ecc51f9042c812208fb2807724984c7ebaa107d5df72207d256a8908aa8"
+        },
+        "summarySha256": "52138317388ca5e558a99b7ddab33abfc763cf73235ee3d8614275e4798b1256",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 9,
+        "artifactId": 15841890685,
+        "artifactSha256": "sha256:a039174efd9d81bb771fff771df9a445efb4cb574fdc64698d9a0272df997520",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "profiles": [
+          "tls-3.1.1-cbor-128-4-16",
+          "tcp-3.1.1-cbor-1024-1-16-paho"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 132,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "tls-3.1.1-cbor-128-4-16/mqtt_to_mqtt/raw.jsonl": "945b2e2d43f9a00dfe518c0d1ec8d74ce6db38c4b2689e0cc492bb3f989bcd17",
+          "tls-3.1.1-cbor-128-4-16/wamp_to_wamp/raw.jsonl": "dfa92e04ee05b9d6161952b1984311f79d738de5cb21a3ec67a15061542104f6",
+          "tls-3.1.1-cbor-128-4-16/wamp_to_wamp_ack/raw.jsonl": "d4bf608a0e942289d329ea02f4d19510af37293bb5a049fbdac3f85730f5a5c6",
+          "tls-3.1.1-cbor-128-4-16/mqtt_to_wamp/raw.jsonl": "9a20b904a21856860e30c671d4bb3f31cd925fd3d716cc876c06a4c941138a8d",
+          "tls-3.1.1-cbor-128-4-16/wamp_to_mqtt/raw.jsonl": "123e8e8f1654f796e75528d7eae098cf12b941641cf214a23d05dd3a8fbda721",
+          "tls-3.1.1-cbor-128-4-16/mosquitto/raw.jsonl": "66c84c8cd952b833734508ee3b299bc1ba00b86455b5637b8a159a1c470c1fd8",
+          "tcp-3.1.1-cbor-1024-1-16-paho/mqtt_to_mqtt/raw.jsonl": "1cd1331064af2156a26c0d4665a602f2e05d75c0e0d785ed1d0118125122ff57",
+          "tcp-3.1.1-cbor-1024-1-16-paho/wamp_to_wamp/raw.jsonl": "4f6b7634406289587edd6259c8d638005c49c80f7fac3697721047cc89abe818",
+          "tcp-3.1.1-cbor-1024-1-16-paho/wamp_to_wamp_ack/raw.jsonl": "455d87003d14abd96a3863d293c82b1458aa38f939bb0b853ae68875af36ad91",
+          "tcp-3.1.1-cbor-1024-1-16-paho/mqtt_to_wamp/raw.jsonl": "f88479b0b32aef7006c8aac29eb98260a8f2ccd305bd8a8c17e428965c2660e0",
+          "tcp-3.1.1-cbor-1024-1-16-paho/wamp_to_mqtt/raw.jsonl": "110d0e982d682eb1838d362213064e00510cdef04200fc7a1ca27a5e288fcf30",
+          "tcp-3.1.1-cbor-1024-1-16-paho/mosquitto/raw.jsonl": "364388a2aa607777998dd8fa75cb67844300f0e557d591f425b9176b34b678bd",
+          "retention/tls-3.1.1-cbor-128-4-16/mqtt_to_wamp/raw.jsonl": "65ebc8b80866ce69b7f1df32f29849ca641195859bbee5efca45d5b2a927d0cf",
+          "retention/tls-3.1.1-cbor-128-4-16/wamp_to_mqtt/raw.jsonl": "ef38472816dfc2d00105d3247f013f5c3824c602bb3a86ff90e9f6688859ad05",
+          "retention/tcp-3.1.1-cbor-1024-1-16-paho/mqtt_to_wamp/raw.jsonl": "100cded3ab6a51486ab1c050a49da2906298690b2680a14861b9cfdb60102bda",
+          "retention/tcp-3.1.1-cbor-1024-1-16-paho/wamp_to_mqtt/raw.jsonl": "711613260ee1afb39cee058645c674dc3913a1e2376a54030ce4605b1d091acd"
+        },
+        "summarySha256": "a8ebaa4d8003692f760367ab746784e2a9473930ee0442c4a9adafa9192d1655",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 10,
+        "artifactId": 15838339625,
+        "artifactSha256": "sha256:dc13d32f13e7ef4591caee69bf118c728e6526d7f7fcfd40b67650898cd83eb7",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "profiles": [
+          "tls-3.1.1-flatbuffers-1024-1-1",
+          "tls-5-cbor-1024-4-1-paho"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 132,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "tls-3.1.1-flatbuffers-1024-1-1/mqtt_to_mqtt/raw.jsonl": "63061f906712f07a83ca80d1170862cc1417d378a38fc4c0c7c688e33b697193",
+          "tls-3.1.1-flatbuffers-1024-1-1/wamp_to_wamp/raw.jsonl": "c89b3c45df6f80e3e37a68a521c963f28772da758f82bf9bf426e5abee272882",
+          "tls-3.1.1-flatbuffers-1024-1-1/wamp_to_wamp_ack/raw.jsonl": "7bce8d359c2c94780a7867ffc614ea4d6a0d368351a45d6c220e8eb9d499098d",
+          "tls-3.1.1-flatbuffers-1024-1-1/mqtt_to_wamp/raw.jsonl": "32fcf56517b71a00caa675e2acbe9607878e44c149f4959dbabf7ce9bb4a76ec",
+          "tls-3.1.1-flatbuffers-1024-1-1/wamp_to_mqtt/raw.jsonl": "df4b18b9f3d5b1404c5ce596920966357b8011e89d5e2728d1d51f873f0bce3e",
+          "tls-3.1.1-flatbuffers-1024-1-1/mosquitto/raw.jsonl": "24d4d579e94963faa1befd82f410e2a9535c7b7529c676fa4aabd77f960bd868",
+          "tls-5-cbor-1024-4-1-paho/mqtt_to_mqtt/raw.jsonl": "d1a06a751e0229d8924add6d1089ad06279dc5eb8b3496ce082e7a9dd3d18703",
+          "tls-5-cbor-1024-4-1-paho/wamp_to_wamp/raw.jsonl": "1be1ed19b9d713df06ccf5c727184aa58d88736927d1f481a35cf46c3423a362",
+          "tls-5-cbor-1024-4-1-paho/wamp_to_wamp_ack/raw.jsonl": "4148ab9ccd7117e28ed60afc72e43fefca20f10a7488a231e78c145c06286a61",
+          "tls-5-cbor-1024-4-1-paho/mqtt_to_wamp/raw.jsonl": "2f8322f8aca78d77627e261f8873ad82f2445c030034bb6e247b6261873fbd10",
+          "tls-5-cbor-1024-4-1-paho/wamp_to_mqtt/raw.jsonl": "8fb53fdab5f501ee79de03ac14b9998c5a4a18bc8561e264e78f963886842d59",
+          "tls-5-cbor-1024-4-1-paho/mosquitto/raw.jsonl": "8f5a07ba9d215200442f0b5185907d5659997af0f18b382df3cb056bc8a5bc67",
+          "retention/tls-3.1.1-flatbuffers-1024-1-1/mqtt_to_wamp/raw.jsonl": "ca1a030d1091aa30ebeab15dfb5aa7c4df472096bf4fb6fe0e19ac4aaf94a8bf",
+          "retention/tls-3.1.1-flatbuffers-1024-1-1/wamp_to_mqtt/raw.jsonl": "340b5c03bd66ab49a67a224c4dda37efc4e6df029228a0ed56efb74d5ea14fa1",
+          "retention/tls-5-cbor-1024-4-1-paho/mqtt_to_wamp/raw.jsonl": "2d752758117689aded85aacd2f49cc88165da195d5d9feabf4c843c423ed4533",
+          "retention/tls-5-cbor-1024-4-1-paho/wamp_to_mqtt/raw.jsonl": "a7063179c4ac2f86edc87c494fe1b40076caa4ec10eb400023cb7b0b086440ce"
+        },
+        "summarySha256": "b86879aab166cfebf1c11b982feda625a784fe81272bd8b4ee9e845a2837c424",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 11,
+        "artifactId": 15838525291,
+        "artifactSha256": "sha256:652c66bba900b5287b849840773f98d47d0c695386cb9541affbb23402c67813",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "profiles": [
+          "tls-3.1.1-json-65536-4-16",
+          "tls-3.1.1-json-65536-4-16-paho"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 156,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "tls-3.1.1-json-65536-4-16/mqtt_to_mqtt/raw.jsonl": "9f36f26812f6cf6958ed89793343d86dd8bc9ae2df72445464baa1040a7395f1",
+          "tls-3.1.1-json-65536-4-16/wamp_to_wamp/raw.jsonl": "cb3511ef2fd9860aa2ee6e28f4198910394ff4eab73e5c690e609968c1b5ea5d",
+          "tls-3.1.1-json-65536-4-16/wamp_to_wamp_ack/raw.jsonl": "91dd6e2755a9e1d69d4101d80300c46dd336b82bf522136335f64c5abbbb611f",
+          "tls-3.1.1-json-65536-4-16/mqtt_to_wamp/raw.jsonl": "169344d18ddc26d924eb46c1102e879d00bacf7916c36a41f167b99f7bbd3b3e",
+          "tls-3.1.1-json-65536-4-16/wamp_to_mqtt/raw.jsonl": "280c8841f7f91bb82ddd748059f47d20fa87dfa1f9f6f07994ab4e08275ec017",
+          "tls-3.1.1-json-65536-4-16/mosquitto/raw.jsonl": "9529d551e58df4a4c2df33e6c536c2a62316a6b2f55a2603f0f31a47689ca3cd",
+          "tls-3.1.1-json-65536-4-16-paho/mqtt_to_mqtt/raw.jsonl": "862d370cd08a0a8af70d794900762f9f9d9eca54cfc9de4d00ea547c43ca7485",
+          "tls-3.1.1-json-65536-4-16-paho/wamp_to_wamp/raw.jsonl": "9c462778979a5445e67ca1e67876ed99ea912e61dd5a13c1d6e438f70085626e",
+          "tls-3.1.1-json-65536-4-16-paho/wamp_to_wamp_ack/raw.jsonl": "70a03673b9de1f27477b45a578d85454d758a79546a9f93b3d8d23975588b16f",
+          "tls-3.1.1-json-65536-4-16-paho/mqtt_to_wamp/raw.jsonl": "2e70021d32188259a6d539ac3baff9f6e5f5810941613c4769dd34d5ae8f9b3f",
+          "tls-3.1.1-json-65536-4-16-paho/wamp_to_mqtt/raw.jsonl": "74b21d082e969bafb15b5d9a2fcba8fc3b63c99a527553847a81dd0ec53b6e8a",
+          "tls-3.1.1-json-65536-4-16-paho/mosquitto/raw.jsonl": "a9bd147b1294817462c5284cb8c9c3d508875a45efc11d132b4ab6a0365640f2",
+          "retention/tls-3.1.1-json-65536-4-16/mqtt_to_wamp/raw.jsonl": "1343bbfc119f80238c6219698604e558b4250564f02795721278d7ff7dab7d29",
+          "retention/tls-3.1.1-json-65536-4-16/wamp_to_mqtt/raw.jsonl": "94e4c2ce07cc78f886a5777f1026590b0ac34a45c88cefefa5057f29d8067b1a",
+          "retention/tls-3.1.1-json-65536-4-16-paho/mqtt_to_wamp/raw.jsonl": "dcbe6c5bc76ee819bbba28518b667d2e42c0f0f848faf30b4e4980380057ea4c",
+          "retention/tls-3.1.1-json-65536-4-16-paho/wamp_to_mqtt/raw.jsonl": "a601287caf79f48742c4e0f4d3e86c0b3d9d9d848dbf84f47b9edb89176ed4a1"
+        },
+        "summarySha256": "aa7e5cec50108591a4ef3f9886a0134fed9dd4026d1edb71443a455beaf3cc7c",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 12,
+        "artifactId": 15840404829,
+        "artifactSha256": "sha256:2571887ac63b885ef1f6332937cbee6712af5e6bff3b59ba16268de6e2b5a91f",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "profiles": [
+          "ws-5-cbor-128-1-1",
+          "ws-5-json-65536-1-1-paho"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 108,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "ws-5-cbor-128-1-1/mqtt_to_mqtt/raw.jsonl": "38fd7f137fcd0958e9bdc79d0a79e7d71b4da2917e7c17a95890aac2767c5f32",
+          "ws-5-cbor-128-1-1/wamp_to_wamp/raw.jsonl": "de1f85f99e343baa837b16b12086b909f9d9a24bd7b2d48b38dec707cdc84b02",
+          "ws-5-cbor-128-1-1/wamp_to_wamp_ack/raw.jsonl": "e48f4e040234e12b614d6557b6fef1e80f97cebccf6b0d55bd43600a9e26db06",
+          "ws-5-cbor-128-1-1/mqtt_to_wamp/raw.jsonl": "0d7bdd696e6f62548c57500ebd45fc7ea0461909c2feb52bbcf3bf226c74a3a3",
+          "ws-5-cbor-128-1-1/wamp_to_mqtt/raw.jsonl": "76e3426b0ca3e4b80a98d20504040c0f10a0e5f37ec2f591b2c21f8daec00607",
+          "ws-5-cbor-128-1-1/mosquitto/raw.jsonl": "910f5cdf11b882a4b6d3d763e0992d2d1a8caa12321897a6229137957deb3d4a",
+          "ws-5-json-65536-1-1-paho/mqtt_to_mqtt/raw.jsonl": "95aadaa58ec271709b71561ba74422cfcbb78044a1373039d5039a5ad8b90413",
+          "ws-5-json-65536-1-1-paho/wamp_to_wamp/raw.jsonl": "595f072fdd9ecd6bac66545b717e6cf9c02d3e4232e28fc8bb19753042b50fc9",
+          "ws-5-json-65536-1-1-paho/wamp_to_wamp_ack/raw.jsonl": "811010bcac63729ef5ff7e77d07e5c216ad7c8577c0a328093942e694ea128d1",
+          "ws-5-json-65536-1-1-paho/mqtt_to_wamp/raw.jsonl": "6e7b37242a821a8a99dec74f4b0156aded363e676da23a56db933c6af777e451",
+          "ws-5-json-65536-1-1-paho/wamp_to_mqtt/raw.jsonl": "61193bec3917f5ef282248c8c626064de4e2411395470dd4dba9f07232bb53c0",
+          "ws-5-json-65536-1-1-paho/mosquitto/raw.jsonl": "d0ca2bf70e000cdd5431ab36fde8154f61712d440c5ffcf688a9f253c011c7cf",
+          "retention/ws-5-cbor-128-1-1/mqtt_to_wamp/raw.jsonl": "0bed15f429dd6963a6e9470425f22498634a512d1d7d31132ace081d972eb1c0",
+          "retention/ws-5-cbor-128-1-1/wamp_to_mqtt/raw.jsonl": "c427451148b34a7c6198a1224caceebba33176b3dd259d5291e2322d67da2ecd",
+          "retention/ws-5-json-65536-1-1-paho/mqtt_to_wamp/raw.jsonl": "30fcc525318a616c4de7c4172bc9be29f7607b39e2b0e47c65a50f4a7b7efade",
+          "retention/ws-5-json-65536-1-1-paho/wamp_to_mqtt/raw.jsonl": "86ee4f6839ee08f5706ac8a29097d9983f74d20604b74f1b3047f366dce9a6b0"
+        },
+        "summarySha256": "f1d040e2665400ac02996c44a88ca9a488deb9db2e52f7e88b858a4a2259e3c5",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 13,
+        "artifactId": 15841165733,
+        "artifactSha256": "sha256:822c1d7c612b6b9484d23b35ed17b0568a08e9314961f9a4ed123afff1752b71",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "profiles": [
+          "ws-5-flatbuffers-1024-4-16",
+          "ws-3.1.1-flatbuffers-128-4-1-paho"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 156,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "ws-5-flatbuffers-1024-4-16/mqtt_to_mqtt/raw.jsonl": "c18f55549afbef7849bfe8cbe66a5619522f5810d5c507a926ce3ac84d4ab1ba",
+          "ws-5-flatbuffers-1024-4-16/wamp_to_wamp/raw.jsonl": "df52a2f022f5a3edc50b4b23373e83f3d44a96deadd32b0b0ce3be51fcaeb2bc",
+          "ws-5-flatbuffers-1024-4-16/wamp_to_wamp_ack/raw.jsonl": "f0122d89d7f5d6d1d5e3b4c6986d436f5784c5ddaa650bd7957f9c6982fdd7bf",
+          "ws-5-flatbuffers-1024-4-16/mqtt_to_wamp/raw.jsonl": "c115130c3a097e017a535cc0cce568045c31eb74e8d60fea4ef699860bb0c0ae",
+          "ws-5-flatbuffers-1024-4-16/wamp_to_mqtt/raw.jsonl": "2e08c5931f539e8456c8ed8425ae2ae7b2a513202f7fc4efd33ec04d5dbf843c",
+          "ws-5-flatbuffers-1024-4-16/mosquitto/raw.jsonl": "1a5a8e75895181afced44981a8f2d5265b3a7319445b29abc5bcb5150ac1eb55",
+          "ws-3.1.1-flatbuffers-128-4-1-paho/mqtt_to_mqtt/raw.jsonl": "ff835da77993527551cedceb7c1a6bbfccb7bc6ca10c426a69b97ae44d6c00a3",
+          "ws-3.1.1-flatbuffers-128-4-1-paho/wamp_to_wamp/raw.jsonl": "580561c1e5485978b4507edbe60dcd014a4dea03aea64f483d3535c7c609dce6",
+          "ws-3.1.1-flatbuffers-128-4-1-paho/wamp_to_wamp_ack/raw.jsonl": "336daf9b41a52841f6c0d7f63cc2927ece2680ed3bf4a1591e37514a69c44889",
+          "ws-3.1.1-flatbuffers-128-4-1-paho/mqtt_to_wamp/raw.jsonl": "7511b76794399244934eeef8cbc3aa67ec854f55058f60d2334891a4ade9afb1",
+          "ws-3.1.1-flatbuffers-128-4-1-paho/wamp_to_mqtt/raw.jsonl": "6db26c78229c2a81a9d055308b93fe7c425ecc389baa34987b4a77266ec5a697",
+          "ws-3.1.1-flatbuffers-128-4-1-paho/mosquitto/raw.jsonl": "53f9ca893b469ce07d1b94ed4d1f80f7808493cdc2e9ee9ccf18dc1b83164f0e",
+          "retention/ws-5-flatbuffers-1024-4-16/mqtt_to_wamp/raw.jsonl": "4da8b0c4548a92eb3e9389a124674460e59c847b748e1d7a673f233e2b00fe19",
+          "retention/ws-5-flatbuffers-1024-4-16/wamp_to_mqtt/raw.jsonl": "6a42e8f717915a9bfa0d6efc9ce52a1fe078fc659ba0517ff9b08943a545666a",
+          "retention/ws-3.1.1-flatbuffers-128-4-1-paho/mqtt_to_wamp/raw.jsonl": "5e0fce824ca3001045554e728dd4e51764007d29ce7f70f8e7d2335ff0e6c599",
+          "retention/ws-3.1.1-flatbuffers-128-4-1-paho/wamp_to_mqtt/raw.jsonl": "9a84a290d8c48f43219e5d4111def853c87fe95d60e55560c7ce19338422d90b"
+        },
+        "summarySha256": "1dec3a8b449331149cfb34a50a93004598f01cd2a4c7e20ca1a243ff3ec23788",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 14,
+        "artifactId": 15838276922,
+        "artifactSha256": "sha256:f5667ea22432e52ae32ec2a7032a13bdacb24fcb9f67f5e6816c420fc0f02a7e",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "profiles": [
+          "ws-5-json-65536-1-1",
+          "wss-5-flatbuffers-128-1-16-paho"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 108,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "ws-5-json-65536-1-1/mqtt_to_mqtt/raw.jsonl": "9f5510f5d301bf55c8946c310bdb7edb11bad71a6782fb6db44e5c58d7e37634",
+          "ws-5-json-65536-1-1/wamp_to_wamp/raw.jsonl": "04ab49fac79cf5be3cf62cd76bb17f3f1aee0d93528da140d6e7b73250c744b2",
+          "ws-5-json-65536-1-1/wamp_to_wamp_ack/raw.jsonl": "6386de0e23958053faae97b051619a8ccefed3253c0f9dca901b08e011010d6c",
+          "ws-5-json-65536-1-1/mqtt_to_wamp/raw.jsonl": "5919600ea63904537ba1d73891d8985c68ed49b4645eaf4c21f263a88d065174",
+          "ws-5-json-65536-1-1/wamp_to_mqtt/raw.jsonl": "3eeb34702469e5631af4bc42ebfeb18e12566c9d830ec1889bb5841027c25664",
+          "ws-5-json-65536-1-1/mosquitto/raw.jsonl": "6a3be34f94deb9dcf1f523f9da90305d5c4a0e7a6fe1d1f495cd892065b14c01",
+          "wss-5-flatbuffers-128-1-16-paho/mqtt_to_mqtt/raw.jsonl": "a8124513f49118a6aa8aa6aa950773f83b05245308e6df416d8b18ffdb309d40",
+          "wss-5-flatbuffers-128-1-16-paho/wamp_to_wamp/raw.jsonl": "485b53aba17ea52de854159c578177fd2089a93d6feadaf73b143093e3bb6106",
+          "wss-5-flatbuffers-128-1-16-paho/wamp_to_wamp_ack/raw.jsonl": "7e7571b610a9636b50f839825c2828b761e7eecbda4490c01c9f22ba24fe01ca",
+          "wss-5-flatbuffers-128-1-16-paho/mqtt_to_wamp/raw.jsonl": "0d56187fd85e8e3a44364b17f34248b68f84aec92230766c933255bd9778a663",
+          "wss-5-flatbuffers-128-1-16-paho/wamp_to_mqtt/raw.jsonl": "27f1af943b7ba25d67f4de16fdf2d39d4c082a004a53b02b52b537ffa8e5e79d",
+          "wss-5-flatbuffers-128-1-16-paho/mosquitto/raw.jsonl": "b651ca7ee9e864051b585745f60472c7922ed5c5d33d93cee603c3a829449c83",
+          "retention/ws-5-json-65536-1-1/mqtt_to_wamp/raw.jsonl": "ccc3745dfa4748a73c44907327e34872a57d71f0e11a53e7683e240fe8061709",
+          "retention/ws-5-json-65536-1-1/wamp_to_mqtt/raw.jsonl": "aff2781f40da7019cd07fb638db7a1b38b1291fa6af5de8771099bfa0589b460",
+          "retention/wss-5-flatbuffers-128-1-16-paho/mqtt_to_wamp/raw.jsonl": "bb51dc06938f0f423d05b0ac7607d8eaa6e2d36ee59ca543e4e5abb9556d9abb",
+          "retention/wss-5-flatbuffers-128-1-16-paho/wamp_to_mqtt/raw.jsonl": "61d7f8819b6b0a44027bf828b6a8aca6aba0b5c8e1165c05d5974f4030185042"
+        },
+        "summarySha256": "b24705d598a75e033a05b635512f1f30395d4b9b38109d79c8a17cae66f13058",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      },
+      {
+        "shard": 15,
+        "artifactId": 15840420896,
+        "artifactSha256": "sha256:3d821d55880c10cff68706ae35bddc0ecf779126da7c00464dce059f0431ddd1",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "profiles": [
+          "ws-3.1.1-flatbuffers-128-4-1",
+          "wss-3.1.1-msgpack-1024-1-1-paho"
+        ],
+        "overloadProfiles": [],
+        "normalRows": 60,
+        "retentionRows": 20,
+        "overloadRows": 0,
+        "overloadRetentionRows": 0,
+        "numericChecks": 132,
+        "summaryRecomputedExactly": true,
+        "rawSha256": {
+          "ws-3.1.1-flatbuffers-128-4-1/mqtt_to_mqtt/raw.jsonl": "344b13860308687a1503f0a5f0cd2c8304294c35f03fe942bb1bedcaa876f625",
+          "ws-3.1.1-flatbuffers-128-4-1/wamp_to_wamp/raw.jsonl": "50d55273556169b24829119e08a7393649a79db9c848fcf071e34149753ccd7b",
+          "ws-3.1.1-flatbuffers-128-4-1/wamp_to_wamp_ack/raw.jsonl": "3160188e150df245dac97bd290af5a1e9eb7972ecaeec96b7d6ef10e050a8e36",
+          "ws-3.1.1-flatbuffers-128-4-1/mqtt_to_wamp/raw.jsonl": "ee2e7fdb29fa1805305644333516c6eb37dfb30e5eb8dcc02146fc1f6048327b",
+          "ws-3.1.1-flatbuffers-128-4-1/wamp_to_mqtt/raw.jsonl": "3ac78fdabfe08163aaa413865a45713d46b43c2a63bf05904ae2b0238c0c655b",
+          "ws-3.1.1-flatbuffers-128-4-1/mosquitto/raw.jsonl": "7c9c145fd10dec7ea995fee4fb8392d865159d3f11eb9c7d52dcca797fa0c838",
+          "wss-3.1.1-msgpack-1024-1-1-paho/mqtt_to_mqtt/raw.jsonl": "fe89847a07af45f8a8707f7ff416671b82f222a1cfe77e8624b230145bd7539f",
+          "wss-3.1.1-msgpack-1024-1-1-paho/wamp_to_wamp/raw.jsonl": "32ce920038eaae7c2fe3626a5e00514e329443f3054cbea6b7be0f9063213660",
+          "wss-3.1.1-msgpack-1024-1-1-paho/wamp_to_wamp_ack/raw.jsonl": "8627c358bc001ebf6695619802e02b47d8fb632cddd1388fa6658f9e18cc47a9",
+          "wss-3.1.1-msgpack-1024-1-1-paho/mqtt_to_wamp/raw.jsonl": "54cce28b983ba74cb64598f5a0efcb7b424eaab2b8df3845f105b8c1aee4cadc",
+          "wss-3.1.1-msgpack-1024-1-1-paho/wamp_to_mqtt/raw.jsonl": "9b42497eeea2319fdd0aaec94d3ab1109ab595872d96e1e47d438312178b0bc4",
+          "wss-3.1.1-msgpack-1024-1-1-paho/mosquitto/raw.jsonl": "12b027eaf7800de7ffec6f5df43c73abebcdb1f50ed3f9f5583b57c1da76aa14",
+          "retention/ws-3.1.1-flatbuffers-128-4-1/mqtt_to_wamp/raw.jsonl": "3fd58f7c72e17be2aa2de51b95f0153675cdc7137236fa606624cbca8dc8201d",
+          "retention/ws-3.1.1-flatbuffers-128-4-1/wamp_to_mqtt/raw.jsonl": "df6bdb1d49449896512a0f0856370b67c52234355d81f4e924961d887e69414d",
+          "retention/wss-3.1.1-msgpack-1024-1-1-paho/mqtt_to_wamp/raw.jsonl": "e391121298c19780807c4d7f3239e28425d7aaa85832049dde50672a94221dc7",
+          "retention/wss-3.1.1-msgpack-1024-1-1-paho/wamp_to_mqtt/raw.jsonl": "efb4296995e5fbaf6bf1c19c43b11fab5f705551ef3b1339e7e508a5cf2b9ad8"
+        },
+        "summarySha256": "d5d7014d7b0c515226f28d9fba041f373c2f3869c7d89fd9edbc3608f83b12cb",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "failures": [],
+        "passed": true
+      }
+    ],
+    "complete": true,
+    "allPassed": true
+  },
+  "wamp": {
+    "actualRun": 47312730340,
+    "actualRuntimeCommit": "ad72e842f6ab71075af4c67b8ed7c32d050506c1",
+    "currentEquivalentRuntimeCommit": "ad72e842f6ab71075af4c67b8ed7c32d050506c1",
+    "artifactSha256": "413d86ef0a471e0392f4af846b32c415a31af5e5b14c8a02bf8c6009afb842b0",
+    "allEightCommandsAndOriginalGatesPassed": true,
+    "all117CaseInventoriesAndSampleCountsVerified": true,
+    "allOriginalNumericalMetricRulesRecomputedFromRaw": true,
+    "allDefaultStrictTransportCounterRulesRecomputedFromRaw": true,
+    "counterChecks": 1053,
+    "metricChecks": 147,
+    "zeroFindings": true
+  },
+  "wampGateAuditSha256": "9355006069a865eac78a86cd77d7e705b7cb2f003965a387ea6d2ea35ed3907a",
+  "wampInventoryAuditSha256": "4bdbc7657d5ed07b193576e265de134324d02fd2e5b52f2872a82a0a58241079",
+  "mutation": {
+    "qualifiedCommit": "67d62347fae5ab6623b38b363606c776c7af442e",
+    "mutationRun": 47315705911,
+    "sameNativeBinaryAcrossMcpAndCli": "a790d64699e5b912dee4bc5b43dc787ab78d4d0917d2cc972aebcf2940b4f848",
+    "complete": true,
+    "reports": [
+      {
+        "artifact": "mutations-mcp-cli-native-complete",
+        "artifactId": 15844350589,
+        "sha256": "sha256:d5646598ba930ccc588d1c81db9236990e7f48cbd3d33c5c29d1f15498cb79be",
+        "target": "mcp-cli-native",
+        "generated": 1162,
+        "counts": {
+          "killed": 794,
+          "compileError": 327,
+          "survived": 41
+        },
+        "equivalent": 0,
+        "assertionBackedScore": 95.08982035928143,
+        "threshold": 95,
+        "killCauses": {
+          "assertion": 665,
+          "mixed": 129
+        },
+        "shards": 16,
+        "allOutcomeLogsVerified": true,
+        "baselineLogsVerified": 32,
+        "completeIndependentInventoryMatch": true,
+        "allSourceTestSupportPinsMatch": true
+      },
+      {
+        "artifact": "mutations-core-msgpack-web-complete",
+        "artifactId": 15844220046,
+        "sha256": "sha256:b69348dc69a107c44f6faac1c67e7d2349c0385662acba5f9180736e08420a39",
+        "target": "core-msgpack-web",
+        "generated": 204,
+        "counts": {
+          "killed": 182,
+          "survived": 13,
+          "compileError": 9
+        },
+        "equivalent": 4,
+        "assertionBackedScore": 95.28795811518324,
+        "threshold": 95,
+        "killCauses": {
+          "assertion": 182
+        },
+        "shards": 8,
+        "allOutcomeLogsVerified": true,
+        "baselineLogsVerified": 16,
+        "completeIndependentInventoryMatch": true,
+        "allSourceTestSupportPinsMatch": true
+      },
+      {
+        "artifact": "mutations-core-e2ee-web-complete",
+        "artifactId": 15843960295,
+        "sha256": "sha256:0155bb524df5d8219a688f777faf7d5882687432fae3cef37aea51cd80a244a0",
+        "target": "core-e2ee-web",
+        "generated": 313,
+        "counts": {
+          "killed": 245,
+          "compileError": 59,
+          "survived": 9
+        },
+        "equivalent": 0,
+        "assertionBackedScore": 96.45669291338582,
+        "threshold": 95,
+        "killCauses": {
+          "assertion": 167,
+          "mixed": 78
+        },
+        "shards": 8,
+        "allOutcomeLogsVerified": true,
+        "baselineLogsVerified": 16,
+        "completeIndependentInventoryMatch": true,
+        "allSourceTestSupportPinsMatch": true
+      },
+      {
+        "artifact": "mutations-mcp-complete",
+        "artifactId": 15842556803,
+        "sha256": "sha256:afe4cd8858071ad58690b03b259e5d89dfec4cac59925d15077bd2fb1ad0a52e",
+        "target": "mcp",
+        "generated": 2263,
+        "counts": {
+          "killed": 1611,
+          "compileError": 589,
+          "survived": 63
+        },
+        "equivalent": 0,
+        "assertionBackedScore": 96.23655913978494,
+        "threshold": 95,
+        "killCauses": {
+          "assertion": 1259,
+          "mixed": 352
+        },
+        "shards": 32,
+        "allOutcomeLogsVerified": true,
+        "baselineLogsVerified": 64,
+        "completeIndependentInventoryMatch": true,
+        "allSourceTestSupportPinsMatch": true
+      },
+      {
+        "artifact": "mutations-core-wamp-ubuntu-latest-complete",
+        "artifactId": 15841553127,
+        "sha256": "sha256:5b3edd7d058ef6a7186eddf8068f1ac8e08c20c295eea64f74c00d35bc73219b",
+        "target": "core-wamp",
+        "host": {
+          "system": "Linux",
+          "machine": "x86_64"
+        },
+        "generated": 363,
+        "counts": {
+          "killed": 272,
+          "compileError": 91
+        },
+        "score": 100.0,
+        "batches": 8,
+        "configuredTargetComplete": true,
+        "wholeComponentComplete": false,
+        "productionReadinessEstablished": false,
+        "failureKinds": {
+          "testAssertion": 2473
+        },
+        "trackedInputAndToolPinsMatch": true,
+        "differentIgnoredLocalInputs": {
+          "native/transport/Cargo.lock": {
+            "runHash": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541",
+            "localHash": "9c3482c8689f194a07f42da0761b021f0fb087797329a7b482adf81cc1db7e8f"
+          }
+        }
+      },
+      {
+        "artifact": "mutations-core-rawsocket-ubuntu-latest-complete",
+        "artifactId": 15840542875,
+        "sha256": "sha256:70c2a7e1ba20f1cd7d3928207f1a549b273e327a88a1232ed8b965e8cb5ba070",
+        "target": "core-rawsocket",
+        "host": {
+          "system": "Linux",
+          "machine": "x86_64"
+        },
+        "generated": 92,
+        "counts": {
+          "compileError": 5,
+          "killed": 87
+        },
+        "score": 100.0,
+        "batches": 4,
+        "configuredTargetComplete": true,
+        "wholeComponentComplete": false,
+        "productionReadinessEstablished": false,
+        "failureKinds": {
+          "testAssertion": 385
+        },
+        "trackedInputAndToolPinsMatch": true,
+        "differentIgnoredLocalInputs": {
+          "native/transport/Cargo.lock": {
+            "runHash": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541",
+            "localHash": "9c3482c8689f194a07f42da0761b021f0fb087797329a7b482adf81cc1db7e8f"
+          }
+        }
+      },
+      {
+        "artifact": "mutations-core-rawsocket-macos-latest-complete",
+        "artifactId": 15837946927,
+        "sha256": "sha256:c7673ce4e998ed047d9ba9c2ff6e64d93e4de0df368f178955e3c853880bfad6",
+        "target": "core-rawsocket",
+        "host": {
+          "system": "Darwin",
+          "machine": "arm64"
+        },
+        "generated": 92,
+        "counts": {
+          "compileError": 5,
+          "killed": 87
+        },
+        "score": 100.0,
+        "batches": 4,
+        "configuredTargetComplete": true,
+        "wholeComponentComplete": false,
+        "productionReadinessEstablished": false,
+        "failureKinds": {
+          "testAssertion": 385
+        },
+        "trackedInputAndToolPinsMatch": true,
+        "differentIgnoredLocalInputs": {
+          "native/transport/Cargo.lock": {
+            "runHash": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541",
+            "localHash": "9c3482c8689f194a07f42da0761b021f0fb087797329a7b482adf81cc1db7e8f"
+          }
+        }
+      },
+      {
+        "artifact": "mutations-core-wamp-macos-latest-complete",
+        "artifactId": 15837662056,
+        "sha256": "sha256:85f5a0ea8284c7216461e27f5629f2e15d4e8effd4132918bb411b8a71e7f25d",
+        "target": "core-wamp",
+        "host": {
+          "system": "Darwin",
+          "machine": "arm64"
+        },
+        "generated": 363,
+        "counts": {
+          "killed": 272,
+          "compileError": 91
+        },
+        "score": 100.0,
+        "batches": 8,
+        "configuredTargetComplete": true,
+        "wholeComponentComplete": false,
+        "productionReadinessEstablished": false,
+        "failureKinds": {
+          "testAssertion": 2473
+        },
+        "trackedInputAndToolPinsMatch": true,
+        "differentIgnoredLocalInputs": {
+          "native/transport/Cargo.lock": {
+            "runHash": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541",
+            "localHash": "9c3482c8689f194a07f42da0761b021f0fb087797329a7b482adf81cc1db7e8f"
+          }
+        }
+      },
+      {
+        "artifact": "mutations-core-lazy-web",
+        "artifactId": 15833587432,
+        "sha256": "sha256:332e7dbfda65e4f7def9c37060eb3b775214c9c1bb342b386d589c26dfc5ee1c",
+        "target": "core-lazy-web",
+        "generated": 356,
+        "counts": {
+          "killed": 268,
+          "compileError": 68,
+          "survived": 20
+        },
+        "equivalent": 8,
+        "assertionBackedScore": 95.71428571428571,
+        "threshold": 95,
+        "killCauses": {
+          "assertion": 177,
+          "mixed": 91
+        },
+        "shards": 1,
+        "allOutcomeLogsVerified": true,
+        "baselineLogsVerified": 2,
+        "completeIndependentInventoryMatch": true,
+        "allSourceTestSupportPinsMatch": true
+      },
+      {
+        "artifact": "mutations-core-msgpack-vm",
+        "artifactId": 15832190197,
+        "sha256": "sha256:a7619c1bd8938306f087774fc0af2a8433b5fd0abf61cdef939384362617d861",
+        "target": "core-msgpack-vm",
+        "generated": 204,
+        "counts": {
+          "killed": 183,
+          "survived": 12,
+          "compileError": 9
+        },
+        "equivalent": 4,
+        "assertionBackedScore": 95.81151832460733,
+        "threshold": 95,
+        "killCauses": {
+          "assertion": 183
+        },
+        "shards": 1,
+        "allOutcomeLogsVerified": true,
+        "baselineLogsVerified": 2,
+        "completeIndependentInventoryMatch": true,
+        "allSourceTestSupportPinsMatch": true
+      },
+      {
+        "artifact": "mutations-core-base64-web",
+        "artifactId": 15831923889,
+        "sha256": "sha256:ad6399f8d5246038b63f6917bd32c4c4dde91c3047293acc2f7e791c06e91d91",
+        "target": "core-base64-web",
+        "generated": 269,
+        "counts": {
+          "killed": 221,
+          "compileError": 3,
+          "survived": 45
+        },
+        "equivalent": 44,
+        "assertionBackedScore": 99.54954954954955,
+        "threshold": 95,
+        "killCauses": {
+          "assertion": 221
+        },
+        "shards": 1,
+        "allOutcomeLogsVerified": true,
+        "baselineLogsVerified": 2,
+        "completeIndependentInventoryMatch": true,
+        "allSourceTestSupportPinsMatch": true
+      },
+      {
+        "artifact": "mutations-core-base64-vm",
+        "artifactId": 15830138973,
+        "sha256": "sha256:59f98387d3c96d28c9271ea61cbff9af58be6f210a3f44d273501d19b74eff8f",
+        "target": "core-base64-vm",
+        "generated": 269,
+        "counts": {
+          "killed": 221,
+          "compileError": 3,
+          "survived": 45
+        },
+        "equivalent": 44,
+        "assertionBackedScore": 99.54954954954955,
+        "threshold": 95,
+        "killCauses": {
+          "assertion": 221
+        },
+        "shards": 1,
+        "allOutcomeLogsVerified": true,
+        "baselineLogsVerified": 2,
+        "completeIndependentInventoryMatch": true,
+        "allSourceTestSupportPinsMatch": true
+      }
+    ],
+    "originalMixedAssertionPolicyPreserved": true,
+    "scopeNote": "Native reports certify configured target inventories; they explicitly do not claim whole-component or production-readiness certification."
+  },
+  "nativeMutationAggregateLinks": {
+    "qualifiedCommit": "67d62347fae5ab6623b38b363606c776c7af442e",
+    "mutationRun": 47315705911,
+    "complete": true,
+    "aggregates": [
+      {
+        "artifact": "mutations-core-wamp-ubuntu-latest-complete",
+        "target": "core-wamp",
+        "host": {
+          "system": "Linux",
+          "machine": "x86_64"
+        },
+        "candidates": 363,
+        "counts": {
+          "killed": 272,
+          "compileError": 91
+        },
+        "allBatchLinksVerified": true,
+        "fullIndependentInventoryAndOutcomesMatch": true,
+        "batches": [
+          {
+            "artifact": "mutations-core-wamp-ubuntu-latest-batch-0",
+            "manifestSha256": "d46735c5c2d17e2b61e8432dc496dcaf2c3516aa5b9198536717252f74d020c5",
+            "reportSha256": "89474f1beb1ff8c62c4b9f6d6f29053b87deea7821fe2bee7e1fe216fe7c7555"
+          },
+          {
+            "artifact": "mutations-core-wamp-ubuntu-latest-batch-1",
+            "manifestSha256": "70e8d8d607e615c359ebd8e4b5cff333b90b28bdad547256ad08344103b7aa1c",
+            "reportSha256": "a4d5e4881c856226d17ea0cfa422ed30a82a2be7440e378577eac30556aa87ec"
+          },
+          {
+            "artifact": "mutations-core-wamp-ubuntu-latest-batch-2",
+            "manifestSha256": "37157c793b9c72e05a204a05a1a5c3da519c78dbfe55978d645258ee89f36b65",
+            "reportSha256": "ba8373444ad3ef31433c6bab6dfd36ec81bae372474f7b98b45f0611bee4d3f0"
+          },
+          {
+            "artifact": "mutations-core-wamp-ubuntu-latest-batch-3",
+            "manifestSha256": "c2eb82029936d326fc2f1c0dd4e3982658c452b734a6cb893f809de7eeb92e51",
+            "reportSha256": "5e1f34ef21962370d750e3a9f89e8c28b60ff33645786efd4f361c01b2ee4d55"
+          },
+          {
+            "artifact": "mutations-core-wamp-ubuntu-latest-batch-4",
+            "manifestSha256": "ffeb3193c0636de3819837dd1ff8f3b183dad5efd24151a8044117e062df0798",
+            "reportSha256": "e8b2fc3fab25b31c6d3ec08aac7faf43aca96753bd0eb110a572211c680e32d0"
+          },
+          {
+            "artifact": "mutations-core-wamp-ubuntu-latest-batch-5",
+            "manifestSha256": "6b1d9a837347010fbb32ad4946bb4ab4a8d58f921fde0ea7c1705ef68879b230",
+            "reportSha256": "a6de6c2ec3a5c798cb4bcaf4a823990a575712d01fa5299ccd0d8b9a8610bf6c"
+          },
+          {
+            "artifact": "mutations-core-wamp-ubuntu-latest-batch-6",
+            "manifestSha256": "57b85e5c10664ba63e7a220b10dd12bc20a2e0d134a9a2ca538cba28038dce1a",
+            "reportSha256": "966246fe5118e527e35f206a17856c8bdd545d976b6fdc1241e6ff89364e2aff"
+          },
+          {
+            "artifact": "mutations-core-wamp-ubuntu-latest-batch-7",
+            "manifestSha256": "e74e528f25669ff83898539e0f3a18c2f1ac3a69e8e081ec956965bd4913566b",
+            "reportSha256": "e53dd3ab3cfc4404f1816c21307193764df4917cfedb48ffdd58b636d5e4c18e"
+          }
+        ]
+      },
+      {
+        "artifact": "mutations-core-rawsocket-ubuntu-latest-complete",
+        "target": "core-rawsocket",
+        "host": {
+          "system": "Linux",
+          "machine": "x86_64"
+        },
+        "candidates": 92,
+        "counts": {
+          "compileError": 5,
+          "killed": 87
+        },
+        "allBatchLinksVerified": true,
+        "fullIndependentInventoryAndOutcomesMatch": true,
+        "batches": [
+          {
+            "artifact": "mutations-core-rawsocket-ubuntu-latest-batch-0",
+            "manifestSha256": "7f05e9ee458fe0ef6c4d9db292824e0af5a96e5866ffa6e275adfec2a1e49ef0",
+            "reportSha256": "60e89f5348af01ec756bf79b0158fbe5ef2a08bca79d7d67ad2722f6f5b27c0c"
+          },
+          {
+            "artifact": "mutations-core-rawsocket-ubuntu-latest-batch-1",
+            "manifestSha256": "15a85ff8b73c3021a2b4fe6e1b096cc08722b7f5cf302a56faafc90ec75f10f4",
+            "reportSha256": "27977611adba4b7fd04a0e6aa4777d2140684eb3cbc28abdaaf5a22918e1054c"
+          },
+          {
+            "artifact": "mutations-core-rawsocket-ubuntu-latest-batch-2",
+            "manifestSha256": "a9bece17d0caaad5c052c6a29f3cbe031423e73936f6b497efaea32946242785",
+            "reportSha256": "e3c81badffb22750c60e50f592888417eb659484a119e7a0216b725c23d3de8b"
+          },
+          {
+            "artifact": "mutations-core-rawsocket-ubuntu-latest-batch-3",
+            "manifestSha256": "14f3946eb335ee6cf761f817f78879dcff80a9292271aa1857ba2a8bc394e868",
+            "reportSha256": "47c8737aef93d6b36cebb37d41f4008a27d7f2d6a7bbbb912b39751e42e62c28"
+          }
+        ]
+      },
+      {
+        "artifact": "mutations-core-rawsocket-macos-latest-complete",
+        "target": "core-rawsocket",
+        "host": {
+          "system": "Darwin",
+          "machine": "arm64"
+        },
+        "candidates": 92,
+        "counts": {
+          "compileError": 5,
+          "killed": 87
+        },
+        "allBatchLinksVerified": true,
+        "fullIndependentInventoryAndOutcomesMatch": true,
+        "batches": [
+          {
+            "artifact": "mutations-core-rawsocket-macos-latest-batch-0",
+            "manifestSha256": "0f82a8aaf6e667d447267c729db716eed6d99510da2dd3017d954fe995147969",
+            "reportSha256": "70eab4cce4c23aa1547d9f4bb81a77fb388caa5deb8e4b32e09b39042e1bfae1"
+          },
+          {
+            "artifact": "mutations-core-rawsocket-macos-latest-batch-1",
+            "manifestSha256": "270ca48b81081dc6979fc861d705179f9690890ecff10c5a36a006dd96463e90",
+            "reportSha256": "bee93fd9a381c14d62175ab3f2ec2db724ca1663c1b1cc3c7d353b34e2a102e4"
+          },
+          {
+            "artifact": "mutations-core-rawsocket-macos-latest-batch-2",
+            "manifestSha256": "9df49d03f5b9e6d0c680ac0f733126b95adf18537856826bc62dc04e0c4b8be7",
+            "reportSha256": "4a6cb9fa53bd52198ebb8a48553969b4ac5ae22f83049e4218073bb42aee3719"
+          },
+          {
+            "artifact": "mutations-core-rawsocket-macos-latest-batch-3",
+            "manifestSha256": "67bed7e8a6302ee2cbe356c26e3a77bbdff1c8f943be789334ec00a33741c267",
+            "reportSha256": "daa8813fd0d7ae852ff1a30c655e3637f6f6ebb4a473024c1d148c015193754c"
+          }
+        ]
+      },
+      {
+        "artifact": "mutations-core-wamp-macos-latest-complete",
+        "target": "core-wamp",
+        "host": {
+          "system": "Darwin",
+          "machine": "arm64"
+        },
+        "candidates": 363,
+        "counts": {
+          "killed": 272,
+          "compileError": 91
+        },
+        "allBatchLinksVerified": true,
+        "fullIndependentInventoryAndOutcomesMatch": true,
+        "batches": [
+          {
+            "artifact": "mutations-core-wamp-macos-latest-batch-0",
+            "manifestSha256": "916d416c72356eeb647259c8ed51bb0c5952f7eaef89381b5b5986a40ff8bde4",
+            "reportSha256": "b3904d6e8b751256487e654b6b118baec9eb6374ea04167b6b3580c629a9745a"
+          },
+          {
+            "artifact": "mutations-core-wamp-macos-latest-batch-1",
+            "manifestSha256": "9f2c4145aca73af73149f5c532ff81a2d6a06b684d2e1017f7be8632e97bb03b",
+            "reportSha256": "50d8bfa562a12e1fcf998bfd1fb141bff27e0fd13fb9fec7abee400bb8c1cf4f"
+          },
+          {
+            "artifact": "mutations-core-wamp-macos-latest-batch-2",
+            "manifestSha256": "e7948b96d0e01381c8796e6eb98d112532233923893db6c99c4047a3743ac0fe",
+            "reportSha256": "626100f800fe2cb78429de365c0dbc2a7a563a9e12e6f3e2964d0b888210435a"
+          },
+          {
+            "artifact": "mutations-core-wamp-macos-latest-batch-3",
+            "manifestSha256": "475e719c9ef9e0a144832493e3e30fb699091a3a42c9622fb07b73d106d81041",
+            "reportSha256": "1128dea952397e12fa2e4c15647a168b93a79da1889375894d35a12962989e67"
+          },
+          {
+            "artifact": "mutations-core-wamp-macos-latest-batch-4",
+            "manifestSha256": "d49555467823a7253399441de7679b2b0050cb534c05a858380b9fe6889c2f74",
+            "reportSha256": "f3a739716e9d0e307500096779ea25b9c455f32a13ddfb05a91798de8a42200f"
+          },
+          {
+            "artifact": "mutations-core-wamp-macos-latest-batch-5",
+            "manifestSha256": "094e53a9f4b41dcc1b774994940ffade94c188e53bfe695a1b390892aa4d844c",
+            "reportSha256": "29b4bf9e86c325e5432b2c9ab8465395f0f3d71f9a6e63cc38ee2a8f9bdf42e1"
+          },
+          {
+            "artifact": "mutations-core-wamp-macos-latest-batch-6",
+            "manifestSha256": "e05805da8a9d6a4033993b3856f05143dd4f46deeeed927015c5f45a0d108a73",
+            "reportSha256": "9c34d78869de2cb06795f7735f1b974005c89a2a9712b24d7cba678eb9687945"
+          },
+          {
+            "artifact": "mutations-core-wamp-macos-latest-batch-7",
+            "manifestSha256": "d33aea606b6f7efda7a3c2f54d414d2e3e88dd50c0877cd2a116f50f40ee7710",
+            "reportSha256": "464f72f3afd8b954a4e54d8b4ccccbf7f8068dc9f4a4cdec99db0c48010d8791"
+          }
+        ]
+      }
+    ]
+  },
+  "nativeMutationBatchAuditSha256": "4076837f70dee15230a618bd2f9627f0539752f8cbf7170da3098a87adcef823",
+  "historicalFailuresPreserved": [
+    {
+      "run": 47306515460,
+      "source": "9c30572cb33e5fe18411859b3867801d3ac1e4cd",
+      "finding": "Eight native TLS metrics miss their original floors; not erased or retagged."
+    },
+    {
+      "run": 47292794261,
+      "finding": "The first JSON fan-out ownership ABBA candidate fails both normal-RSS measurements; not accepted as a pass."
+    }
+  ],
+  "causalityLimit": "Native publications can bypass the optimized Dart fallback. The WAMP pass does not establish a causal native-TLS speedup or identical performance across hosted CPUs.",
+  "thresholdsAndInventories": "Original numerical/workload limits, queue bounds, timings, GC protocols, configured target scopes, operators, assertion classifiers and equivalence rules are preserved. Complete inventories are independently enumerated from the actual current source; no mutant sample is accepted as complete."
+}
