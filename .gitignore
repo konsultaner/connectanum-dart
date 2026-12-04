@@ -15,6 +15,7 @@ coverage
 /native/transport/target/
 /native/transport/vendor/rustls/target/
 Cargo.lock
+!/native/transport/Cargo.lock
 !/tool/rust_coverage_scope/Cargo.lock
 /tool/rust_coverage_scope/target/
 /native/transport/tmp/

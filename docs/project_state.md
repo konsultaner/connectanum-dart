@@ -1,7 +1,31 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: WAMP/Mutation diagnostic repair verified; PR #139 awaits review.
+Current milestone: finish verification of the pinned native dependency graph for PR #139.
+
+## Native dependency reproducibility — final verification pending
+
+Documentation-only head `2dbf98f2` exposed an actual build-input drift in CI
+`47341057294`: all 965 native source hashes and recorded compiler/profile/feature
+inputs match qualified `150ba5e3`, but the ignored Cargo.lock resolves `cc`
+1.12.0 → 1.13.0 and `find-msvc-tools` 0.1.16 → 0.1.17. Both native libraries
+therefore differ from the artifacts used by the complete mutation qualification.
+This was found through provenance checks, before selecting any new numerical
+result; it is not a numerical retry or a waiver of the mutation evidence.
+
+The native workspace now tracks the exact qualified lockfile, SHA-256
+`5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541`,
+from actual CI artifact `15832653735`. The existing Cargo metadata/build commands
+respect this lock; same-run artifact verification also binds it to the native
+source snapshot. Only the exact workspace lock is unignored. Cargo.toml, runtime/
+test source, compiler pins, mutation operators/classifiers and every numerical/
+workload gate remain unchanged. The [drift and pin evidence](benchmarks/native-lock-drift-and-pin.json) retains
+both actual dependency graphs, sources and library digests.
+
+The unchanged `2dbf98f2` baseline passes `bin/test-fast`. Frozen verification of
+the pinned source and the actual final CI library/lock identity remain pending.
+The earlier complete qualification below retains its real `150ba5e3`/`67d62347`/
+`ad72e842` identities; no floating-library result is substituted for those builds.
 
 ## Verified diagnostic repair
 
@@ -67,7 +91,8 @@ digests. The mutation build matches the actual CI x64 library and Cargo.lock.
 No historical result is retagged as a new campaign.
 
 PR #139 contains the repair and remains a draft for review; it is not merged.
-Qualification notes and evidence added after `150ba5e3` change documentation only.
+The subsequent native lock pin preserves this qualified dependency graph; its
+reproducibility checks are recorded above.
 
 ## Historical checkpoints
 
