@@ -1603,7 +1603,7 @@ Uint8List? _extractTransferredWrappedPayloadBytes(
 }
 
 Object? _decodeCborPayloadFragment(Uint8List bytes) {
-  return _cborValueToDart(cbor.decode(bytes.toList()));
+  return _cborValueToDart(cbor.decode(bytes));
 }
 
 Object? _decodeJsonPayloadFragment(Uint8List bytes) {

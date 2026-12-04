@@ -1092,6 +1092,20 @@ class Serializer extends AbstractSerializer {
 
   @override
   List<Uint8List>? serializeFragments(AbstractMessage message) {
+    if (message is Event &&
+        message.details.pptScheme == null &&
+        !message.hasDecodedPptPayload &&
+        message.transparentBinaryPayload == null &&
+        !message.hasLazyArguments &&
+        !message.hasLazyArgumentsKeywords &&
+        message.wireArgumentsKeywords == null &&
+        message.wireArguments?.length == 1 &&
+        message.wireArguments!.single is Uint8List) {
+      final details = _serializeEventDetails(message.details, allowOmit: false);
+      final prefix =
+          '[${MessageTypes.codeEvent},${message.subscriptionId},${message.publicationId},$details';
+      return _serializeSingleBinaryPayloadFragments(prefix, message);
+    }
     if (message is Call) {
       final prefix =
           '[${MessageTypes.codeCall},${message.requestId},${_serializeCallOptions(message.options)},${_encodeJsonObject(message.procedure)}';
