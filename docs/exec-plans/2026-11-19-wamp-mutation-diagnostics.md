@@ -2314,3 +2314,18 @@ receipt. No original Core statement is deleted: all 781 map byte-for-byte and
 monotonically; the original FFI import offset remains one. Four unchanged-source
 records remain historical and unchanged. New quiet complete verification and
 complete hosted CI/mutation still precede handoff.
+
+### Private matched native TLS implementation experiment
+
+CPU investigation `47387848385` reproduces all eight JSON/CBOR native TLS
+Pub/Sub floor misses on an admitted EPYC 7763 with frozen inputs. AES-GCM
+bulk work and native socket reads are visible costs; this does not establish
+that an alternative bulk implementation is faster. A separate private ABBA
+experiment compares the existing mixed AWS-LC implementation (A) with Ring's
+implementation of the exact same ordered suites (B). Certificate verification,
+key exchange, versions, RNG and key provider are unchanged. Both builds run
+the original TLS unit/interoperability controls. All other native inputs and
+the Cargo lock must match. One frozen AOT worker and driver run all 24 original
+workloads A/B/B/A, applying every original policy to every round, retaining all
+failures. Only the exact previously failing CPU is admitted before metrics.
+No provider change is integrated or qualified by this private investigation.
