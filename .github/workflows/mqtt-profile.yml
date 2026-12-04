@@ -1,97 +1,57 @@
-name: MQTT CPU diagnostics
-
+name: PRIVATE N2 JSON fanout ABBA
 on:
-  pull_request:
-    paths:
-      - 'tool/profile_mqtt_native.py'
-      - 'tool/test_profile_mqtt_native.py'
-      - '.github/actions/profile-mqtt/**'
-      - '.github/workflows/mqtt-profile.yml'
   workflow_dispatch:
-    inputs:
-      recover_run:
-        description: Optional run ID whose mqtt-native-profile artifact should be rendered without resampling
-        required: false
-        default: ''
-        type: string
-      compare_workers:
-        description: Optional candidate native worker count for same-binary comparisons against automatic sizing
-        required: false
-        default: ''
-        type: string
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
   actions: read
-
 jobs:
-  profile:
-    name: MQTT native CPU diagnostic
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+  probe:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
-      - name: Validate diagnostic mode
-        env:
-          RECOVER_RUN: ${{ inputs.recover_run }}
-          COMPARE_WORKERS: ${{ inputs.compare_workers }}
+        with:
+          fetch-depth: 0
+      - name: Record actual N2 identity before workloads
         run: |
-          set -euo pipefail
-          if [[ -n "$RECOVER_RUN" && -n "$COMPARE_WORKERS" ]]; then
-            echo 'Recovery and worker comparison are separate diagnostic modes.' >&2
-            exit 2
-          fi
+          mkdir -p out/n2-json-fanout
+          lscpu --json > out/n2-json-fanout/hardware.json
+          cat /proc/cpuinfo > out/n2-json-fanout/cpuinfo.txt
+          PYTHONPATH=tool python3 - <<'CPU'
+          import json,os,platform,sys
+          from pathlib import Path
+          from run_mqtt_gateway_benchmark import cpu_signature_sha256
+          actual=dict(signature=cpu_signature_sha256(),architecture=platform.machine(),logicalCpus=os.cpu_count())
+          Path('out/n2-json-fanout/identity.json').write_text(json.dumps(actual,indent=2))
+          print(actual)
+          if actual!=dict(signature='03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f',architecture='aarch64',logicalCpus=4):
+              print('Required N2 identity unavailable. No workload executed or qualification inferred.')
+              sys.exit(78)
+          CPU
       - uses: ./.github/actions/setup-ci
         with:
-          rust: ${{ inputs.recover_run == '' && 'true' || 'false' }}
-      - name: Bootstrap diagnostic dependencies
-        if: ${{ inputs.recover_run == '' }}
+          rust: 'true'
+      - uses: actions/download-artifact@v8
+        with:
+          name: ci-gateway-native-arm64
+          run-id: 47280397181
+          github-token: ${{ github.token }}
+          path: out/n2-json-fanout/reference-native
+      - name: Prepare exact independent secure MQTT peers
         run: |
           set -euo pipefail
           bin/bootstrap
           sudo apt-get update
           sudo apt-get install -y mosquitto
-      - name: Build the native library used by the acceptance gate
-        if: ${{ inputs.recover_run == '' }}
-        run: |
-          set -euo pipefail
-          CARGO_TARGET_DIR="$RUNNER_TEMP/mqtt-profile-target" \
-            cargo build --manifest-path native/transport/Cargo.toml \
-            -p ct_ffi --release --features ffi-test
-          echo "CONNECTANUM_NATIVE_LIB=$RUNNER_TEMP/mqtt-profile-target/release/libct_ffi.so" >> "$GITHUB_ENV"
-      - name: Recover the original profile artifact
-        if: ${{ inputs.recover_run != '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RECOVER_RUN: ${{ inputs.recover_run }}
-        run: |
-          set -euo pipefail
-          [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
-          gh run download "$RECOVER_RUN" --repo "$GITHUB_REPOSITORY" \
-            --name mqtt-native-profile --dir out/mqtt-native-profile
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVER_RUN" \
-            > out/mqtt-native-profile/recovery-source-run.json
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RECOVER_RUN/artifacts" \
-            > out/mqtt-native-profile/recovery-source-artifacts.json
-      - name: Compare worker policies with identical native binaries
-        if: ${{ inputs.compare_workers != '' }}
-        env:
-          MQTT_COMPARE_WORKER_THREADS: ${{ inputs.compare_workers }}
-        run: |
-          bash tool/compare_mqtt_native.sh "$CONNECTANUM_NATIVE_LIB" \
-            "$CONNECTANUM_NATIVE_LIB" out/mqtt-native-comparison
-      - uses: ./.github/actions/profile-mqtt
-        if: ${{ inputs.compare_workers == '' }}
-        with:
-          report_only: ${{ inputs.recover_run != '' && 'true' || 'false' }}
-      - name: Upload diagnostic evidence
-        if: always()
+          version="$(mosquitto -h 2>&1 || true)"
+          [[ "$version" == *'mosquitto version 2.0.18'* ]]
+          python3 -m venv "$RUNNER_TEMP/gateway-python"
+          "$RUNNER_TEMP/gateway-python/bin/pip" install paho-mqtt==2.1.0 coverage==7.16.2
+      - name: Fixed N2 ABBA; original full shard 11 gates
+        run: '"$RUNNER_TEMP/gateway-python/bin/python" tool/private_n2_json_fanout.py'
+      - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ inputs.compare_workers == '' && 'mqtt-native-profile' || 'mqtt-native-comparison' }}
-          path: ${{ inputs.compare_workers == '' && 'out/mqtt-native-profile' || 'out/mqtt-native-comparison' }}
+          name: PRIVATE-N2-JSON-fanout-ABBA
+          path: out/n2-json-fanout
           if-no-files-found: error
