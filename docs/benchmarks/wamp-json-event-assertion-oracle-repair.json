@@ -1,0 +1,135 @@
+{
+  "beforeActualSource": "938448b9ddeed9edf689949e1577610b3e8823be",
+  "correctedTestCommit": "2489d0ebdd25f07510c15ed901b0377c070e5854",
+  "actualFailedWorkflow": 47411950418,
+  "actualFailedJob": 145318746921,
+  "originalAllocationBudgetBytes": 16384,
+  "mutantObservedAllocationBytes": 264340,
+  "originalWampBaselineTests": 81,
+  "mutant": {
+    "name": "ct_core/src/wamp.rs:1091:9: delete match arm 36 in bind_json_fields",
+    "package": "ct_core",
+    "file": "ct_core/src/wamp.rs",
+    "function": {
+      "function_name": "bind_json_fields",
+      "return_type": "-> Result<WampMessage, ParseError>",
+      "span": {
+        "start": {
+          "line": 924,
+          "column": 1
+        },
+        "end": {
+          "line": 1243,
+          "column": 2
+        }
+      }
+    },
+    "span": {
+      "start": {
+        "line": 1091,
+        "column": 9
+      },
+      "end": {
+        "line": 1108,
+        "column": 10
+      }
+    },
+    "replacement": "",
+    "genre": "MatchArm"
+  },
+  "before": {
+    "counts": {
+      "error": 1
+    },
+    "evidenceClean": false,
+    "failureEvidence": {
+      "diagnosticOnly": true,
+      "crashDetected": false,
+      "failures": [
+        {
+          "test": "wamp::json_text_tests::validated_text_keeps_large_payload_owned_without_a_frame_copy",
+          "kind": "nonAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::all_message_fields_survive_every_segment_boundary",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::all_payload_messages_preserve_absent_null_empty_and_populated_arguments",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::empty_non_array_and_invalid_code_messages_fail_closed",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::missing_and_wrong_required_fields_have_specific_errors",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::payload_shape_errors_identify_the_message_and_argument_slot",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::segmented_json_tests::every_json_payload_kind_preserves_split_metadata_and_wire_bytes",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::tests::parse_event_message",
+          "kind": "testAssertion"
+        }
+      ]
+    }
+  },
+  "after": {
+    "counts": {
+      "killed": 1
+    },
+    "evidenceClean": true,
+    "failureEvidence": {
+      "diagnosticOnly": true,
+      "crashDetected": false,
+      "failures": [
+        {
+          "test": "wamp::json_text_tests::validated_text_keeps_large_payload_owned_without_a_frame_copy",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::all_message_fields_survive_every_segment_boundary",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::all_payload_messages_preserve_absent_null_empty_and_populated_arguments",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::empty_non_array_and_invalid_code_messages_fail_closed",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::missing_and_wrong_required_fields_have_specific_errors",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::payload_shape_errors_identify_the_message_and_argument_slot",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::segmented_json_tests::every_json_payload_kind_preserves_split_metadata_and_wire_bytes",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::tests::parse_event_message",
+          "kind": "testAssertion"
+        }
+      ]
+    }
+  },
+  "productionCodeChanged": false,
+  "classifierChanged": false,
+  "inventoryChanged": false,
+  "operatorEquivalencesChanged": false,
+  "deadlinesChanged": false,
+  "allNoCopyAndOwnershipAssertionsRetained": true,
+  "fullConfiguredLocalWampCampaignPending": true
+}

@@ -1,0 +1,66 @@
+{
+  "run": 47411444211,
+  "actualPrivateWorkflowSource": "3e840406b4461cdede10c6787cab1f749d4abd20",
+  "equivalentProductionRuntimeSource": "b5c900d2bd2207313619dbe0cd58cada89268ede",
+  "hardwareSlots": 4,
+  "admittedSlots": [
+    {
+      "shard": 7,
+      "artifactId": 15883169483,
+      "artifactSha256": "sha256:f4e57b6a569f263a5c2557f3243402aaac8615b52ce3e728eb95bacb5ede269c",
+      "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+      "profiles": [
+        "tls-5-cbor-1024-4-1",
+        "wss-3.1.1-cbor-65536-4-16"
+      ],
+      "overloadProfiles": [],
+      "normalRows": 60,
+      "retentionRows": 20,
+      "overloadRows": 0,
+      "overloadRetentionRows": 0,
+      "numericChecks": 156,
+      "summaryRecomputedExactly": true,
+      "rawSha256": {
+        "tls-5-cbor-1024-4-1/mqtt_to_mqtt/raw.jsonl": "424396c038eb2735f46ac105a287dd759dddce436110c5a0ab54a0d0257ba5dc",
+        "tls-5-cbor-1024-4-1/wamp_to_wamp/raw.jsonl": "26417ed6780b5eabc5d19a6e552da6c4814defd949936ac7ade880ce9d1f624e",
+        "tls-5-cbor-1024-4-1/wamp_to_wamp_ack/raw.jsonl": "9248b1959bfb57398416bc72bb69a31819fc0231027a609545b7e45cbcab1498",
+        "tls-5-cbor-1024-4-1/mqtt_to_wamp/raw.jsonl": "37b9ba0470629d6494187f369e0605ddf2299ebc54283ca6d7914d93064cc067",
+        "tls-5-cbor-1024-4-1/wamp_to_mqtt/raw.jsonl": "c47f3c45d3f8121c0e50f2ed108487e18ce5cc8dbcc3bf0f41377a7ad3aaa70e",
+        "tls-5-cbor-1024-4-1/mosquitto/raw.jsonl": "dda05a7b38462b86f0621013978f96d3f0c21ba580125407081bf29829fbc5fb",
+        "wss-3.1.1-cbor-65536-4-16/mqtt_to_mqtt/raw.jsonl": "354d91ae1e815bc7e795fecd6c889ce58c0c7d9bea9d0c877e485eaf274a166b",
+        "wss-3.1.1-cbor-65536-4-16/wamp_to_wamp/raw.jsonl": "185427260f09ff6c64eae80176c014538f8287c9ea78675a645e78f9bd8b7c05",
+        "wss-3.1.1-cbor-65536-4-16/wamp_to_wamp_ack/raw.jsonl": "b23b6f4f0758b4c1e0c7b7e5fa38a0efc60419dd4c6428c14d63153e589ae6d6",
+        "wss-3.1.1-cbor-65536-4-16/mqtt_to_wamp/raw.jsonl": "e37657b9bbadbf5645e4541def7da43325d2083f1e880a7bbc13093d5c0bb7eb",
+        "wss-3.1.1-cbor-65536-4-16/wamp_to_mqtt/raw.jsonl": "510868cc7c8e5f5f9a62dbfe2ac749d2868d57cd308db7d74680f64c6f4f0aa7",
+        "wss-3.1.1-cbor-65536-4-16/mosquitto/raw.jsonl": "9f6243938126a8a409e95604a9d0e65fa765cfeb42d8def5a0f9513659277e78",
+        "retention/tls-5-cbor-1024-4-1/mqtt_to_wamp/raw.jsonl": "3fdb30d2b67d651bd45a36440a1ca8e279ca7b3405c7067472c29f1eeac94a4c",
+        "retention/tls-5-cbor-1024-4-1/wamp_to_mqtt/raw.jsonl": "24b3875c964f80ad724b33de5f8c0802eb8b7839e5e0e1a6673d60b1371982d1",
+        "retention/wss-3.1.1-cbor-65536-4-16/mqtt_to_wamp/raw.jsonl": "af99e71761c80a4b9312704b2704314d64da8a9e89f545dda084a18b28021e8b",
+        "retention/wss-3.1.1-cbor-65536-4-16/wamp_to_mqtt/raw.jsonl": "6823087eb7fba9598bf892c3f228077b9154f6f64f22371d749fe027cbd9bf1a"
+      },
+      "summarySha256": "2f902abaf5d3523fc141dcf3d48e8df267e40e356e2e4a5415d64aba6041afb6",
+      "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+      "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+      "failures": [],
+      "passed": true,
+      "slot": "v3-tls-json-slot-3",
+      "localWorkflowOnlyDifferenceFromActualQualifiedBase": [],
+      "allRuntimeAndPolicyInputHashesVerified": 2536,
+      "actualNativeGraphAndLibraryMatchesFreshCI": true,
+      "dartDependencyGraphMatchesFrozenVerification": true,
+      "differentDartPackages": [],
+      "actualDartLockSha256": "a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35",
+      "originalTargetBrokerMemory": {
+        "cpu_seconds_per_million_messages": 167.5,
+        "warm_rss_bytes": 76414976,
+        "peak_rss_bytes": 93773824,
+        "drained_rss_bytes": 72048640,
+        "retained_bytes": 23412736
+      }
+    }
+  ],
+  "noNumericSelectionUsed": true,
+  "allOriginalPoliciesAndControlsUnchanged": true,
+  "allSelectedV3SlotsPassed": true,
+  "qualifiesPinnedDartGraph": true
+}

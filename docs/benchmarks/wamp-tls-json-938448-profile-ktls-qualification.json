@@ -1,0 +1,99 @@
+{
+  "actualSource": "938448b9ddeed9edf689949e1577610b3e8823be",
+  "wampProfileRun": 47412244756,
+  "ktlsRun": 47412250041,
+  "profiles": [
+    {
+      "scenario": "wamp_control_smoke",
+      "workloads": 24,
+      "strictCounterChecks": 216,
+      "numericChecks": 0,
+      "rawSha256": "bd06206ac57dcb8cdefa0d326db631d19482490a94b485de5a85f9bc18785207",
+      "allOriginalCountsAndSummaryValuesMatchRaw": true,
+      "freshOriginalGatePassed": true
+    },
+    {
+      "scenario": "wamp_e2ee_smoke",
+      "workloads": 4,
+      "strictCounterChecks": 36,
+      "numericChecks": 0,
+      "rawSha256": "b979c388c731fcda8b27a1f81ca3199fca336fd8481687ad3e63f30786f0b2a5",
+      "allOriginalCountsAndSummaryValuesMatchRaw": true,
+      "freshOriginalGatePassed": true
+    },
+    {
+      "scenario": "wamp_e2ee_throughput",
+      "workloads": 16,
+      "strictCounterChecks": 144,
+      "numericChecks": 32,
+      "rawSha256": "cd1a71e0113e80227226e9b07b3debfc7a78e9b802f47c2743dade839e786958",
+      "allOriginalCountsAndSummaryValuesMatchRaw": true,
+      "freshOriginalGatePassed": true
+    },
+    {
+      "scenario": "wamp_final_release_features",
+      "workloads": 12,
+      "strictCounterChecks": 108,
+      "numericChecks": 16,
+      "rawSha256": "b205cc5a42fdc651e9d88f9c8e4a35ed9ecdc22a78f1da08984c7cb5868cca8e",
+      "allOriginalCountsAndSummaryValuesMatchRaw": true,
+      "freshOriginalGatePassed": true
+    },
+    {
+      "scenario": "wamp_publish_fanout_throughput",
+      "workloads": 6,
+      "strictCounterChecks": 54,
+      "numericChecks": 12,
+      "rawSha256": "3c0c48aa83d6b9bb5dadacc4fb163c3a716592d639d86e2ad3504a156c2b7f1e",
+      "allOriginalCountsAndSummaryValuesMatchRaw": true,
+      "freshOriginalGatePassed": true
+    },
+    {
+      "scenario": "wamp_secure_smoke",
+      "workloads": 4,
+      "strictCounterChecks": 36,
+      "numericChecks": 0,
+      "rawSha256": "5cdcbe65edc917f43269b7c2cd04c229ee016693a345a98c76239be23dce3d63",
+      "allOriginalCountsAndSummaryValuesMatchRaw": true,
+      "freshOriginalGatePassed": true
+    },
+    {
+      "scenario": "wamp_secure_throughput",
+      "workloads": 12,
+      "strictCounterChecks": 108,
+      "numericChecks": 24,
+      "rawSha256": "eb7621dc3ce8a11bf28984a5f28377c789e2b1edd289da0e47a2476db9ded360",
+      "allOriginalCountsAndSummaryValuesMatchRaw": true,
+      "freshOriginalGatePassed": true
+    },
+    {
+      "scenario": "wamp_smoke",
+      "workloads": 12,
+      "strictCounterChecks": 108,
+      "numericChecks": 0,
+      "rawSha256": "0f960617e0550f8a2df705e1965fe7859981cb906100f234f2245595116537ed",
+      "allOriginalCountsAndSummaryValuesMatchRaw": true,
+      "freshOriginalGatePassed": true
+    },
+    {
+      "scenario": "wamp_transport_throughput",
+      "workloads": 12,
+      "strictCounterChecks": 108,
+      "numericChecks": 24,
+      "rawSha256": "cd219d71de4fa5f369815887c3a27f30b76426f6a3c22b91f4ddbe2fd4307aef",
+      "allOriginalCountsAndSummaryValuesMatchRaw": true,
+      "freshOriginalGatePassed": true
+    }
+  ],
+  "ktls": {
+    "scenario": "h2_smoke",
+    "workloads": 3,
+    "strictCounterChecks": 27,
+    "numericChecks": 0,
+    "rawSha256": "caf314ceb1f88baa2759003b100ce3073bb2c0e02c27a1aa9cc550e98193fcb2",
+    "allOriginalCountsAndSummaryValuesMatchRaw": true,
+    "freshOriginalGatePassed": true
+  },
+  "allOriginalGatesPassed": true,
+  "ktlsEnabledAndRequired": true
+}

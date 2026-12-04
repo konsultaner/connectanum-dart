@@ -1,0 +1,177 @@
+{
+  "actualRun": 47408362873,
+  "actualSource": "e6da2f7154a3893fe601ee3e47f3a9d26632d5a9",
+  "diagnosticOnly": true,
+  "canonicalQualification": false,
+  "sameActualTlsSelectorAndDartGraph": true,
+  "allOriginalCasesSamplesAndStrictCountersRecomputed": true,
+  "allCandidateRoundsPassed": false,
+  "slots": [
+    {
+      "artifact": "wamp-simd-utf8-7763-abba-1-unqualified",
+      "id": 15881993999,
+      "digest": "sha256:370c24ca21e70721665edb38f906c13e7a373410357edb9743818c557e56044f",
+      "admitted": true
+    },
+    {
+      "artifact": "wamp-simd-utf8-7763-abba-2-unqualified",
+      "id": 15882397387,
+      "digest": "sha256:92ab1c09e096550e0eecbd041af7d52b11180469af1201bddec0d27efe34504b",
+      "admitted": false
+    },
+    {
+      "artifact": "wamp-simd-utf8-7763-abba-3-unqualified",
+      "id": 15881677888,
+      "digest": "sha256:0caa29864f068f30e6b4d02bb660e2045a41f0ccd64e4235f6dfdb52a32504a5",
+      "admitted": false
+    },
+    {
+      "artifact": "wamp-simd-utf8-7763-abba-4-unqualified",
+      "id": 15882471929,
+      "digest": "sha256:cdb7125dad553fe9ba461b902096661da91fb9977e304e90f3ac348feae07fc3",
+      "admitted": false
+    },
+    {
+      "artifact": "wamp-simd-utf8-7763-abba-5-unqualified",
+      "id": 15882361663,
+      "digest": "sha256:f681cf0296e7d5ba3c77434d26477fc6ebea25b0db457dd4f60d3cc2317cb371",
+      "admitted": false
+    },
+    {
+      "artifact": "wamp-simd-utf8-7763-abba-6-unqualified",
+      "id": 15880419914,
+      "digest": "sha256:43a2077f540e9d5eb212fc644e2fd2beef7f53ed9ad66e4584c69ec4f2eba632",
+      "admitted": false
+    },
+    {
+      "artifact": "wamp-simd-utf8-7763-abba-7-unqualified",
+      "id": 15883090358,
+      "digest": "sha256:ccf854d2dd9b24534778cd46b17bd7b518f9d676f9e629f6e523c01c67825b61",
+      "admitted": false
+    },
+    {
+      "artifact": "wamp-simd-utf8-7763-abba-8-unqualified",
+      "id": 15882890783,
+      "digest": "sha256:7a4ef5f6221a6b60d6bcd6b397ed9ddf142ab39563a5f9909cf7f4db60801373",
+      "admitted": false
+    }
+  ],
+  "rounds": [
+    {
+      "slot": "wamp-simd-utf8-7763-abba-1-unqualified",
+      "index": 0,
+      "variant": "A",
+      "librarySha256": "3fb9d2fb45129a5998c908b37c151fd8db0ca6cba6ccfebe523efb7079378680",
+      "cases": 24,
+      "samples": 3072,
+      "strictCounterChecks": 216,
+      "gatePassed": false,
+      "failures": [
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1993.0242672853828,
+          "threshold": 2000.0
+        }
+      ]
+    },
+    {
+      "slot": "wamp-simd-utf8-7763-abba-1-unqualified",
+      "index": 1,
+      "variant": "B",
+      "librarySha256": "91c1770a45d495a44485178531f82428b424084f241fa47bcaba8294f81afce6",
+      "cases": 24,
+      "samples": 3072,
+      "strictCounterChecks": 216,
+      "gatePassed": false,
+      "failures": [
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1903.797560283688,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+          "kind": "throughput_mbps_min",
+          "observed": 1994.5273356812743,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1873.8949808027924,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_cbor_4m_native_fragmented_4k",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1934.6699531531533,
+          "threshold": 2000.0
+        }
+      ]
+    },
+    {
+      "slot": "wamp-simd-utf8-7763-abba-1-unqualified",
+      "index": 2,
+      "variant": "B",
+      "librarySha256": "91c1770a45d495a44485178531f82428b424084f241fa47bcaba8294f81afce6",
+      "cases": 24,
+      "samples": 3072,
+      "strictCounterChecks": 216,
+      "gatePassed": false,
+      "failures": [
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+          "kind": "throughput_mbps_min",
+          "observed": 1903.6541111707008,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1789.5697066666667,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_cbor_4m_native_contiguous",
+          "kind": "throughput_mbps_min",
+          "observed": 1974.3807986672482,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_cbor_4m_native_contiguous",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1837.8122789901583,
+          "threshold": 2000.0
+        }
+      ]
+    },
+    {
+      "slot": "wamp-simd-utf8-7763-abba-1-unqualified",
+      "index": 3,
+      "variant": "A",
+      "librarySha256": "3fb9d2fb45129a5998c908b37c151fd8db0ca6cba6ccfebe523efb7079378680",
+      "cases": 24,
+      "samples": 3072,
+      "strictCounterChecks": 216,
+      "gatePassed": false,
+      "failures": [
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1939.0371539503387,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1937.2879097880018,
+          "threshold": 2000.0
+        }
+      ]
+    }
+  ],
+  "adopted": false,
+  "disposition": "Rejected: both candidate rounds miss original numeric floors. No added SIMD dependency is integrated into the PR."
+}

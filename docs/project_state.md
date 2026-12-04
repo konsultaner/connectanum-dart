@@ -3,6 +3,61 @@
 Last updated: 2026-12-03.
 Current milestone: diagnose native TLS/file throughput and finish CI qualification.
 
+## Native WAMP mutation evidence blocker
+
+Current full Mutation `47411950418` / `938448b9` has one failed Linux WAMP
+batch (`6/8`, job `145318746921`). Removing Event arm 36 in `bind_json_fields`
+correctly triggers failures, but the new large-payload test emits a custom
+`assert!` message without Rust's standard assertion marker: the mutant
+allocates 264340 bytes against the unchanged 16384-byte budget. The strict
+audit classifies this as non-assertion evidence; its batch contains 31 assertion
+kills, 13 compile errors and one evidence error. No classifier or score is
+relaxed. The original artifact and failure remain retained.
+
+The exact single-mutant local reproduction confirms `error: 1` with all 81
+original WAMP tests. A variant-helper-only edit still fails at the preceding
+allocation assertion. The isolated repair now reuses the established
+`assert_condition!` and `unexpected_message` helpers, retaining the same byte
+budget, pointer/owner assertions, names and complete test inventory. The exact repaired reproduction now yields one clean assertion kill, all eight
+failure records are assertion-backed and the same 81 baseline/restored tests
+pass. All 456 Core tests and four integrations pass. The test-only fix is
+integrated locally; the full unchanged 366-candidate WAMP campaign and fresh
+final-source verification remain in progress.
+Production behavior and every numerical policy remain unchanged.
+
+## Closing qualification on `938448b9`
+
+Frozen `bin/verify` passes, 19:47:18–20:10:25 UTC: all 3224 captured inputs
+and HEAD remain unchanged, clean before/after, including real Chrome/Dart2Wasm.
+The full canonical WAMP diagnostics `47412097800` pass independent raw audits:
+eight original scenarios, 117 cases, 1053 strict transport checks and all 147
+original numeric rules. The actual hosted CPU is EPYC 9V74; this result retains
+its real identity and does not replace the earlier EPYC-7763 ABBA misses.
+`wamp-native-tls-json-938448-qualification.json` preserves the full audit.
+
+Exact V3 qualification `47411444211` / `3e840406` passes on one admitted host;
+three other slots are excluded before metrics. Every recorded runtime/policy input matches
+the PR runtime on `938448b9`, and the actual native library is the exact
+967-input ARM CI build (`fd931366…`). The captured Dart graph is the pinned
+CBOR 6.5.2 graph (`a4c83bb8…`), not the earlier floated graph. Every original
+normal, control and retention rule passes independently; the original failing
+case peaks at 93773824 bytes against the unchanged 95420416-byte cap. All five GitHub jobs, including its aggregate, now pass. `v3-owned-cbor-pinned-967-qualification.json`
+retains the actual source, graph, hardware, samples and caps.
+
+The separate SIMD experiment `47408362873` / `e6da2f71` is rejected: both
+candidate rounds miss four original floors, with all original cases and strict
+counters intact. All eight admissions and every A/B/B/A round are retained in
+`wamp-simd-utf8-7763-rejected.json`; no SIMD dependency or patch is integrated.
+The existing focused 7763 evidence remains a recorded performance limit; the
+canonical 9V74 pass does not claim uniform margin across hosted CPU classes.
+
+Publication, all three ObjectBox OS jobs, full WAMP diagnostics, WAMP profiles
+and kTLS are green on `938448b9`. Regular CI and the complete 101-check Mutation
+Diagnostics campaign remain active. Independent inventories retain all 5040
+Dart candidates plus the complete native targets (RawSocket 92 / WAMP 366 per
+OS), original operators/equivalences, assertion-backed evidence and thresholds.
+Final handoff remains open until the remaining complete checks pass.
+
 ## Fresh exact MQTT proof — closing verification
 
 The complete macOS and Linux Cargo and Dart FFI coverage commands pass on the

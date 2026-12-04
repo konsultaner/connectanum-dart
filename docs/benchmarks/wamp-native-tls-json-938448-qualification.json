@@ -1,0 +1,2246 @@
+{
+  "actualRun": 47412097800,
+  "actualRuntimeCommit": "938448b9ddeed9edf689949e1577610b3e8823be",
+  "currentEquivalentRuntimeCommit": "938448b9ddeed9edf689949e1577610b3e8823be",
+  "artifactSha256": "6a5e52a038bb79af453630610f4d43204a25ebec5d18301a11f42d2ed96f30be",
+  "allEightCommandsAndOriginalGatesPassed": true,
+  "all117CaseInventoriesAndSampleCountsVerified": true,
+  "allOriginalNumericalMetricRulesRecomputedFromRaw": true,
+  "allDefaultStrictTransportCounterRulesRecomputedFromRaw": true,
+  "counterChecks": 1053,
+  "metricChecks": 147,
+  "zeroFindings": true,
+  "cases": [
+    {
+      "scenario": "wamp_client_impl_throughput",
+      "workload": "rawsocket_rpc_cbor_64k_dart",
+      "samples": 192,
+      "dataMbps": 475.2213913437571,
+      "lifecycleMbps": 336.66654180602006,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_client_impl_throughput",
+      "workload": "rawsocket_rpc_cbor_64k_native",
+      "samples": 192,
+      "dataMbps": 620.0005912786401,
+      "lifecycleMbps": 488.65677669902914,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_client_impl_throughput",
+      "workload": "rawsocket_pubsub_cbor_64k_dart",
+      "samples": 192,
+      "dataMbps": 713.6760700182206,
+      "lifecycleMbps": 447.39242666666667,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_client_impl_throughput",
+      "workload": "rawsocket_pubsub_cbor_64k_native",
+      "samples": 192,
+      "dataMbps": 644.5874992796173,
+      "lifecycleMbps": 453.43827027027027,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_client_impl_throughput",
+      "workload": "websocket_rpc_cbor_64k_dart",
+      "samples": 192,
+      "dataMbps": 853.4693503806827,
+      "lifecycleMbps": 625.2378633540372,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_client_impl_throughput",
+      "workload": "websocket_rpc_cbor_64k_native",
+      "samples": 192,
+      "dataMbps": 865.682530400234,
+      "lifecycleMbps": 633.1024905660378,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_client_impl_throughput",
+      "workload": "websocket_pubsub_cbor_64k_dart",
+      "samples": 192,
+      "dataMbps": 738.3038197500441,
+      "lifecycleMbps": 524.288,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_client_impl_throughput",
+      "workload": "websocket_pubsub_cbor_64k_native",
+      "samples": 192,
+      "dataMbps": 767.5607981882927,
+      "lifecycleMbps": 488.65677669902914,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "rawsocket_rpc_cbor_plain_dart",
+      "samples": 192,
+      "dataMbps": 456.8378020222557,
+      "lifecycleMbps": 321.60797444089457,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "rawsocket_rpc_cbor_plain_native",
+      "samples": 192,
+      "dataMbps": 609.5190854485566,
+      "lifecycleMbps": 486.296115942029,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "rawsocket_rpc_cbor_ppt_dart",
+      "samples": 192,
+      "dataMbps": 444.70050626872,
+      "lifecycleMbps": 377.0160898876404,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "rawsocket_rpc_cbor_ppt_native",
+      "samples": 192,
+      "dataMbps": 355.76857774981795,
+      "lifecycleMbps": 309.73321846153846,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "rawsocket_pubsub_cbor_plain_dart",
+      "samples": 192,
+      "dataMbps": 700.071604423117,
+      "lifecycleMbps": 483.9581538461539,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "rawsocket_pubsub_cbor_plain_native",
+      "samples": 192,
+      "dataMbps": 703.0983648923316,
+      "lifecycleMbps": 493.4475294117648,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "rawsocket_pubsub_cbor_ppt_dart",
+      "samples": 192,
+      "dataMbps": 173.6319488884021,
+      "lifecycleMbps": 156.3094658385093,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "rawsocket_pubsub_cbor_ppt_native",
+      "samples": 192,
+      "dataMbps": 81.81839284872464,
+      "lifecycleMbps": 76.66663823305407,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "websocket_rpc_cbor_plain_dart",
+      "samples": 192,
+      "dataMbps": 1144.4082718477507,
+      "lifecycleMbps": 798.9150476190476,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "websocket_rpc_cbor_plain_native",
+      "samples": 192,
+      "dataMbps": 916.1119392797663,
+      "lifecycleMbps": 657.9300392156863,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "websocket_rpc_cbor_ppt_dart",
+      "samples": 192,
+      "dataMbps": 558.9486379335236,
+      "lifecycleMbps": 461.7582385321101,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "websocket_rpc_cbor_ppt_native",
+      "samples": 192,
+      "dataMbps": 360.97242054456063,
+      "lifecycleMbps": 307.83882568807337,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "websocket_pubsub_cbor_plain_dart",
+      "samples": 192,
+      "dataMbps": 839.2524511438671,
+      "lifecycleMbps": 595.6408047337278,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "websocket_pubsub_cbor_plain_native",
+      "samples": 192,
+      "dataMbps": 891.219973439575,
+      "lifecycleMbps": 571.9505454545455,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "websocket_pubsub_cbor_ppt_dart",
+      "samples": 192,
+      "dataMbps": 203.92954876037746,
+      "lifecycleMbps": 182.0312766726944,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_payload_mode_throughput",
+      "workload": "websocket_pubsub_cbor_ppt_native",
+      "samples": 192,
+      "dataMbps": 79.83473339593432,
+      "lifecycleMbps": 74.45510059171598,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_mixed_serializer_throughput",
+      "workload": "rawsocket_rpc_json_to_msgpack_dart",
+      "samples": 192,
+      "dataMbps": 219.92522874446163,
+      "lifecycleMbps": 174.45978509532065,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_mixed_serializer_throughput",
+      "workload": "rawsocket_rpc_json_to_msgpack_native",
+      "samples": 192,
+      "dataMbps": 266.9405887032617,
+      "lifecycleMbps": 223.20021286031042,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_mixed_serializer_throughput",
+      "workload": "rawsocket_pubsub_msgpack_to_cbor_dart",
+      "samples": 192,
+      "dataMbps": 103.72761726937179,
+      "lifecycleMbps": 93.46638440111421,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_mixed_serializer_throughput",
+      "workload": "rawsocket_pubsub_msgpack_to_cbor_native",
+      "samples": 192,
+      "dataMbps": 115.60567650534543,
+      "lifecycleMbps": 107.66127914438502,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_mixed_serializer_throughput",
+      "workload": "websocket_rpc_json_to_cbor_dart",
+      "samples": 192,
+      "dataMbps": 233.62040827693767,
+      "lifecycleMbps": 205.8554110429448,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_mixed_serializer_throughput",
+      "workload": "websocket_rpc_json_to_cbor_native",
+      "samples": 192,
+      "dataMbps": 251.3766980981301,
+      "lifecycleMbps": 220.75284210526314,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_mixed_serializer_throughput",
+      "workload": "websocket_pubsub_cbor_to_json_dart",
+      "samples": 192,
+      "dataMbps": 116.55039719158171,
+      "lifecycleMbps": 109.89442794759825,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_mixed_serializer_throughput",
+      "workload": "websocket_pubsub_cbor_to_json_native",
+      "samples": 192,
+      "dataMbps": 125.80002874335311,
+      "lifecycleMbps": 116.1053010380623,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_json_4m_native_contiguous",
+      "samples": 128,
+      "dataMbps": 6118.648980621044,
+      "lifecycleMbps": 5256.997914320686,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_json_4m_native_fragmented_4k",
+      "samples": 128,
+      "dataMbps": 5155.602298971992,
+      "lifecycleMbps": 4603.394743837084,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_msgpack_4m_native_contiguous",
+      "samples": 128,
+      "dataMbps": 7554.526323195475,
+      "lifecycleMbps": 6527.305920972643,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_msgpack_4m_native_fragmented_4k",
+      "samples": 128,
+      "dataMbps": 5908.079888302737,
+      "lifecycleMbps": 5218.672291616039,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_cbor_4m_native_contiguous",
+      "samples": 128,
+      "dataMbps": 6778.491258915085,
+      "lifecycleMbps": 5382.164531328321,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_cbor_4m_native_fragmented_4k",
+      "samples": 128,
+      "dataMbps": 5515.497183158279,
+      "lifecycleMbps": 4688.828925764192,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_json_4m_native_contiguous",
+      "samples": 128,
+      "dataMbps": 3483.655323949967,
+      "lifecycleMbps": 3105.5439595083153,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_json_4m_native_fragmented_4k",
+      "samples": 128,
+      "dataMbps": 3353.007030829163,
+      "lifecycleMbps": 3018.2482754743496,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_msgpack_4m_native_contiguous",
+      "samples": 128,
+      "dataMbps": 5129.617641719456,
+      "lifecycleMbps": 4432.370790505676,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_msgpack_4m_native_fragmented_4k",
+      "samples": 128,
+      "dataMbps": 4450.374368964231,
+      "lifecycleMbps": 3947.5802352941173,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_cbor_4m_native_contiguous",
+      "samples": 128,
+      "dataMbps": 4350.563142396687,
+      "lifecycleMbps": 3699.3689026701118,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_cbor_4m_native_fragmented_4k",
+      "samples": 128,
+      "dataMbps": 4187.311516900488,
+      "lifecycleMbps": 3585.1146043405674,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_json_4m_native_contiguous",
+      "samples": 128,
+      "dataMbps": 4429.12550762599,
+      "lifecycleMbps": 3943.9552764003674,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_json_4m_native_fragmented_4k",
+      "samples": 128,
+      "dataMbps": 4034.314284399249,
+      "lifecycleMbps": 3652.183074829932,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_msgpack_4m_native_contiguous",
+      "samples": 128,
+      "dataMbps": 4931.563042964059,
+      "lifecycleMbps": 4405.094662564103,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_msgpack_4m_native_fragmented_4k",
+      "samples": 128,
+      "dataMbps": 4431.021821014243,
+      "lifecycleMbps": 4006.4993432835818,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_cbor_4m_native_contiguous",
+      "samples": 128,
+      "dataMbps": 5135.911109197835,
+      "lifecycleMbps": 4387.096318692544,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_cbor_4m_native_fragmented_4k",
+      "samples": 128,
+      "dataMbps": 4594.8452782389895,
+      "lifecycleMbps": 4017.7430271281573,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+      "samples": 128,
+      "dataMbps": 2270.4248851034677,
+      "lifecycleMbps": 2117.8339723865874,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+      "samples": 128,
+      "dataMbps": 2207.264084841813,
+      "lifecycleMbps": 2065.881335257335,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_msgpack_4m_native_contiguous",
+      "samples": 128,
+      "dataMbps": 2850.4502989179487,
+      "lifecycleMbps": 2643.0567975384615,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_msgpack_4m_native_fragmented_4k",
+      "samples": 128,
+      "dataMbps": 2627.94088158757,
+      "lifecycleMbps": 2447.2748125356125,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_cbor_4m_native_contiguous",
+      "samples": 128,
+      "dataMbps": 2458.0636812173316,
+      "lifecycleMbps": 2251.031077568134,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_cbor_4m_native_fragmented_4k",
+      "samples": 128,
+      "dataMbps": 2521.728301815893,
+      "lifecycleMbps": 2293.0951927389215,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_msgpack_64m_native",
+      "samples": 16,
+      "dataMbps": 7271.545263386009,
+      "lifecycleMbps": 6684.77400155642,
+      "rawsocketZeroCopyBytes": 1073741824,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_cbor_64m_native",
+      "samples": 16,
+      "dataMbps": 7100.128772023792,
+      "lifecycleMbps": 6463.457179834462,
+      "rawsocketZeroCopyBytes": 1073741824,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_json_64m_native_base64_segmented",
+      "samples": 16,
+      "dataMbps": 4146.065499645723,
+      "lifecycleMbps": 3976.82157037037,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_cbor_64m_dart_buffered",
+      "samples": 4,
+      "dataMbps": 3937.9525204921783,
+      "lifecycleMbps": 3376.546616352201,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_msgpack_64m_dart_buffered",
+      "samples": 4,
+      "dataMbps": 3970.7771651301164,
+      "lifecycleMbps": 3452.5460578778134,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_json_64m_dart_buffered",
+      "samples": 4,
+      "dataMbps": 3268.2821991026804,
+      "lifecycleMbps": 2909.8694417344173,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_cbor_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 5386.268354836767,
+      "lifecycleMbps": 5082.80153372781,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_msgpack_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 4988.362098612365,
+      "lifecycleMbps": 4753.6992761483125,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_json_64m_native_base64_segmented",
+      "samples": 16,
+      "dataMbps": 2634.9767427022243,
+      "lifecycleMbps": 2566.4579002091423,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_cbor_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 7155.672969093755,
+      "lifecycleMbps": 6658.864024806201,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_msgpack_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 7448.9621600246965,
+      "lifecycleMbps": 6910.647298471439,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_json_64m_native_base64_segmented",
+      "samples": 16,
+      "dataMbps": 4149.199687189503,
+      "lifecycleMbps": 3958.4952036866357,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_cbor_64m_dart_buffered",
+      "samples": 4,
+      "dataMbps": 3438.8404542026233,
+      "lifecycleMbps": 2999.2788379888266,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_msgpack_64m_dart_buffered",
+      "samples": 4,
+      "dataMbps": 3320.0637704461824,
+      "lifecycleMbps": 2909.8694417344173,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_json_64m_dart_buffered",
+      "samples": 4,
+      "dataMbps": 2756.9980113516,
+      "lifecycleMbps": 2468.3720091954024,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_cbor_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 4967.244038683502,
+      "lifecycleMbps": 4683.7156990185385,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_msgpack_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 5375.859012486606,
+      "lifecycleMbps": 5067.808018879055,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_json_64m_native_base64_segmented",
+      "samples": 16,
+      "dataMbps": 2671.875232741079,
+      "lifecycleMbps": 2586.5506148750374,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_cbor_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 7306.77067368258,
+      "lifecycleMbps": 6716.1333792025025,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_json_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 4466.898208026958,
+      "lifecycleMbps": 4246.136723677706,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_msgpack_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 7478.02678877678,
+      "lifecycleMbps": 6894.008500802568,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_json_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 3162.7594907439793,
+      "lifecycleMbps": 3050.402909090909,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_msgpack_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 4902.527755709576,
+      "lifecycleMbps": 4648.233004329004,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_cbor_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 4980.884964455114,
+      "lifecycleMbps": 4719.744281318681,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_json_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 4256.096367872223,
+      "lifecycleMbps": 4042.322160941176,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_msgpack_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 6644.488236691004,
+      "lifecycleMbps": 6188.713682997119,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_cbor_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 6751.209050933111,
+      "lifecycleMbps": 6229.104127628716,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_json_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 3152.7045904315605,
+      "lifecycleMbps": 3022.496337790288,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_msgpack_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 4950.157808083398,
+      "lifecycleMbps": 4655.791106775067,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_cbor_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 5015.905968856768,
+      "lifecycleMbps": 4706.813475068493,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_flatbuffers_64m_native",
+      "samples": 16,
+      "dataMbps": 8381.920471654938,
+      "lifecycleMbps": 7360.698022279348,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_flatbuffers_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 5456.178481277988,
+      "lifecycleMbps": 5106.976570749108,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_flatbuffers_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 7758.082006892914,
+      "lifecycleMbps": 7029.406376432078,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_flatbuffers_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 5029.830572468172,
+      "lifecycleMbps": 4732.746331680441,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_flatbuffers_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 7046.948780843966,
+      "lifecycleMbps": 6478.08038612368,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_flatbuffers_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 4973.110604211486,
+      "lifecycleMbps": 4691.389728017477,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_flatbuffers_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 6846.227765131953,
+      "lifecycleMbps": 6292.992375091575,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_flatbuffers_e2ee_64m_native_segmented",
+      "samples": 16,
+      "dataMbps": 4511.444446311827,
+      "lifecycleMbps": 4258.76776995538,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_throughput",
+      "workload": "rawsocket_rpc_json_32m_dart",
+      "samples": 16,
+      "dataMbps": 1095.596229793812,
+      "lifecycleMbps": 999.526948103328,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_throughput",
+      "workload": "rawsocket_rpc_json_32m_native",
+      "samples": 16,
+      "dataMbps": 2803.7285604523076,
+      "lifecycleMbps": 2270.067281183932,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_throughput",
+      "workload": "rawsocket_rpc_msgpack_32m_dart",
+      "samples": 16,
+      "dataMbps": 4318.129743946529,
+      "lifecycleMbps": 3400.6075186064927,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_throughput",
+      "workload": "rawsocket_rpc_msgpack_32m_native",
+      "samples": 16,
+      "dataMbps": 4008.398845721667,
+      "lifecycleMbps": 3239.04019306184,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_throughput",
+      "workload": "rawsocket_rpc_cbor_64m_dart",
+      "samples": 8,
+      "dataMbps": 4283.906250062339,
+      "lifecycleMbps": 2137.8632633150823,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_throughput",
+      "workload": "rawsocket_rpc_cbor_64m_native",
+      "samples": 8,
+      "dataMbps": 3717.3151138788035,
+      "lifecycleMbps": 1998.5887836202885,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_cbor_1g_native",
+      "samples": 2,
+      "dataMbps": 7541.5001571523635,
+      "lifecycleMbps": 3373.2317266836835,
+      "rawsocketZeroCopyBytes": 2147483648,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_msgpack_256m_native_concurrent",
+      "samples": 16,
+      "dataMbps": 7457.645820333179,
+      "lifecycleMbps": 6591.164083637061,
+      "rawsocketZeroCopyBytes": 4294967296,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_cbor_256m_native_pipelined",
+      "samples": 4,
+      "dataMbps": 7684.136290242504,
+      "lifecycleMbps": 5209.178042449969,
+      "rawsocketZeroCopyBytes": 1073741824,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_json_128m_native_base64_segmented",
+      "samples": 32,
+      "dataMbps": 4603.263380613603,
+      "lifecycleMbps": 4515.670701537652,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_cbor_128m_dart_buffered_reference",
+      "samples": 24,
+      "dataMbps": 5472.026683818285,
+      "lifecycleMbps": 5280.697495081968,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_msgpack_128m_dart_buffered_reference",
+      "samples": 24,
+      "dataMbps": 6861.691731691698,
+      "lifecycleMbps": 6614.4260205338815,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_json_128m_dart_buffered_reference",
+      "samples": 24,
+      "dataMbps": 4169.23295819119,
+      "lifecycleMbps": 4062.074996216898,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_cbor_e2ee_64m_native_sustained",
+      "samples": 64,
+      "dataMbps": 7477.318888099418,
+      "lifecycleMbps": 7253.4807616635,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_json_128m_native",
+      "samples": 16,
+      "dataMbps": 3336.088025236397,
+      "lifecycleMbps": 2654.901743779941,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_msgpack_128m_native",
+      "samples": 16,
+      "dataMbps": 4334.8435215547825,
+      "lifecycleMbps": 3516.1418714695046,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_cbor_128m_native",
+      "samples": 16,
+      "dataMbps": 3953.518689262801,
+      "lifecycleMbps": 2717.4737715912684,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_json_128m_dart_reference",
+      "samples": 16,
+      "dataMbps": 1195.4511543149922,
+      "lifecycleMbps": 1093.9108044571792,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_cbor_128m_dart_reference",
+      "samples": 16,
+      "dataMbps": 5307.221640283787,
+      "lifecycleMbps": 3310.824664482559,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_msgpack_128m_dart_reference",
+      "samples": 16,
+      "dataMbps": 5369.33666122228,
+      "lifecycleMbps": 4183.070168979791,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_json_256m_native",
+      "samples": 8,
+      "dataMbps": 3500.455018606751,
+      "lifecycleMbps": 2290.03854758731,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_msgpack_256m_native",
+      "samples": 8,
+      "dataMbps": 4550.69231284738,
+      "lifecycleMbps": 3081.5908850224214,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_cbor_256m_native",
+      "samples": 8,
+      "dataMbps": 4052.706625683222,
+      "lifecycleMbps": 2133.6151495280674,
+      "rawsocketZeroCopyBytes": 0,
+      "allRawTransportCountersAndStoredSummaryValuesVerified": true
+    }
+  ],
+  "metrics": [
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_json_4m_native_contiguous",
+      "kind": "throughput_mbps_min",
+      "observed": 6118.648980621044,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_json_4m_native_contiguous",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 5256.997914320686,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_json_4m_native_fragmented_4k",
+      "kind": "throughput_mbps_min",
+      "observed": 5155.602298971992,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_json_4m_native_fragmented_4k",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4603.394743837084,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_msgpack_4m_native_contiguous",
+      "kind": "throughput_mbps_min",
+      "observed": 7554.526323195475,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_msgpack_4m_native_contiguous",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 6527.305920972643,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_msgpack_4m_native_fragmented_4k",
+      "kind": "throughput_mbps_min",
+      "observed": 5908.079888302737,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_msgpack_4m_native_fragmented_4k",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 5218.672291616039,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_cbor_4m_native_contiguous",
+      "kind": "throughput_mbps_min",
+      "observed": 6778.491258915085,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_cbor_4m_native_contiguous",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 5382.164531328321,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_cbor_4m_native_fragmented_4k",
+      "kind": "throughput_mbps_min",
+      "observed": 5515.497183158279,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_rpc_cbor_4m_native_fragmented_4k",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4688.828925764192,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_json_4m_native_contiguous",
+      "kind": "throughput_mbps_min",
+      "observed": 3483.655323949967,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_json_4m_native_contiguous",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3105.5439595083153,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_json_4m_native_fragmented_4k",
+      "kind": "throughput_mbps_min",
+      "observed": 3353.007030829163,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_json_4m_native_fragmented_4k",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3018.2482754743496,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_msgpack_4m_native_contiguous",
+      "kind": "throughput_mbps_min",
+      "observed": 5129.617641719456,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_msgpack_4m_native_contiguous",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4432.370790505676,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_msgpack_4m_native_fragmented_4k",
+      "kind": "throughput_mbps_min",
+      "observed": 4450.374368964231,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_msgpack_4m_native_fragmented_4k",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3947.5802352941173,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_cbor_4m_native_contiguous",
+      "kind": "throughput_mbps_min",
+      "observed": 4350.563142396687,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_cbor_4m_native_contiguous",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3699.3689026701118,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_cbor_4m_native_fragmented_4k",
+      "kind": "throughput_mbps_min",
+      "observed": 4187.311516900488,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_pubsub_cbor_4m_native_fragmented_4k",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3585.1146043405674,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_json_4m_native_contiguous",
+      "kind": "throughput_mbps_min",
+      "observed": 4429.12550762599,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_json_4m_native_contiguous",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3943.9552764003674,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_json_4m_native_fragmented_4k",
+      "kind": "throughput_mbps_min",
+      "observed": 4034.314284399249,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_json_4m_native_fragmented_4k",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3652.183074829932,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_msgpack_4m_native_contiguous",
+      "kind": "throughput_mbps_min",
+      "observed": 4931.563042964059,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_msgpack_4m_native_contiguous",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4405.094662564103,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_msgpack_4m_native_fragmented_4k",
+      "kind": "throughput_mbps_min",
+      "observed": 4431.021821014243,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_msgpack_4m_native_fragmented_4k",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4006.4993432835818,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_cbor_4m_native_contiguous",
+      "kind": "throughput_mbps_min",
+      "observed": 5135.911109197835,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_cbor_4m_native_contiguous",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4387.096318692544,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_cbor_4m_native_fragmented_4k",
+      "kind": "throughput_mbps_min",
+      "observed": 4594.8452782389895,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_rpc_cbor_4m_native_fragmented_4k",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4017.7430271281573,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+      "kind": "throughput_mbps_min",
+      "observed": 2270.4248851034677,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2117.8339723865874,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+      "kind": "throughput_mbps_min",
+      "observed": 2207.264084841813,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2065.881335257335,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_msgpack_4m_native_contiguous",
+      "kind": "throughput_mbps_min",
+      "observed": 2850.4502989179487,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_msgpack_4m_native_contiguous",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2643.0567975384615,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_msgpack_4m_native_fragmented_4k",
+      "kind": "throughput_mbps_min",
+      "observed": 2627.94088158757,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_msgpack_4m_native_fragmented_4k",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2447.2748125356125,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_cbor_4m_native_contiguous",
+      "kind": "throughput_mbps_min",
+      "observed": 2458.0636812173316,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_cbor_4m_native_contiguous",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2251.031077568134,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_cbor_4m_native_fragmented_4k",
+      "kind": "throughput_mbps_min",
+      "observed": 2521.728301815893,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_websocket_fragmentation_throughput",
+      "workload": "websocket_tls_pubsub_cbor_4m_native_fragmented_4k",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2293.0951927389215,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_msgpack_64m_native",
+      "kind": "throughput_mbps_min",
+      "observed": 7271.545263386009,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_msgpack_64m_native",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 6684.77400155642,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_cbor_64m_native",
+      "kind": "throughput_mbps_min",
+      "observed": 7100.128772023792,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_cbor_64m_native",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 6463.457179834462,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_json_64m_native_base64_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 4146.065499645723,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_json_64m_native_base64_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3976.82157037037,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_cbor_64m_dart_buffered",
+      "kind": "throughput_mbps_min",
+      "observed": 3937.9525204921783,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_cbor_64m_dart_buffered",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3376.546616352201,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_msgpack_64m_dart_buffered",
+      "kind": "throughput_mbps_min",
+      "observed": 3970.7771651301164,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_msgpack_64m_dart_buffered",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3452.5460578778134,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_json_64m_dart_buffered",
+      "kind": "throughput_mbps_min",
+      "observed": 3268.2821991026804,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_json_64m_dart_buffered",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2909.8694417344173,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_cbor_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 5386.268354836767,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_cbor_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 5082.80153372781,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_msgpack_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 4988.362098612365,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_msgpack_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4753.6992761483125,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_json_64m_native_base64_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 2634.9767427022243,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_json_64m_native_base64_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2566.4579002091423,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_cbor_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 7155.672969093755,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_cbor_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 6658.864024806201,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_msgpack_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 7448.9621600246965,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_msgpack_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 6910.647298471439,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_json_64m_native_base64_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 4149.199687189503,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_json_64m_native_base64_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3958.4952036866357,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_cbor_64m_dart_buffered",
+      "kind": "throughput_mbps_min",
+      "observed": 3438.8404542026233,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_cbor_64m_dart_buffered",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2999.2788379888266,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_msgpack_64m_dart_buffered",
+      "kind": "throughput_mbps_min",
+      "observed": 3320.0637704461824,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_msgpack_64m_dart_buffered",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2909.8694417344173,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_json_64m_dart_buffered",
+      "kind": "throughput_mbps_min",
+      "observed": 2756.9980113516,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_json_64m_dart_buffered",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2468.3720091954024,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_cbor_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 4967.244038683502,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_cbor_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4683.7156990185385,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_msgpack_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 5375.859012486606,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_msgpack_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 5067.808018879055,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_json_64m_native_base64_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 2671.875232741079,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_json_64m_native_base64_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2586.5506148750374,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_cbor_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 7306.77067368258,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_cbor_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 6716.1333792025025,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_json_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 4466.898208026958,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_json_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4246.136723677706,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_msgpack_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 7478.02678877678,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_msgpack_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 6894.008500802568,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_json_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 3162.7594907439793,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_json_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3050.402909090909,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_msgpack_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 4902.527755709576,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_msgpack_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4648.233004329004,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_cbor_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 4980.884964455114,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_cbor_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4719.744281318681,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_json_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 4256.096367872223,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_json_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4042.322160941176,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_msgpack_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 6644.488236691004,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_msgpack_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 6188.713682997119,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_cbor_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 6751.209050933111,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_cbor_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 6229.104127628716,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_json_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 3152.7045904315605,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_json_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3022.496337790288,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_msgpack_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 4950.157808083398,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_msgpack_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4655.791106775067,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_cbor_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 5015.905968856768,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_cbor_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4706.813475068493,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_flatbuffers_64m_native",
+      "kind": "throughput_mbps_min",
+      "observed": 8381.920471654938,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_flatbuffers_64m_native",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 7360.698022279348,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_flatbuffers_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 5456.178481277988,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_flatbuffers_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 5106.976570749108,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_flatbuffers_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 7758.082006892914,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_flatbuffers_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 7029.406376432078,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_flatbuffers_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 5029.830572468172,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_flatbuffers_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4732.746331680441,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_flatbuffers_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 7046.948780843966,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_file_flatbuffers_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 6478.08038612368,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_flatbuffers_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 4973.110604211486,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "rawsocket_tls_file_flatbuffers_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4691.389728017477,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_flatbuffers_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 6846.227765131953,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_file_flatbuffers_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 6292.992375091575,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_flatbuffers_e2ee_64m_native_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 4511.444446311827,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_throughput",
+      "workload": "websocket_tls_file_flatbuffers_e2ee_64m_native_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4258.76776995538,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_cbor_1g_native",
+      "kind": "throughput_mbps_min",
+      "observed": 7541.5001571523635,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_cbor_1g_native",
+      "kind": "rawsocket_zero_copy_bytes_min",
+      "observed": 2147483648,
+      "threshold": 2147483648.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_cbor_1g_native",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3373.2317266836835,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_msgpack_256m_native_concurrent",
+      "kind": "throughput_mbps_min",
+      "observed": 7457.645820333179,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_msgpack_256m_native_concurrent",
+      "kind": "rawsocket_zero_copy_bytes_min",
+      "observed": 4294967296,
+      "threshold": 4294967296.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_msgpack_256m_native_concurrent",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 6591.164083637061,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_cbor_256m_native_pipelined",
+      "kind": "throughput_mbps_min",
+      "observed": 7684.136290242504,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_cbor_256m_native_pipelined",
+      "kind": "rawsocket_zero_copy_bytes_min",
+      "observed": 1073741824,
+      "threshold": 1073741824.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_cbor_256m_native_pipelined",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 5209.178042449969,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_json_128m_native_base64_segmented",
+      "kind": "throughput_mbps_min",
+      "observed": 4603.263380613603,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_json_128m_native_base64_segmented",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 4515.670701537652,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_json_128m_native",
+      "kind": "throughput_mbps_min",
+      "observed": 3336.088025236397,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_json_128m_native",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2654.901743779941,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_msgpack_128m_native",
+      "kind": "throughput_mbps_min",
+      "observed": 4334.8435215547825,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_msgpack_128m_native",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3516.1418714695046,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_cbor_128m_native",
+      "kind": "throughput_mbps_min",
+      "observed": 3953.518689262801,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_cbor_128m_native",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2717.4737715912684,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_json_256m_native",
+      "kind": "throughput_mbps_min",
+      "observed": 3500.455018606751,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_json_256m_native",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2290.03854758731,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_msgpack_256m_native",
+      "kind": "throughput_mbps_min",
+      "observed": 4550.69231284738,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_msgpack_256m_native",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 3081.5908850224214,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_cbor_256m_native",
+      "kind": "throughput_mbps_min",
+      "observed": 4052.706625683222,
+      "threshold": 2000.0,
+      "passed": true
+    },
+    {
+      "scenario": "wamp_large_rawsocket_frames_heavy",
+      "workload": "rawsocket_rpc_cbor_256m_native",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 2133.6151495280674,
+      "threshold": 2000.0,
+      "passed": true
+    }
+  ]
+}
