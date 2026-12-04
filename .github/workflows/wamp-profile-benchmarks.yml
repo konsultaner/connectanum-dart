@@ -20,9 +20,9 @@ jobs:
           mkdir -p out/stages
           lscpu > out/stages/lscpu.txt
           sudo apt-get update
-          sudo apt-get install -y linux-tools-common linux-tools-generic
+          sudo apt-get install -y linux-tools-common linux-tools-generic linux-perf
           sudo sysctl kernel.perf_event_paranoid=-1
-          dpkg -l '*linux-tools*' > out/stages/perf-installed-packages.txt
+          dpkg -l '*linux-tools*' linux-perf > out/stages/perf-installed-packages.txt
           find /usr/lib -path '*linux-tools*' -name perf > out/stages/perf-candidates.txt
       - name: Instrumented exact original workloads, diagnostic only
         run: python3 tool/private_ws_stage_probe.py
