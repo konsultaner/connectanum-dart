@@ -11,18 +11,20 @@ out = root / 'out/wamp-7763-provider-abba'
 out.mkdir(parents=True, exist_ok=True)
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 assert 'AMD EPYC 7763' in subprocess.check_output(['lscpu'], text=True)
-base = '37ec7f4f7c3c2b8518dc170bcf332635fdeea0c5'
+base = '2e242a403bd61434570cf57c5656947b7ce384d9'
 changed = subprocess.check_output(['git', 'diff', '--name-only', base, 'HEAD'], text=True).splitlines()
 assert set(changed) <= {'tool/wamp_7763_provider_abba.py', '.github/workflows/wamp-7763-provider-abba.yml', 'docs/exec-plans/2026-11-19-wamp-mutation-diagnostics.md'}, changed
-paths = subprocess.check_output(['git', 'ls-files', 'packages', 'native', 'bin', 'tool'], text=True).splitlines()
+paths = subprocess.check_output(['git', 'ls-files', 'packages', 'native', 'bin', 'tool', 'pubspec.lock', 'pubspec.yaml', '.tool-versions'], text=True).splitlines()
 source = {p: sha(root / p) for p in paths if (root / p).is_file()}
 tls = root / 'native/transport/ct_core/src/tls.rs'
+assert sha(root/'pubspec.lock') == 'a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35'
+shutil.copy2(root/'pubspec.lock',out/'actual-pubspec.lock')
 original = tls.read_bytes()
 old = b'let accelerated = rustls::crypto::aws_lc_rs::default_provider();'
 assert original.count(old) == 1
 variant = original.replace(old, b'let accelerated = ring_provider();')
 (out / 'exact-private-variant.patch').write_text('Replace exactly one line in native/transport/ct_core/src/tls.rs:\n' + old.decode() + '\nwith:\nlet accelerated = ring_provider();\n')
-receipt = {'diagnosticOnly': True, 'qualification': False, 'actualCommit': subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(), 'baselineSource': base, 'orderedRounds': ['A','B','B','A'], 'variants': {}, 'rounds': []}
+receipt = {'diagnosticOnly': True, 'qualification': False, 'actualCommit': subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(), 'baselineSource': base, 'dartLockSha256':sha(root/'pubspec.lock'), 'orderedRounds': ['A','B','B','A'], 'variants': {}, 'rounds': []}
 def save(): (out / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
 def run(command, log, **kwargs):
     with (out / log).open('w') as f:
@@ -54,7 +56,7 @@ driver = root / 'native/bench/target/release/http_stream'
 scenario = root / 'native/bench/scenarios/wamp_websocket_fragmentation_throughput.toml'
 policy = root / 'native/bench/artifact_gate/wamp_websocket_fragmentation_throughput.json'
 libs = {label: out / label / 'libct_ffi.so' for label in ['A','B']}
-inputs = [driver, scenario, policy, *libs.values(), *[p for p in worker_dir.rglob('*') if p.is_file()]]
+inputs = [driver, scenario, policy, root/'pubspec.lock', *libs.values(), *[p for p in worker_dir.rglob('*') if p.is_file()]]
 frozen = {str(p.relative_to(root)):sha(p) for p in inputs}
 receipt['frozenInputs'] = frozen
 save()

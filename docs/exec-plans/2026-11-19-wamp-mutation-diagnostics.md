@@ -2317,8 +2317,9 @@ complete hosted CI/mutation still precede handoff.
 
 ### Private matched native TLS implementation experiment
 
-CPU investigation `47387848385` reproduces all eight JSON/CBOR native TLS
-Pub/Sub floor misses on an admitted EPYC 7763 with frozen inputs. AES-GCM
+CPU investigation `47387848385` reproduces five native TLS Pub/Sub numeric misses plain and eight sampled
+on an admitted EPYC 7763 with frozen inputs. The exact case sets differ; one
+sampled miss is MessagePack. AES-GCM
 bulk work and native socket reads are visible costs; this does not establish
 that an alternative bulk implementation is faster. A separate private ABBA
 experiment compares the existing mixed AWS-LC implementation (A) with Ring's
@@ -2329,3 +2330,10 @@ the Cargo lock must match. One frozen AOT worker and driver run all 24 original
 workloads A/B/B/A, applying every original policy to every round, retaining all
 failures. Only the exact previously failing CPU is admitted before metrics.
 No provider change is integrated or qualified by this private investigation.
+
+The first eight hardware slots (`47390907442`, `47392968330`) all excluded
+non-7763 hosts before any numerical work; all receipts are retained. The next
+admission campaign uses eight slots and the exact verified root Dart lock
+`2e242a40` before either native build. Capture and freeze that lock with the
+common worker. This changes neither the four A/B/B/A rounds nor any original
+workload, algorithm, limit or gate; every admitted host must retain all results.
