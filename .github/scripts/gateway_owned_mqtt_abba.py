@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -183,6 +184,8 @@ def campaign():
     admission = json.loads((OUT / "admission.json").read_text())
     assert admission["eligible"] and admission["numericSelectionUsed"] is False
     assert git("rev-parse", "HEAD") == admission["probeCommit"]
+    mosquitto = shutil.which("mosquitto")
+    assert mosquitto is not None, "The pinned Mosquitto participant is unavailable"
     native_dir = OUT / "native"
     manifest = json.loads((native_dir / "manifest.json").read_text())
     assert manifest["librarySha256"] == NATIVE
@@ -193,6 +196,7 @@ def campaign():
         "admission": admission,
         "actualNativeBuildCommit": manifest["commit"],
         "nativeLibrarySha256": NATIVE,
+        "mosquittoPath": mosquitto,
         "order": ["A0", "B1", "B2", "A3"],
         "rounds": [], "complete": False, "candidateQualified": False,
         "baselineNumericalFailuresAreRetained": True,
@@ -230,13 +234,23 @@ def campaign():
                     "--output", str(directory / "baseline"),
                     "--matrix", "release", "--shard", f"{shard}/16",
                     "--budget", "tool/mqtt_gateway_arm64_benchmark_budgets.json",
-                    "--paho-python", sys.executable, "--mosquitto", "/usr/bin/mosquitto",
+                    "--paho-python", sys.executable, "--mosquitto", mosquitto,
                 ]
                 directory.mkdir()
                 with (directory / "command.log").open("w") as stream:
                     result = subprocess.run(
                         command, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
                         timeout=90 * 60,
+                    )
+                if not (directory / "baseline/summary.json").is_file():
+                    record["shards"].append({
+                        "shard": shard, "command": command,
+                        "exitCode": result.returncode, "complete": False,
+                        "commandLogSha256": sha(directory / "command.log"),
+                    })
+                    raise RuntimeError(
+                        f"Shard {shard} exited {result.returncode} before a complete summary; "
+                        "the original command log is retained"
                     )
                 audited = audit(directory, source, shard)
                 audited.update(command=command, exitCode=result.returncode)
