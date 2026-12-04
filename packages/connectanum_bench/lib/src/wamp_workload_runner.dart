@@ -1188,17 +1188,24 @@ class WampWorkloadRunner {
   Future<List<WampSample>> _runFileTransferScenario(
     WampScenario scenario,
   ) async {
+    void mark(String phase) => stderr.writeln(
+      'PRIVATE_FILE_PHASE scenario=${scenario.uri} phase=$phase us=${DateTime.now().microsecondsSinceEpoch}',
+    );
+    mark('scenario.begin');
     final directory = await Directory.systemTemp.createTemp(
       'connectanum-file-bench-',
     );
     try {
       final file = File('${directory.path}/payload.bin');
+      mark('write.begin');
       await _writeBenchmarkFile(file, scenario.payloadBytes);
+      mark('write.end');
       final source = await wamp_client.wampFileSourceFromPath(
         file.path,
         name: 'payload.bin',
         contentType: 'application/octet-stream',
       );
+      mark('source.ready');
       final workers = List.generate(
         scenario.concurrency,
         (workerId) => _runFileTransferWorker(workerId, scenario, source),
@@ -1206,7 +1213,9 @@ class WampWorkloadRunner {
       final results = await Future.wait(workers);
       return results.expand((samples) => samples).toList(growable: false);
     } finally {
+      mark('delete.begin');
       await directory.delete(recursive: true);
+      mark('scenario.end');
     }
   }
 
@@ -1215,6 +1224,9 @@ class WampWorkloadRunner {
     WampScenario scenario,
     wamp_client.WampFileSource source,
   ) async {
+    void mark(String phase) => stderr.writeln(
+      'PRIVATE_FILE_PHASE scenario=${scenario.uri} worker=$workerId phase=$phase us=${DateTime.now().microsecondsSinceEpoch}',
+    );
     WampSession? sender;
     WampSession? receiver;
     WampRegistration? registration;
@@ -1228,11 +1240,13 @@ class WampWorkloadRunner {
       required String details,
     }) async {
       try {
+        mark('cleanup.$logLabel.begin');
         await _runCleanupOperation(
           operation,
           logLabel: logLabel,
           details: details,
         );
+        mark('cleanup.$logLabel.end');
       } catch (error, stackTrace) {
         cleanupFailure ??= (error, stackTrace);
         _logger.warning('$logLabel cleanup failed $details');
@@ -1240,19 +1254,24 @@ class WampWorkloadRunner {
     }
 
     try {
+      mark('sender.open.begin');
       sender = await _openSession(
         scenario,
         workerId: workerId,
         timeoutLabel: 'file_sender',
         logLabel: 'file sender',
       );
+      mark('sender.open.end');
       final peerScenario = _peerScenario(scenario);
+      mark('receiver.open.begin');
       receiver = await _openSession(
         peerScenario,
         workerId: workerId,
         timeoutLabel: 'file_receiver',
         logLabel: 'file receiver',
       );
+      mark('receiver.open.end');
+      mark('registration.begin');
       pendingRegistration = (receiver as WampFileSession).registerFileReceiver(
         procedure,
         maxConcurrentTransfers: scenario.inFlightPerSession,
@@ -1270,6 +1289,7 @@ class WampWorkloadRunner {
           targetUri: procedure,
         ),
       );
+      mark('registration.end');
       return await _runWithInFlightLimit(
         iterations: scenario.iterations,
         maxInFlight: scenario.inFlightPerSession,
@@ -1362,6 +1382,9 @@ class WampWorkloadRunner {
   ) async {
     final chunkSize = scenario.fileChunkBytes;
     final start = DateTime.now();
+    stderr.writeln(
+      'PRIVATE_FILE_PHASE scenario=${scenario.uri} worker=$workerId iteration=$iteration phase=iteration.begin us=${start.microsecondsSinceEpoch}',
+    );
     await (session as WampFileSession)
         .sendFile(
           procedure,
@@ -1371,6 +1394,9 @@ class WampWorkloadRunner {
           options: _buildCallOptions(scenario),
         )
         .timeout(_eventTimeout);
+    stderr.writeln(
+      'PRIVATE_FILE_PHASE scenario=${scenario.uri} worker=$workerId iteration=$iteration phase=iteration.end us=${DateTime.now().microsecondsSinceEpoch}',
+    );
     final latencyMs = DateTime.now().difference(start).inMicroseconds / 1000.0;
     return WampSample(
       worker: workerId,
@@ -1395,7 +1421,13 @@ class WampWorkloadRunner {
         await handle.writeFrom(block, 0, writeLength);
         remaining -= writeLength;
       }
+      stderr.writeln(
+        'PRIVATE_FILE_PHASE phase=flush.begin us=${DateTime.now().microsecondsSinceEpoch}',
+      );
       await handle.flush();
+      stderr.writeln(
+        'PRIVATE_FILE_PHASE phase=flush.end us=${DateTime.now().microsecondsSinceEpoch}',
+      );
     } finally {
       await handle.close();
     }
