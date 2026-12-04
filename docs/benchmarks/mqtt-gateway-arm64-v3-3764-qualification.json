@@ -1,0 +1,899 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Current runtime qualification for one additional exact CPU signature; no numeric policy changes",
+  "candidateProgram": "3764ab2114086ea0c48aa2e1e1859874f0d6c455",
+  "candidateRuntimeAlsoUsedBy": "fcd2cf0c04beccd035a5bf10d0f06e3bbb33d5a4",
+  "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+  "architecture": "aarch64",
+  "logicalCpus": 4,
+  "completeOriginalProfiles": 32,
+  "originalDirections": 2,
+  "currentShards": {
+    "0": {
+      "phase": "0-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 6,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "7997bdf840425351439e118bf840b401520693ca1ce4d9e315b9d6dc2cff1f90",
+      "artifactDirectory": "v3-json-group-0"
+    },
+    "1": {
+      "phase": "1-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 6,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "78a171a9a614ec2f7ff53ddeb61e55d5d6a90f8cc7d88d4972aa0e4b869930e6",
+      "artifactDirectory": "v3-json-group-0"
+    },
+    "2": {
+      "phase": "2-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "f7c4b52ce57a7b533a20693b9edd71090fcb5b9a3612d7b79228fff34f8b5c89",
+      "artifactDirectory": "v3-json-group-0"
+    },
+    "3": {
+      "phase": "3-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "86d5fc6f71884977932b717466dce7c54d6ab63845a2e37c5a02f2c65d2132f4",
+      "artifactDirectory": "v3-json-group-0"
+    },
+    "4": {
+      "phase": "4-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "76709031d73c59ab57988ec4bc05c559d2dc46e0411dfcae87647b16b1628e5b",
+      "artifactDirectory": "v3-json-group-4"
+    },
+    "5": {
+      "phase": "5-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "d1407b9cbd950249f61de36ef7050490380d035bfb017aa335d364330dcfc921",
+      "artifactDirectory": "v3-json-group-4"
+    },
+    "6": {
+      "phase": "6-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "4144a80263ef9685bd669388256a0ca441d8adb2ff841a13aac622c7990c7986",
+      "artifactDirectory": "v3-json-group-4"
+    },
+    "7": {
+      "phase": "7-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "377e6a7a03de588c73567830bb34ca8032535a8a58b244b8af4b304e73d8063c",
+      "artifactDirectory": "v3-json-group-4"
+    },
+    "10": {
+      "phase": "10-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "7a8dacc4a6e03dbfc2206a539bc17fcfea2c9c81e340d024c4a344b8834de1bc",
+      "artifactDirectory": "v3-json-group-8"
+    },
+    "11": {
+      "phase": "11-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "77f2f049ce75d9c1b4fee5b7c296549b36c482a35d405b5e075c7fa476e41599",
+      "artifactDirectory": "v3-json-group-8"
+    },
+    "8": {
+      "phase": "8-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "e8830782b693736b1a826d62916fababc43ce11d4d88638f763dd0625e3b5ccd",
+      "artifactDirectory": "v3-json-group-8"
+    },
+    "9": {
+      "phase": "9-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "a620a5c85b2a20251ffa36a357589476475159f94ec49de59a8b0c804eca1fc7",
+      "artifactDirectory": "v3-json-group-8"
+    },
+    "12": {
+      "phase": "12-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "ed862a7aa30f3770e049009b8a2c9d034d42b12ebfed0abfb89303e19cb86168",
+      "artifactDirectory": "v3-json-group-12"
+    },
+    "13": {
+      "phase": "13-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "22b4a3d7fa5934e38da201a86692ee00eed3533d221b0e715519336009f2e87c",
+      "artifactDirectory": "v3-json-group-12"
+    },
+    "14": {
+      "phase": "14-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "5051e8fd0353739d60f118e84fae273ecdc0569d68a8111d6073ccaa97ea326f",
+      "artifactDirectory": "v3-json-group-12"
+    },
+    "15": {
+      "phase": "15-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "b4c11071570c3e19a2f83e1e2d0e4c04e07d8c8af4534a8df7d46049e641dec0",
+      "artifactDirectory": "v3-json-group-12"
+    }
+  },
+  "allOriginalNumericNormalControlRetentionAndConfiguredOverloadChecksPass": true,
+  "originalOverloadProfiles": 2,
+  "sources": [
+    {
+      "artifactId": 15814406988,
+      "actualRun": 47265900153,
+      "actualHead": "92473f0e28f308da22fa3100f41628923ea98c15",
+      "requestedShards": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "archiveDigest": "sha256:b93882531889a896a9c16f1568a7f56a2b1037c710e8ab0c23833b5e4a4ddcf9",
+      "qualificationSha256": "279d0faa1b0be8f8240937043afcd20b7aff46d469e160816235eec3b5f3f4a8",
+      "runUrl": "https://github.com/konsultaner/connectanum-dart/actions/runs/47265900153"
+    },
+    {
+      "artifactId": 15813920367,
+      "actualRun": 47265450228,
+      "actualHead": "92473f0e28f308da22fa3100f41628923ea98c15",
+      "requestedShards": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "archiveDigest": "sha256:a34a1e489b5648529ba4f1740e801f120b993deb52676dcd2fbaafe1cde0fda2",
+      "qualificationSha256": "80d7e428bd926edc49d0ceb1a60a86811b8caec9b8dda355695f5b829ec75049",
+      "runUrl": "https://github.com/konsultaner/connectanum-dart/actions/runs/47265450228"
+    },
+    {
+      "artifactId": 15814395346,
+      "actualRun": 47265597727,
+      "actualHead": "92473f0e28f308da22fa3100f41628923ea98c15",
+      "requestedShards": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "archiveDigest": "sha256:a28ffea1805e89c114777c3a329a1feeed09fe7cbb34d276d0476536f87a6ec7",
+      "qualificationSha256": "4985ebc090e08f37f71c0dc77d02db44d2e84fd086f229c602c2116b17d04a44",
+      "runUrl": "https://github.com/konsultaner/connectanum-dart/actions/runs/47265597727"
+    },
+    {
+      "artifactId": 15814631992,
+      "actualRun": 47265746126,
+      "actualHead": "92473f0e28f308da22fa3100f41628923ea98c15",
+      "requestedShards": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "archiveDigest": "sha256:b950a5536cef81b3cc7be4b8d856ba8fd4d86fa6c9eaddeb39e42746733f4565",
+      "qualificationSha256": "fec14ff20b95664c45d4be8a512570bc1f3537926fd888722d2599d406a48c82",
+      "runUrl": "https://github.com/konsultaner/connectanum-dart/actions/runs/47265746126"
+    }
+  ],
+  "auditSha256": "d4d3f30912018a57187992765c378e1d5eb519df0a35de2c1a9081382e59bb56",
+  "historicalFailuresPreserved": [
+    {
+      "phase": "2-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": false,
+      "failedChecks": [
+        {
+          "profile": "tcp-5-cbor-65536-1-1",
+          "direction": "wamp_to_mqtt",
+          "checks": [
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "2214378ef37026572b44a7fe31fbadc9ada65c0f759ad1fd32d3fceb14699514",
+      "artifactDirectory": "v3-lower"
+    },
+    {
+      "phase": "2-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "tcp-5-cbor-65536-1-1",
+          "direction": "wamp_to_mqtt",
+          "checks": [
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "12d979d684866acee380ce28cf5d3ad49ee67bb7e1bb8b0dc593e691ddd5ccf5",
+      "artifactDirectory": "v3-lower-completion"
+    },
+    {
+      "phase": "2-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "tcp-5-cbor-65536-1-1",
+          "direction": "wamp_to_mqtt",
+          "checks": [
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "59d1c7cf64b0c3b0c3973b75ea6940764aa588912804fd0c988d7863985b5e28",
+      "artifactDirectory": "v3-lower-completion"
+    },
+    {
+      "phase": "5-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "tcp-3.1.1-flatbuffers-65536-4-1",
+          "direction": "mqtt_to_wamp",
+          "checks": [
+            "throughput",
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "abc342321446e8fae781f6dc6c5f2b515268894ba74144fcb0a5c22e4b8e6bf9",
+      "artifactDirectory": "v3-lower-completion"
+    },
+    {
+      "phase": "12-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": false,
+      "failedChecks": [
+        {
+          "profile": "ws-5-json-65536-1-1-paho",
+          "direction": "mqtt_to_wamp",
+          "checks": [
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "fc7e773b8a92af38f98b484f91800685d082302281cc95f132252dfc81b492b7",
+      "artifactDirectory": "v3-upper"
+    },
+    {
+      "phase": "12-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "ws-5-json-65536-1-1-paho",
+          "direction": "mqtt_to_wamp",
+          "checks": [
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "b67df1a7c5967be317cb22eed431f31be3919e76cc3ee146b912b48ad6852a61",
+      "artifactDirectory": "v3-upper-completion"
+    },
+    {
+      "phase": "12-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "ws-5-json-65536-1-1-paho",
+          "direction": "mqtt_to_wamp",
+          "checks": [
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "4f12ad2d7d8b9e43f09ea5d0e974509aebdcddef5e7fe5e361e19d0d33121456",
+      "artifactDirectory": "v3-upper-completion"
+    },
+    {
+      "phase": "14-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "ws-5-json-65536-1-1",
+          "direction": "mqtt_to_wamp",
+          "checks": [
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "735bf8e2371a28941e1831e232b2685055565f9e871c181caf3bbb3107c37aed",
+      "artifactDirectory": "v3-upper-completion"
+    },
+    {
+      "phase": "14-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "ws-5-json-65536-1-1",
+          "direction": "mqtt_to_wamp",
+          "checks": [
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "64ad9a0c99351cd0ffb5e7e87cd0bc359ac5f4b8071f11a848fab7831e14d7d3",
+      "artifactDirectory": "v3-upper-completion"
+    }
+  ],
+  "currentReferencePhases": [
+    {
+      "phase": "0-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 6,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "7997bdf840425351439e118bf840b401520693ca1ce4d9e315b9d6dc2cff1f90",
+      "artifactDirectory": "v3-json-group-0"
+    },
+    {
+      "phase": "0-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 6,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "bd74e2b83e474243258ab16d77ef72e356db59c662ed9f317d0151f6e9fa68a7",
+      "artifactDirectory": "v3-json-group-0"
+    },
+    {
+      "phase": "1-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 6,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "78a171a9a614ec2f7ff53ddeb61e55d5d6a90f8cc7d88d4972aa0e4b869930e6",
+      "artifactDirectory": "v3-json-group-0"
+    },
+    {
+      "phase": "1-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 6,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "overload-wss",
+          "direction": "mqtt_to_wamp",
+          "checks": [
+            "broker_drained_rss_bytes"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "8302bbcc03205c323419bf54e285e338e8b660fd2bf25eecb5cf8fc960a25c4f",
+      "artifactDirectory": "v3-json-group-0"
+    },
+    {
+      "phase": "2-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "f7c4b52ce57a7b533a20693b9edd71090fcb5b9a3612d7b79228fff34f8b5c89",
+      "artifactDirectory": "v3-json-group-0"
+    },
+    {
+      "phase": "2-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "tcp-5-cbor-65536-1-1",
+          "direction": "wamp_to_mqtt",
+          "checks": [
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "7cee39244da5d356aff93db104efcb837d218d71f11ee8f969106e88d8981d62",
+      "artifactDirectory": "v3-json-group-0"
+    },
+    {
+      "phase": "3-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "86d5fc6f71884977932b717466dce7c54d6ab63845a2e37c5a02f2c65d2132f4",
+      "artifactDirectory": "v3-json-group-0"
+    },
+    {
+      "phase": "3-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "1a1f9f29139f905732953bd170f45de14f09df8946ed4d9ca9b7377eed57b4fc",
+      "artifactDirectory": "v3-json-group-0"
+    },
+    {
+      "phase": "4-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "76709031d73c59ab57988ec4bc05c559d2dc46e0411dfcae87647b16b1628e5b",
+      "artifactDirectory": "v3-json-group-4"
+    },
+    {
+      "phase": "4-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "2fdc565a89ebbaf889d67afb71d1fe83df7741f40c024c86e4f6bed5805427d6",
+      "artifactDirectory": "v3-json-group-4"
+    },
+    {
+      "phase": "5-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "d1407b9cbd950249f61de36ef7050490380d035bfb017aa335d364330dcfc921",
+      "artifactDirectory": "v3-json-group-4"
+    },
+    {
+      "phase": "5-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "tcp-3.1.1-flatbuffers-65536-4-1",
+          "direction": "mqtt_to_wamp",
+          "checks": [
+            "throughput",
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "de6c205f08686600c3734bb7cfab41097b3a145c4ca45fc2695448d3819acc3f",
+      "artifactDirectory": "v3-json-group-4"
+    },
+    {
+      "phase": "6-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "4144a80263ef9685bd669388256a0ca441d8adb2ff841a13aac622c7990c7986",
+      "artifactDirectory": "v3-json-group-4"
+    },
+    {
+      "phase": "6-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "7ba612367676ea08c36bcfd74d9b965c0a631afbf8b0e8f34ccd9518fd0b6641",
+      "artifactDirectory": "v3-json-group-4"
+    },
+    {
+      "phase": "7-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "377e6a7a03de588c73567830bb34ca8032535a8a58b244b8af4b304e73d8063c",
+      "artifactDirectory": "v3-json-group-4"
+    },
+    {
+      "phase": "7-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "e6c7fb47d8e49e24f12071f158d220809b8378d0f29808ad3fef614b075b0cad",
+      "artifactDirectory": "v3-json-group-4"
+    },
+    {
+      "phase": "10-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "7a8dacc4a6e03dbfc2206a539bc17fcfea2c9c81e340d024c4a344b8834de1bc",
+      "artifactDirectory": "v3-json-group-8"
+    },
+    {
+      "phase": "10-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "fd2744efa6d0fd7d60399f9c7110b622eac6b0b3a42baccb8a56c5c5f9db3172",
+      "artifactDirectory": "v3-json-group-8"
+    },
+    {
+      "phase": "11-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "77f2f049ce75d9c1b4fee5b7c296549b36c482a35d405b5e075c7fa476e41599",
+      "artifactDirectory": "v3-json-group-8"
+    },
+    {
+      "phase": "11-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "tls-3.1.1-json-65536-4-16",
+          "direction": "mqtt_to_wamp",
+          "checks": [
+            "drained_rss",
+            "broker_drained_rss_bytes"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "1881c4a2fab197f943a5f59022da0b0dafe841752ccbbc7ac2ae3b4503d55fe5",
+      "artifactDirectory": "v3-json-group-8"
+    },
+    {
+      "phase": "8-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "e8830782b693736b1a826d62916fababc43ce11d4d88638f763dd0625e3b5ccd",
+      "artifactDirectory": "v3-json-group-8"
+    },
+    {
+      "phase": "8-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "tls-5-flatbuffers-65536-1-16",
+          "direction": "mqtt_to_wamp",
+          "checks": [
+            "peak_rss",
+            "drained_rss",
+            "broker_peak_rss_bytes",
+            "broker_drained_rss_bytes"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "258a0f6ecef90a69e261098255f3029f26044a5abdd5fc5972b76dc85cdb85e3",
+      "artifactDirectory": "v3-json-group-8"
+    },
+    {
+      "phase": "9-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "a620a5c85b2a20251ffa36a357589476475159f94ec49de59a8b0c804eca1fc7",
+      "artifactDirectory": "v3-json-group-8"
+    },
+    {
+      "phase": "9-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "0c5af88e17adb5bc5da3f10dba31457f84a73537fce3392726bb17a2eb4e2dd9",
+      "artifactDirectory": "v3-json-group-8"
+    },
+    {
+      "phase": "12-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "ed862a7aa30f3770e049009b8a2c9d034d42b12ebfed0abfb89303e19cb86168",
+      "artifactDirectory": "v3-json-group-12"
+    },
+    {
+      "phase": "12-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "ws-5-json-65536-1-1-paho",
+          "direction": "mqtt_to_wamp",
+          "checks": [
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "13a71e72adbd402ef41f5a86ba046a34cad3efc7792f145cce31bd2160e0a0c2",
+      "artifactDirectory": "v3-json-group-12"
+    },
+    {
+      "phase": "13-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "22b4a3d7fa5934e38da201a86692ee00eed3533d221b0e715519336009f2e87c",
+      "artifactDirectory": "v3-json-group-12"
+    },
+    {
+      "phase": "13-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "e255a79eaad1c32678bb98ead9b61029aeb0cf53d442a2f99ed4bd3a20b5b27f",
+      "artifactDirectory": "v3-json-group-12"
+    },
+    {
+      "phase": "14-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "5051e8fd0353739d60f118e84fae273ecdc0569d68a8111d6073ccaa97ea326f",
+      "artifactDirectory": "v3-json-group-12"
+    },
+    {
+      "phase": "14-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [
+        {
+          "profile": "ws-5-json-65536-1-1",
+          "direction": "mqtt_to_wamp",
+          "checks": [
+            "cpu"
+          ]
+        }
+      ],
+      "passed": false,
+      "summarySha256": "bdf1f9e3ec6438fe5bf12b4ba6312f92012122f55c4ffb9f0aed1a9c0408d7b1",
+      "artifactDirectory": "v3-json-group-12"
+    },
+    {
+      "phase": "15-current",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "b4c11071570c3e19a2f83e1e2d0e4c04e07d8c8af4534a8df7d46049e641dec0",
+      "artifactDirectory": "v3-json-group-12"
+    },
+    {
+      "phase": "15-reference",
+      "rawNormalSamples": 60,
+      "rawRetentionSamples": 20,
+      "rawOverloadSamples": 0,
+      "allOriginalMetricsAndChecksRecomputed": true,
+      "recordedByCollector": true,
+      "failedChecks": [],
+      "passed": true,
+      "summarySha256": "33e07d4ac2acd448fd5d80e354fd9cafde3598e33cfcf00003b13c896491f6d2",
+      "artifactDirectory": "v3-json-group-12"
+    }
+  ],
+  "historicalProgramQualified": false,
+  "primaryAndAdditionalHardwarePerformanceEquivalent": false,
+  "privateWorkflowConclusionIsNotCanonicalCiQualification": true
+}

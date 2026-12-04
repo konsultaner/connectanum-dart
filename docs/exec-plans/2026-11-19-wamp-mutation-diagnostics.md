@@ -6,6 +6,44 @@ Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
 Branch: `codex/fix-wamp-mutation-diagnostics`.
 
+## Complete current ARM qualification — 2026-12-03
+
+All 32 original profiles of runtime `3764ab21` pass independent recomputation
+on exact V3 signature `a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9`,
+including both directions, all normal/control/retention checks and both original
+overload profiles. Four complete selected artifacts retain all 32 current and
+reference phases and all historical failures; source, native-library, dependency,
+workload and per-file digests are checked. See the [portable evidence](../benchmarks/mqtt-gateway-arm64-v3-3764-qualification.json).
+
+Admit only this additional exact signature. The original N2 primary and every
+numeric/workload/evidence policy remain unchanged; all production gate AST
+outside `check_hardware` is unchanged. Strict registry tests retain malformed,
+unknown, wrong-model, wrong-core and wrong-architecture rejection. This is a
+current-runtime qualification, not historical-program or N2/V3 equivalence.
+The known Intel WAMP file misses and final current CI remain open.
+
+## Latest checkpoint — 2026-12-03
+
+Frozen `bin/verify` on `fcd2cf0c` passes (04:35:19–04:57:48 UTC), including
+real Chromium/Dart2Wasm; HEAD, captured inputs and clean status are unchanged.
+Fresh canonical WAMP `47267753535` fails three unchanged metrics on two Dart
+64-MiB JSON file cases (RawSocket lifecycle 1852.8763, WebSocket data 1843.2782
+and lifecycle 1704.3521, each versus 2000 Mbit/s), actual Xeon Platinum 8370C.
+The earlier EPYC lifecycle failure remains retained. Private timing-only phase
+diagnostics preserve complete workloads, flush and cleanup; they do not count
+as canonical qualification. Complete CBOR-only ARM audit `99e5ee6a` passes
+shards 0–11 and fails JSON CPU shards 12/14; no hardware admission. Composite
+`3764ab21` is being measured separately across the full original inventory.
+
+Private Intel run `47271589568` on actual 8370C reproduces the file miss in
+fixed-order original-count measurements: WebSocket baseline lifecycle
+1109/1230ms and data 1012.241/1131.769ms. Native DSO bytes match the AMD phase
+run `47270435081` exactly, while mandatory flush is 13–16ms versus 223–286ms.
+CPU samples include outside-window startup; reject unsupported JIT/GC/TLS
+attribution. Source shows a real SDK socket-read builder copy, but no speculative
+SDK/socket rewrite or benchmark execution-mode change is adopted. All failures,
+limits and timing rules remain intact; canonical WAMP qualification is still open.
+
 ## Objective and acceptance
 
 Repair the WAMP and mutation diagnostic failures and prove the complete final
@@ -30,7 +68,7 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Reproduce and repair MQTT complete-frame waits without changing runtime or deadlines.
 - [x] Qualify a fresh-current-source kernel fixture within the original MCP budgets.
 - [x] Reproduce and synchronize MCP overflow delivery before the first destructive poll.
-- [ ] Qualify the mixed ARM64 gateway runner hardware with the original numerical budgets.
+- [x] Qualify the mixed ARM64 gateway runner hardware with the original numerical budgets.
 
 ## Complete serializer corpus integration and remaining WAMP floor
 

@@ -1,27 +1,57 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: WAMP payload-lifetime repair and mixed ARM64 hardware qualification without weakening budgets.
+Current milestone: finish WAMP file-throughput and final hosted qualification; complete strict ARM64 evidence is now integrated.
 
-Latest frozen local verification on `8ee526eb` stops at the original complete
-serializer-inventory oracle: the new standalone Event-contract file was not in
-its explicit wrapper/support inventory. Preserve the clean frozen failure. All
-five new cases now live in the already imported JSON serializer suite, retaining
-every old test and inventory check. All 87 verification-script cases, all 94 JSON
-VM cases and the four portable Chrome/Dart2Wasm contracts pass; analysis is clean.
-No configured full Mutation target's source/test/support paths change. Shipping
-libraries remain byte-identical to runtime `3764ab21`; full verification must rerun.
+Complete independent raw audit of composite runtime `3764ab21` passes all
+32 original ARM profiles, both directions, every normal/control/retention check
+and both original overload profiles on exact Neoverse V3 signature
+`a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9`.
+The [portable qualification evidence](benchmarks/mqtt-gateway-arm64-v3-3764-qualification.json)
+retains all four actual run/artifact identities, digests, all current phases and
+historical failures. This qualifies the current runtime only; it does not qualify
+historical programs or claim N2/V3 performance equivalence. The hardware guard
+accepts this one additional exact signature while retaining the original N2
+primary, architecture/core/model checks and every numeric/workload/evidence
+policy field. Unknown and malformed signatures still fail. Final regular CI,
+Codecov, native-build equivalence and canonical WAMP qualification remain open.
 
-Actual `3764ab21` WAMP run `47265452920` completes all eight workload commands
-but fails one unchanged lifecycle floor: `websocket_file_json_64m_dart_buffered`
-records 1981.0735 < 2000 Mbit/s on actual EPYC 9V74. All original four 64-MiB
-iterations, 4-MiB chunks, worker/in-flight counts and deadlines remain. Its data
-window (778.024ms) is faster than prior passing `99e5ee6a` (842.364ms), while
-lifecycle is 1084ms versus 926ms; setup/teardown varies by about 220ms. This is
-not proof of a code regression or permission to waive the floor. Preserve the
-failed artifact/run and verify the current source against the original gate.
-The other four fresh runtime families pass. Exact 32-profile ARM qualification
-remains in progress; no CPU is admitted.
+Latest frozen `bin/verify` succeeds on `fcd2cf0c` from 04:35:19 to
+04:57:48 UTC. HEAD and all captured inputs remain unchanged, with clean status
+before and after; real Chromium/Dart2Wasm runs. The previous complete-inventory
+failure is repaired by retaining all five new Event contracts inside the existing
+JSON serializer suite, preserving every old test and wrapper inventory.
+
+Fresh same-runtime WAMP run `47267753535` on actual Intel Xeon Platinum 8370C
+completes all eight workload commands but fails three unchanged 2000-Mbit/s
+metrics: RawSocket Dart 64-MiB JSON lifecycle 1852.8763; WebSocket Dart 64-MiB
+JSON data 1843.2782 and lifecycle 1704.3521. Preserve this failure and the earlier
+EPYC 9V74 run `47265452920`, which failed WebSocket lifecycle at 1981.0735.
+All original four iterations, 4-MiB chunks, counts, deadlines, file flush and
+cleanup remain required. Private phase instrumentation isolates file setup,
+transfers and teardown; no private result qualifies the canonical workflow.
+Other four fresh runtime families pass on runtime-equivalent `3764ab21`.
+
+Complete independent audit of the earlier CBOR-only `99e5ee6a` V3 candidate
+retains all 32 original profiles: shards 0–11 pass; JSON shards 12/14 fail their
+original relative CPU caps. That CBOR-only candidate does not qualify the hardware. The subsequent composite runtime qualification now passes all original gates,
+as recorded above. Original numeric gates,
+overload/retention rules and all failed historical measurements are preserved.
+
+Private same-source Linux measurements retain all eight fixed baseline /
+instrumented / instrumented / baseline phases for the two original Dart file
+cases, each four 64-MiB transfers with 4-MiB chunks. The native DSO is byte-
+identical on both hosts (`ea2385563ad19aea96d100ffc4812b2d4c81b763577492e75530518d394d2f51`).
+AMD 9V45 baseline data windows are 568–617ms (RawSocket) and 556–673ms
+(WebSocket); Intel 8370C records 963–993ms and 1012–1132ms. Intel WebSocket
+lifecycle is 1109–1230ms, reproducing the original floor miss. Mandatory flush
+costs 223–286ms on AMD but only 13–16ms on Intel; close is sub-millisecond.
+These diagnostics separate host-dependent data throughput from filesystem
+setup variance; they do not qualify a canonical pass or justify changing limits.
+Process-wide CPU samples include broker startup outside workload timing, so
+unresolved VM/AOT addresses do not establish a JIT or GC cause. Source confirms
+an SDK `read(null)` builder copy; no SDK fork or speculative socket rewrite is
+adopted. A local same-source JIT/AOT broker ABBA does not show a clear gain.
 
 
 Current validation runtime is `3764ab21`, published separately as
@@ -37,10 +67,10 @@ Chrome/Dart2Wasm. The one-shot transferred-metadata contract uses the existing
 VM-only platform convention. Focused analysis is clean and local review reports
 no new correctness issue. Same-event owned-frame AOT ABBA records original
 2.546/2.533s and byte-path 0.3032/0.3031s for 5,000×64 KiB; this remains a
-diagnostic, not hardware qualification. Fresh complete ARM reference/current
-measurements and all five canonical runtime families are running on this source.
-No new CPU is registered. Complete local verification and final regular CI
-remain required. The published PR remains on `9fc4bd47` until qualification.
+diagnostic, not hardware qualification. Complete ARM reference/current measurements now pass all current gates. Four
+canonical runtime families pass; WAMP diagnostics retains the file misses above.
+The additional exact V3 signature is now backed by the complete audit above.
+Final combined-source verification and regular CI remain required. The published PR remains on `9fc4bd47` until qualification.
 
 
 Published `9fc4bd47` regular CI has three gateway preflight failures on exact Neoverse V3
