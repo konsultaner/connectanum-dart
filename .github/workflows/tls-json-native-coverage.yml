@@ -1,0 +1,37 @@
+name: TLS JSON Native Coverage (diagnostic)
+on:
+  push:
+    branches: [codex/coverage-tls-json-20261203]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+        with:
+          rust: 'true'
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - name: Capture current-source native Cargo and Dart FFI coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup component add llvm-tools-preview
+          mkdir -p out/tls-json-native-coverage
+          git rev-parse HEAD > out/tls-json-native-coverage/source.txt
+          rustc -Vv > out/tls-json-native-coverage/rustc.txt
+          dart --version > out/tls-json-native-coverage/dart.txt 2>&1
+          CONNECTANUM_NATIVE_COVERAGE_DIR="$PWD/out/tls-json-native-coverage/cargo" bin/test-native-coverage
+          CONNECTANUM_NATIVE_FFI_COVERAGE_DIR="$PWD/out/tls-json-native-coverage/ffi" bin/test-native-ffi-coverage
+          cp pubspec.lock native/transport/Cargo.lock out/tls-json-native-coverage/
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: tls-json-native-coverage-linux
+          path: out/tls-json-native-coverage
+          if-no-files-found: error
