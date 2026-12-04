@@ -47,7 +47,7 @@ class CompositeSetupTests(unittest.TestCase):
             self.assertIn('name: diagnostic-native-dependency-lock', stanzas[name])
         self.assertIn('needs: native-build', stanzas['rust'])
         expected_native = {(os, target, str(index), str(count))
-                           for os in ('ubuntu-latest', 'macos-latest')
+                           for os in ('ubuntu-latest', 'macos-15-intel')
                            for target, count in [('core-rawsocket', 4), ('core-wamp', 8)]
                            for index in range(count)}
         native = re.findall(r'- \{ os: ([\w-]+), target: ([\w-]+), batch: (\d+), count: (\d+) \}',
@@ -57,7 +57,7 @@ class CompositeSetupTests(unittest.TestCase):
         aggregates = re.findall(r'- \{ os: ([\w-]+), target: ([\w-]+), count: (\d+) \}',
                                 stanzas['rust-aggregate'])
         self.assertEqual(set(aggregates), {(os, target, str(count))
-            for os in ('ubuntu-latest', 'macos-latest')
+            for os in ('ubuntu-latest', 'macos-15-intel')
             for target, count in [('core-rawsocket', 4), ('core-wamp', 8)]})
         self.assertEqual(len(aggregates), 4)
         self.assertIn('--require-all-killed', stanzas['rust-aggregate'])

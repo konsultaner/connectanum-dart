@@ -900,17 +900,17 @@ fi
         self.assertIn("bin/collect-native-mutations --output out/mutations", native_job)
         self.assertNotIn("bin/test-native-mutations", native_job)
         self.assertIn("os: ubuntu-latest", native_job)
-        self.assertIn("os: macos-latest", native_job)
+        self.assertIn("os: macos-15-intel", native_job)
         self.assertIn("if: always()", native_job)
 
     def test_native_diagnostics_runs_each_complete_target_on_each_platform(self) -> None:
         workflow = (REPO_ROOT / ".github/workflows/mutation-diagnostics.yml").read_text()
         native_job = workflow.split("\n  rust:\n", 1)[1].split("\n  rust-aggregate:\n", 1)[0]
         self.assertIn("os: ubuntu-latest", native_job)
-        self.assertIn("os: macos-latest", native_job)
+        self.assertIn("os: macos-15-intel", native_job)
         entries = re.findall(r"- \{ os: ([\w-]+), target: ([\w-]+), batch: (\d+), count: (\d+) \}", native_job)
         expected = {(os, target, str(index), str(count))
-                    for os in ('ubuntu-latest', 'macos-latest')
+                    for os in ('ubuntu-latest', 'macos-15-intel')
                     for target, count in [('core-rawsocket', 4), ('core-wamp', 8)]
                     for index in range(count)}
         self.assertEqual(set(entries), expected)

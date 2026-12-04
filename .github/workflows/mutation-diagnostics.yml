@@ -320,6 +320,7 @@ jobs:
           path: out/complete
           if-no-files-found: error
 
+  # Preserve macOS coverage on the available Intel hosted pool.
   rust:
     name: Native ${{ matrix.target }} / ${{ matrix.os }} batch ${{ matrix.batch }}/${{ matrix.count }}
     runs-on: ${{ matrix.os }}
@@ -341,18 +342,18 @@ jobs:
           - { os: ubuntu-latest, target: core-wamp, batch: 5, count: 8 }
           - { os: ubuntu-latest, target: core-wamp, batch: 6, count: 8 }
           - { os: ubuntu-latest, target: core-wamp, batch: 7, count: 8 }
-          - { os: macos-latest, target: core-rawsocket, batch: 0, count: 4 }
-          - { os: macos-latest, target: core-rawsocket, batch: 1, count: 4 }
-          - { os: macos-latest, target: core-rawsocket, batch: 2, count: 4 }
-          - { os: macos-latest, target: core-rawsocket, batch: 3, count: 4 }
-          - { os: macos-latest, target: core-wamp, batch: 0, count: 8 }
-          - { os: macos-latest, target: core-wamp, batch: 1, count: 8 }
-          - { os: macos-latest, target: core-wamp, batch: 2, count: 8 }
-          - { os: macos-latest, target: core-wamp, batch: 3, count: 8 }
-          - { os: macos-latest, target: core-wamp, batch: 4, count: 8 }
-          - { os: macos-latest, target: core-wamp, batch: 5, count: 8 }
-          - { os: macos-latest, target: core-wamp, batch: 6, count: 8 }
-          - { os: macos-latest, target: core-wamp, batch: 7, count: 8 }
+          - { os: macos-15-intel, target: core-rawsocket, batch: 0, count: 4 }
+          - { os: macos-15-intel, target: core-rawsocket, batch: 1, count: 4 }
+          - { os: macos-15-intel, target: core-rawsocket, batch: 2, count: 4 }
+          - { os: macos-15-intel, target: core-rawsocket, batch: 3, count: 4 }
+          - { os: macos-15-intel, target: core-wamp, batch: 0, count: 8 }
+          - { os: macos-15-intel, target: core-wamp, batch: 1, count: 8 }
+          - { os: macos-15-intel, target: core-wamp, batch: 2, count: 8 }
+          - { os: macos-15-intel, target: core-wamp, batch: 3, count: 8 }
+          - { os: macos-15-intel, target: core-wamp, batch: 4, count: 8 }
+          - { os: macos-15-intel, target: core-wamp, batch: 5, count: 8 }
+          - { os: macos-15-intel, target: core-wamp, batch: 6, count: 8 }
+          - { os: macos-15-intel, target: core-wamp, batch: 7, count: 8 }
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
@@ -382,8 +383,8 @@ jobs:
         include:
           - { os: ubuntu-latest, target: core-rawsocket, count: 4 }
           - { os: ubuntu-latest, target: core-wamp, count: 8 }
-          - { os: macos-latest, target: core-rawsocket, count: 4 }
-          - { os: macos-latest, target: core-wamp, count: 8 }
+          - { os: macos-15-intel, target: core-rawsocket, count: 4 }
+          - { os: macos-15-intel, target: core-wamp, count: 8 }
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
