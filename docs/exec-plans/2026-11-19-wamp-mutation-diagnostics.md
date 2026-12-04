@@ -6,6 +6,39 @@ Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
 Branch: `codex/fix-wamp-mutation-diagnostics`.
 
+## Closing validation — MQTT proof and hosted capacity
+
+Frozen `bin/verify` on `3edc2516` fails the publication-tooling contract because
+the unchanged original MQTT statements after the WebSocket caller move by four
+lines. All 3222 captured inputs and HEAD remain unchanged; this is a real failed
+verification, not a pass. Fresh complete macOS Cargo and Dart FFI coverage on
+that exact native source passes (19:23:38–19:27:20 UTC); the corresponding Linux
+collection is `47408448764` / `68b35e91`. Preserve all 979 statements and original
+coverage channels when refreshing the checksum-bound proof.
+
+Independent recomputation of JSON ABBA `47403994870` / `944c6968` retains all
+eight admissions and all four measured rounds on its sole EPYC-7763 host. All
+24 original cases, 3072 samples and 216 strict counters per round are intact.
+The candidate's first round has four numerical misses; its second passes. Both
+baseline rounds also miss floors. `wamp-json-utf8-7763-abba.json` preserves the
+actual results; the parser reuse alone is not sufficient qualification.
+
+A separate safe SIMD UTF-8 candidate (`dc62153c`, `fd0dd6ba`) passes 457 Core
+tests and four integrations, including scalar-oracle vector/fragment boundary
+checks; local review finds no concrete defect. It stays outside this PR until
+the original 24-case ABBA comparison `47408362873` / `e6da2f71` is audited.
+Both sides use the same TLS selector, pinned graph and original gates.
+
+Publication `47405227383`, ObjectBox `47405227046`, WAMP profiles `47406584555`
+and kTLS `47406590443` pass on actual `3edc2516`. Old Mutation `47370190212`
+is at 100/101 successful checks; the remaining macOS aggregate is queued with
+no runner/steps, following the retained prior capacity cancellation. The
+workflow now retains both OSes and all 24 batches on `macos-15-intel` instead
+of the unavailable ARM pool; 22 execution and 87 verification contracts pass.
+The superseded `3edc2516` full Mutation run `47406579025` is cancelled with a
+recorded reason and partial outcomes preserved, freeing runners for repairs.
+A fresh complete final-source Mutation campaign is required; no score is waived.
+
 ## Native TLS/JSON candidate — closing validation required
 
 Frozen `bin/verify` passes on locked base `9c7eeb4a`, 18:18:56–18:41:24 UTC:

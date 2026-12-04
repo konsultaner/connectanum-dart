@@ -1,0 +1,162 @@
+{
+  "actualRun": 47403994870,
+  "actualSource": "944c6968056a5f32f2cb6c4fdfc1192c62114331",
+  "diagnosticOnly": true,
+  "canonicalQualification": false,
+  "sameActualTlsSelectorAndDartGraph": true,
+  "allOriginalCasesSamplesAndStrictCountersRecomputed": true,
+  "allCandidateRoundsPassed": false,
+  "slots": [
+    {
+      "artifact": "wamp-json-utf8-7763-abba-1-unqualified",
+      "id": 15879441205,
+      "digest": "sha256:17ad48d89d57d66bdb448fd6f78f67a94f72aac71fffa11f75095d8e0790c1f9",
+      "admitted": false
+    },
+    {
+      "artifact": "wamp-json-utf8-7763-abba-2-unqualified",
+      "id": 15879118157,
+      "digest": "sha256:1c7683c9afa513afd0601bf332d5bbee556984d6dc95b790d24a62c8dcd31279",
+      "admitted": true
+    },
+    {
+      "artifact": "wamp-json-utf8-7763-abba-3-unqualified",
+      "id": 15879801230,
+      "digest": "sha256:ddcc4b72ac89c11eeb214e3c6d9e58ebe63f66e6475ebfc14aeef47b43ad452e",
+      "admitted": false
+    },
+    {
+      "artifact": "wamp-json-utf8-7763-abba-4-unqualified",
+      "id": 15879286608,
+      "digest": "sha256:79619090b518b8c46b53c3932f309ca58fd2614b2be16eb7951be2c3a44a8bae",
+      "admitted": false
+    },
+    {
+      "artifact": "wamp-json-utf8-7763-abba-5-unqualified",
+      "id": 15877313438,
+      "digest": "sha256:171d3beb0f47dd2e4b8097ea1f5f968601d13569d209647181cda6aa6da2d37d",
+      "admitted": false
+    },
+    {
+      "artifact": "wamp-json-utf8-7763-abba-6-unqualified",
+      "id": 15878871907,
+      "digest": "sha256:c36eeee99a87e52da9b16e383b2d4fe71d13dff87b144aa1a1e06b93b225c642",
+      "admitted": false
+    },
+    {
+      "artifact": "wamp-json-utf8-7763-abba-7-unqualified",
+      "id": 15879865909,
+      "digest": "sha256:90d4c967ec617421a81f62cf97dc9a406559bd3bf4ecf61a0523c6c4544005f6",
+      "admitted": false
+    },
+    {
+      "artifact": "wamp-json-utf8-7763-abba-8-unqualified",
+      "id": 15878826799,
+      "digest": "sha256:b8700693321e33b6b3a780fa5578c0071d8febf67ae9e879dc8376337120379f",
+      "admitted": false
+    }
+  ],
+  "rounds": [
+    {
+      "slot": "wamp-json-utf8-7763-abba-2-unqualified",
+      "index": 0,
+      "variant": "A",
+      "librarySha256": "8604ead480c51c902b3e4b1d83e5f8a130ac415b3b8e331f6f8335431358c568",
+      "cases": 24,
+      "samples": 3072,
+      "strictCounterChecks": 216,
+      "gatePassed": false,
+      "failures": [
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1995.8026468401488,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1948.7147441016334,
+          "threshold": 2000.0
+        }
+      ]
+    },
+    {
+      "slot": "wamp-json-utf8-7763-abba-2-unqualified",
+      "index": 1,
+      "variant": "B",
+      "librarySha256": "1364216567b77953d769427b79c517a99cfd7cdd9648ab10c0256a73e31919b6",
+      "cases": 24,
+      "samples": 3072,
+      "strictCounterChecks": 216,
+      "gatePassed": false,
+      "failures": [
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1889.558863176419,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+          "kind": "throughput_mbps_min",
+          "observed": 1935.1554854078252,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1823.7653061571125,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_cbor_4m_native_contiguous",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1937.2879097880018,
+          "threshold": 2000.0
+        }
+      ]
+    },
+    {
+      "slot": "wamp-json-utf8-7763-abba-2-unqualified",
+      "index": 2,
+      "variant": "B",
+      "librarySha256": "1364216567b77953d769427b79c517a99cfd7cdd9648ab10c0256a73e31919b6",
+      "cases": 24,
+      "samples": 3072,
+      "strictCounterChecks": 216,
+      "gatePassed": true,
+      "failures": []
+    },
+    {
+      "slot": "wamp-json-utf8-7763-abba-2-unqualified",
+      "index": 3,
+      "variant": "A",
+      "librarySha256": "8604ead480c51c902b3e4b1d83e5f8a130ac415b3b8e331f6f8335431358c568",
+      "cases": 24,
+      "samples": 3072,
+      "strictCounterChecks": 216,
+      "gatePassed": false,
+      "failures": [
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+          "kind": "throughput_mbps_min",
+          "observed": 1935.5592641664189,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1820.6728681644765,
+          "threshold": 2000.0
+        },
+        {
+          "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+          "kind": "lifecycle_throughput_mbps_min",
+          "observed": 1988.4107851851852,
+          "threshold": 2000.0
+        }
+      ]
+    }
+  ]
+}
