@@ -223,6 +223,7 @@ def main():
     private_changes = git(ROOT, 'diff', '--name-only', CURRENT_PROGRAM, 'HEAD').decode().splitlines()
     assert set(private_changes) <= {
         '.github/workflows/mqtt-gateway-benchmarks.yml', 'tool/qualify_gateway_arm64_private.py',
+        'docs/private-v3-environment-qualification.md',
         'packages/connectanum_router/test/fixtures/owned_send_failure.c',
         'packages/connectanum_router/test/native/owned_send_failure_test.dart'}
     assert version('paho-mqtt') == '2.1.0' and version('coverage') == '7.16.2'
