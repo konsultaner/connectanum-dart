@@ -56,6 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           source bin/common.sh
+          dart_workspace_bootstrap
           build_native_ffi_test_release
           echo "CONNECTANUM_NATIVE_LIB=$CONNECTANUM_NATIVE_LIB" >> "$GITHUB_ENV"
           python3 tool/ci_native_artifact.py record --directory out/native --library "$CONNECTANUM_NATIVE_LIB"

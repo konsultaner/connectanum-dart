@@ -2314,3 +2314,11 @@ receipt. No original Core statement is deleted: all 781 map byte-for-byte and
 monotonically; the original FFI import offset remains one. Four unchanged-source
 records remain historical and unchanged. New quiet complete verification and
 complete hosted CI/mutation still precede handoff.
+
+The second four-slot admission run `47388101388` found two exact V3 hosts. Both
+produced the exact expected ARM library and 966 source hashes, then stopped
+before measurement because this private workflow copied the ignored Dart
+lockfile before fetching workspace dependencies. Invoke the existing canonical
+`dart_workspace_bootstrap` helper before the native build and lock capture.
+The failure is retained, no numeric sample ran, and all qualification/workload
+rules remain unchanged.
