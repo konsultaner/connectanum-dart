@@ -1,0 +1,59 @@
+name: WAMP EPYC 7763 SIMD UTF8 ABBA (unqualified)
+on:
+  push:
+    branches: [codex/probe-simd-utf8-7763-20261203]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CI: true
+jobs:
+  profile:
+    name: CPU admission and SIMD UTF8 ABBA (${{ matrix.slot }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Admit exact failing CPU before any numeric workload
+        id: cpu
+        shell: bash
+        run: |
+          mkdir -p out/wamp-simd-utf8-7763-abba
+          lscpu > out/wamp-simd-utf8-7763-abba/admission-hardware.txt
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          hardware = Path('out/wamp-simd-utf8-7763-abba/admission-hardware.txt').read_text()
+          admitted = 'AMD EPYC 7763' in hardware
+          receipt = dict(admitted=admitted, noMeasurementYet=True, source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip())
+          Path('out/wamp-simd-utf8-7763-abba/admission.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('admitted='+str(admitted).lower()+'\n')
+          print(json.dumps(receipt))
+          PY
+      - uses: dart-lang/setup-dart@v1
+        if: steps.cpu.outputs.admitted == 'true'
+        with:
+          sdk: 3.14.0
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.cpu.outputs.admitted == 'true'
+      - name: Bootstrap exact original source
+        if: steps.cpu.outputs.admitted == 'true'
+        run: bin/bootstrap
+      - name: Compare scalar and SIMD UTF8 validation with one common TLS implementation
+        if: steps.cpu.outputs.admitted == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u tool/wamp_simd_utf8_7763_abba.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: wamp-simd-utf8-7763-abba-${{ matrix.slot }}-unqualified
+          path: out/wamp-simd-utf8-7763-abba
+          if-no-files-found: error
