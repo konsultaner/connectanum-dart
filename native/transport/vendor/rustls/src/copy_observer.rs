@@ -10,11 +10,15 @@ static QUEUE_READ_BYTES: AtomicU64 = AtomicU64::new(0);
 static DEFRAMER_APPEND_BYTES: AtomicU64 = AtomicU64::new(0);
 static DEFRAMER_MOVE_BYTES: AtomicU64 = AtomicU64::new(0);
 static RECORD_BUFFER_BYTES: AtomicU64 = AtomicU64::new(0);
+// PRIVATE diagnostic: split the original eight record-buffer sites.
+static RECORD_BUFFER_SITES: [AtomicU64; 8] = [const { AtomicU64::new(0) }; 8];
 static RECORD_APPEND_BYTES: AtomicU64 = AtomicU64::new(0);
 
 /// Cumulative bytes actually copied at the named source sites.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Snapshot {
+    /// PRIVATE per-site diagnostic, never part of the C ABI.
+    pub record_buffer_sites: [u64; 8],
     /// Bytes appended from outbound source chunks, excluding buffer growth.
     pub outbound_chunk_copy_bytes: u64,
     /// Bytes read from a Rustls queue into the caller's destination.
@@ -33,6 +37,9 @@ pub struct Snapshot {
 /// Read this process's cumulative observations. This is partial TLS coverage.
 pub fn snapshot() -> Snapshot {
     Snapshot {
+        record_buffer_sites: core::array::from_fn(|i| {
+            RECORD_BUFFER_SITES[i].load(Ordering::Relaxed)
+        }),
         outbound_chunk_copy_bytes: OUTBOUND_CHUNK_BYTES.load(Ordering::Relaxed),
         queue_read_copy_bytes: QUEUE_READ_BYTES.load(Ordering::Relaxed),
         deframer_append_copy_bytes: DEFRAMER_APPEND_BYTES.load(Ordering::Relaxed),
@@ -111,7 +118,8 @@ pub(crate) fn deframer_move_copy(bytes: usize) {
     });
 }
 
-pub(crate) fn record_buffer_copy(bytes: usize) {
+pub(crate) fn record_buffer_copy(bytes: usize, site: usize) {
+    RECORD_BUFFER_SITES[site].fetch_add(bytes as u64, Ordering::Relaxed);
     RECORD_BUFFER_BYTES.fetch_add(bytes as u64, Ordering::Relaxed);
     #[cfg(test)]
     LOCAL.with(|value| {

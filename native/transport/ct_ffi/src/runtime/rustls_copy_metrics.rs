@@ -21,6 +21,11 @@ pub extern "C" fn ct_rustls_copy_metrics_snapshot(out: *mut CtRustlsCopyMetricsI
         return ERR_INVALID_ARGUMENT;
     }
     let observed = ct_core::rustls_copy_metrics_snapshot();
+    eprintln!(
+        "PRIVATE_RUSTLS_RECORD_SITES pid={} bytes={:?}",
+        std::process::id(),
+        observed.record_buffer_sites
+    );
     unsafe {
         out.write(CtRustlsCopyMetricsInfo {
             outbound_chunk_copy_bytes_total: observed.outbound_chunk_copy_bytes,

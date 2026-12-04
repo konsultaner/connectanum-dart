@@ -24,7 +24,7 @@ impl Clone for Payload<'_> {
             Self::Borrowed(bytes) => Self::Borrowed(bytes),
             Self::Owned(bytes) => {
                 let copied = bytes.clone();
-                crate::copy_observer::record_buffer_copy(copied.len());
+                crate::copy_observer::record_buffer_copy(copied.len(), 0);
                 Self::Owned(copied)
             }
         }
@@ -60,7 +60,7 @@ impl<'a> Payload<'a> {
             Self::Borrowed(bytes) => {
                 let copied = bytes.to_vec();
                 #[cfg(feature = "connectanum-copy-observer")]
-                crate::copy_observer::record_buffer_copy(copied.len());
+                crate::copy_observer::record_buffer_copy(copied.len(), 1);
                 copied
             }
             Self::Owned(bytes) => bytes,
@@ -168,7 +168,7 @@ pub struct PayloadU16<C: Cardinality = MaybeEmpty>(pub(crate) Vec<u8>, PhantomDa
 impl<C: Cardinality> Clone for PayloadU16<C> {
     fn clone(&self) -> Self {
         let copied = self.0.clone();
-        crate::copy_observer::record_buffer_copy(copied.len());
+        crate::copy_observer::record_buffer_copy(copied.len(), 2);
         Self(copied, PhantomData)
     }
 }
@@ -203,7 +203,7 @@ impl<C: Cardinality> Codec<'_> for PayloadU16<C> {
         let mut sub = r.sub(len)?;
         let body = sub.rest().to_vec();
         #[cfg(feature = "connectanum-copy-observer")]
-        crate::copy_observer::record_buffer_copy(body.len());
+        crate::copy_observer::record_buffer_copy(body.len(), 3);
         Ok(Self(body, PhantomData))
     }
 }
@@ -225,7 +225,7 @@ pub(crate) struct PayloadU8<C: Cardinality = MaybeEmpty>(pub(crate) Vec<u8>, Pha
 impl<C: Cardinality> Clone for PayloadU8<C> {
     fn clone(&self) -> Self {
         let copied = self.0.clone();
-        crate::copy_observer::record_buffer_copy(copied.len());
+        crate::copy_observer::record_buffer_copy(copied.len(), 4);
         Self(copied, PhantomData)
     }
 }
@@ -267,7 +267,7 @@ impl<C: Cardinality> Codec<'_> for PayloadU8<C> {
         let mut sub = r.sub(len)?;
         let body = sub.rest().to_vec();
         #[cfg(feature = "connectanum-copy-observer")]
-        crate::copy_observer::record_buffer_copy(body.len());
+        crate::copy_observer::record_buffer_copy(body.len(), 5);
         Ok(Self(body, PhantomData))
     }
 }

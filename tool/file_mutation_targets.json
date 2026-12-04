@@ -6,7 +6,8 @@
       "packages/connectanum_client/lib/src/file/file_transfer_stub.dart",
       "packages/connectanum_client/lib/src/file/file_transfer_digest.dart",
       "packages/connectanum_client/lib/src/file/file_transfer_digest_io.dart",
-      "packages/connectanum_client/lib/src/file/file_transfer_digest_stub.dart"
+      "packages/connectanum_client/lib/src/file/file_transfer_digest_stub.dart",
+      "packages/connectanum_client/lib/src/file/owned_file_chunks.dart"
     ],
     "tests": [
       "packages/connectanum_client/test/file_transfer_metadata_test.dart",

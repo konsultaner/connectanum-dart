@@ -2136,7 +2136,7 @@
     },
     "rustls/src/copy_observer.rs": {
       "upstream_sha256": null,
-      "sha256": "7b79a173636b49dc1583ef95e33722a2e497814c833ba80f7e4f166affa0b3b5"
+      "sha256": "acb276c9f0038daf62c6102a63eb9260c12de2241e515f80cc37b4a73a28e763"
     },
     "rustls/src/crypto/aws_lc_rs/hpke.rs": {
       "upstream_sha256": "3ebd35dbd22cf7914288565ab6946be7b243e6c61f079e18cb0f13075a368d68",
@@ -2308,7 +2308,7 @@
     },
     "rustls/src/msgs/base.rs": {
       "upstream_sha256": "74d54b3a3180a280a929f382cf9ca2792a739f5ddecfc5432238e34bbb0d77c0",
-      "sha256": "22ca4e7e92ee8f24d5c0a9729f4a3cab18807ed5f19342e9f801499ba990dfc4"
+      "sha256": "5c2024580f2ce7c39a48f26fe09cbd1b1094e31d72f0c0ec9e0457589b80e096"
     },
     "rustls/src/msgs/ccs.rs": {
       "upstream_sha256": "61117e8e8cc2fb7b030360f959b66d6392d34a601f4ae1dc7276bb444462a742",
@@ -2364,7 +2364,7 @@
     },
     "rustls/src/msgs/message/outbound.rs": {
       "upstream_sha256": "fb214090aff53ea7228519feeac4444fa4b0f389c9af6dc062bf6efbe6c8a8ff",
-      "sha256": "f0e833437979f1b2aabfb8935cf88a6447b0bbdb1a36670e791588a5470f2e0f"
+      "sha256": "a9cb6e07da884fc7486753b48a58bb8c4f9d3860d7233a303554238aa9322da0"
     },
     "rustls/src/msgs/message_test.rs": {
       "upstream_sha256": "4113f501bfae1ea42f300a6ae7bc3f8541c87d185482aa2b9abb735275f5b267",

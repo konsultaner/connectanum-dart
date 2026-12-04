@@ -40,6 +40,12 @@ with (out/'cli-envelope.jsonl').open('w') as log:subprocess.run([str(cli/'bundle
 # Preserve the exact DSO for any later independent perf report.
 import shutil
 shutil.copy2(native,out/'profiled-libct_ffi.so')
+# Preserve actual SDK ELF inputs for independent runtime-symbol resolution.
+sdk_bin=Path(shutil.which('dart')).resolve().parent
+sdk_out=out/'actual-sdk-bin';sdk_out.mkdir()
+for sdk_name in ['dart','dartvm','dartaotruntime']:
+ sdk_input=sdk_bin/sdk_name
+ if sdk_input.is_file():shutil.copy2(sdk_input,sdk_out/sdk_name)
 for obj,block in workloads:
  phase=out/obj['name'];phase.mkdir();scenario=phase/'original-case.toml';scenario.write_text('name = "private_original_case"\n[[workloads]]'+block)
  assert tomllib.loads(scenario.read_text())['workloads']==[obj]

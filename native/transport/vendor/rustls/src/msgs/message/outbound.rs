@@ -211,7 +211,7 @@ impl OutboundOpaqueMessage {
     pub fn into_plain_message(self) -> PlainMessage {
         let payload = self.payload.as_ref().to_vec();
         #[cfg(feature = "connectanum-copy-observer")]
-        crate::copy_observer::record_buffer_copy(payload.len());
+        crate::copy_observer::record_buffer_copy(payload.len(), 6);
         PlainMessage {
             version: self.version,
             typ: self.typ,
@@ -228,7 +228,7 @@ pub struct PrefixedPayload(Vec<u8>);
 impl Clone for PrefixedPayload {
     fn clone(&self) -> Self {
         let payload = self.0.clone();
-        crate::copy_observer::record_buffer_copy(payload.len());
+        crate::copy_observer::record_buffer_copy(payload.len(), 7);
         Self(payload)
     }
 }
