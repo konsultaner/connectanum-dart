@@ -1,120 +1,120 @@
-name: MQTT Gateway Benchmarks
+name: PRIVATE ARM64 gateway hardware qualification
 on:
-  workflow_call:
-    inputs:
-      record_only:
-        default: false
-        type: boolean
-      matrix:
-        default: release
-        type: string
   workflow_dispatch:
     inputs:
-      record_only:
-        description: Record diagnostic samples without enforcing the committed numeric budgets
-        default: false
-        type: boolean
-      matrix:
-        description: Smoke validation only, or smoke followed by the release matrix
-        default: release
-        type: choice
-        options: [release, smoke]
+      shards:
+        description: Original zero-based gateway shard indices to qualify, each with both source programs
+        default: '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15'
+        type: string
 permissions:
   contents: read
   actions: read
 env:
   CI: true
 jobs:
-  native-build:
-    name: Shared ffi-test Build
+  qualification:
+    name: PRIVATE matched V3 qualification; never a canonical CI pass
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+        working-directory: candidate
     steps:
       - uses: actions/checkout@v5
-      - uses: ./.github/actions/setup-ci
         with:
-          rust: 'true'
-      - id: rust
-        run: echo "identity=$(rustc -Vv | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v5
-        with:
-          path: native/transport/target/ffi-test
-          key: ffi-test-${{ runner.os }}-${{ runner.arch }}-${{ steps.rust.outputs.identity }}-${{ hashFiles('native/transport/**', 'bin/common.sh') }}
-          restore-keys: ffi-test-${{ runner.os }}-${{ runner.arch }}-${{ steps.rust.outputs.identity }}-
-      - name: Build and record the same-run ffi-test library
+          path: candidate
+          fetch-depth: 0
+      - name: Record actual host identity before selecting measurements
         run: |
           set -euo pipefail
-          source bin/common.sh
-          build_native_ffi_test_release
-          python3 tool/ci_native_artifact.py record --directory out/ci-native \
-            --library "$CONNECTANUM_NATIVE_LIB"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: mqtt-gateway-native-ffi-test
-          path: out/ci-native
-          if-no-files-found: error
-
-  smoke:
-    name: Gateway smoke with independent secure peers
-    needs: native-build
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
-    steps:
+          mkdir -p "$RUNNER_TEMP/gateway-v3-qualification"
+          lscpu --json > "$RUNNER_TEMP/gateway-v3-qualification/lscpu.json"
+          cat /proc/cpuinfo > "$RUNNER_TEMP/gateway-v3-qualification/cpuinfo.txt"
+          python3 - <<'PY'
+          import json,os,pathlib,platform,sys
+          sys.path.insert(0,'tool')
+          from run_mqtt_gateway_benchmark import cpu_signature_sha256
+          actual=dict(signature=cpu_signature_sha256(),architecture=platform.machine(),cpus=os.cpu_count())
+          pathlib.Path(os.environ['RUNNER_TEMP'],'gateway-v3-qualification','selection.json').write_text(json.dumps(actual,indent=2)+'\n')
+          print(actual,flush=True)
+          expected=dict(signature='a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9',architecture='aarch64',cpus=4)
+          if actual!=expected:
+              print('Required V3 identity unavailable. No measurement or qualification inferred.',flush=True)
+              sys.exit(78)
+          PY
       - uses: actions/checkout@v5
-      - uses: ./.github/actions/setup-ci
         with:
-          rust: 'true'
-      - uses: actions/download-artifact@v8
-        with:
-          name: mqtt-gateway-native-ffi-test
-          path: out/ci-native
-      - name: Verify native sources and prepare the workspace
-        run: |
-          set -euo pipefail
-          python3 tool/ci_native_artifact.py prepare --directory out/ci-native
-          echo "CONNECTANUM_NATIVE_LIB=$PWD/out/ci-native/libct_ffi.so" >> "$GITHUB_ENV"
-          bin/bootstrap
-      - uses: ./.github/actions/profile-mqtt-gateway
-        with:
-          matrix: smoke
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: mqtt-wamp-gateway-smoke
-          path: out/mqtt-gateway
-          if-no-files-found: error
-  release:
-    name: Gateway release ${{ matrix.shard }}
-    if: inputs.matrix == 'release'
-    needs: smoke
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
-    steps:
-      - uses: actions/checkout@v5
-      - uses: ./.github/actions/setup-ci
+          path: reference
+          ref: 4663197c91c14c87cc973ddc705947ebe3d06373
+          fetch-depth: 0
+      - uses: ./candidate/.github/actions/setup-ci
         with:
           rust: 'true'
       - uses: actions/download-artifact@v8
         with:
-          name: mqtt-gateway-native-ffi-test
-          path: out/ci-native
-      - name: Verify native sources and prepare the workspace
+          artifact-ids: '13097278504'
+          run-id: 41341341988
+          github-token: ${{ github.token }}
+          path: reference-native
+          merge-multiple: true
+          digest-mismatch: error
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: '15764548182'
+          run-id: 47183610627
+          github-token: ${{ github.token }}
+          path: current-native
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Verify the original actual native artifact against reference programs
         run: |
           set -euo pipefail
-          python3 tool/ci_native_artifact.py prepare --directory out/ci-native
-          echo "CONNECTANUM_NATIVE_LIB=$PWD/out/ci-native/libct_ffi.so" >> "$GITHUB_ENV"
-          bin/bootstrap
-      - uses: ./.github/actions/profile-mqtt-gateway
-        with:
-          shard: ${{ matrix.shard }}/16
-          record_only: ${{ inputs.record_only }}
-      - uses: actions/upload-artifact@v7
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'tool')
+          from qualify_gateway_arm64_private import prepare_native_artifact
+          prepare_native_artifact(Path('../reference'), Path('../reference-native'), 'reference')
+          PY
+          (cd ../reference && dart pub get)
+      - name: Verify the current actual native artifact and new ownership tests
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'tool')
+          from qualify_gateway_arm64_private import prepare_native_artifact
+          prepare_native_artifact(Path('.'), Path('../current-native'), 'current')
+          PY
+          export CONNECTANUM_NATIVE_LIB="$PWD/native/transport/target/ffi-test/release/libct_ffi.so"
+          dart pub get
+          dart test packages/connectanum_router/test/native/owned_send_failure_test.dart \
+            packages/connectanum_router/test/native/native_runtime_test.dart \
+            --concurrency=1 --reporter expanded
+      - name: Prepare the same pinned independent MQTT peers for both programs
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y mosquitto
+          python3 -m venv "$RUNNER_TEMP/gateway-python"
+          "$RUNNER_TEMP/gateway-python/bin/pip" install paho-mqtt==2.1.0 coverage==7.16.2
+      - name: Paired original-reference and current-source measurements; original numeric gates
+        env:
+          QUALIFICATION_SHARDS: ${{ inputs.shards }}
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/gateway-python/bin/python" tool/qualify_gateway_arm64_private.py \
+            --reference "$GITHUB_WORKSPACE/reference" \
+            --reference-native "$GITHUB_WORKSPACE/reference-native/libct_ffi.so" \
+            --current-native "$GITHUB_WORKSPACE/current-native/libct_ffi.so" \
+            --shards "$QUALIFICATION_SHARDS" \
+            --output "$RUNNER_TEMP/gateway-v3-qualification/measurements"
+      - name: Preserve every identity, unsuccessful attempt, partial pair and complete measurement
         if: always()
+        uses: actions/upload-artifact@v7
         with:
-          name: mqtt-wamp-gateway-${{ matrix.shard }}
-          path: out/mqtt-gateway
+          name: PRIVATE-gateway-v3-qualification
+          path: ${{ runner.temp }}/gateway-v3-qualification
           if-no-files-found: error
