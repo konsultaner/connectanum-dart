@@ -20,7 +20,7 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Reproduce each failure with a focused regression or minimal matched case.
 - [x] Fix native restored-baseline failure and demonstrate complete clean inventories.
 - [x] Fix full MessagePack VM/web and MCP/CLI diagnostic assertion failures.
-- [x] Fix WAMP fragmentation/file-transfer throughput against original floors.
+- [ ] Establish reliable WAMP fragmentation/file-transfer throughput against original floors.
 - [x] Run focused validation, local companion review and complete `bin/verify`.
 - [x] Publish a reviewable branch/PR and run all diagnostic and regular workflows.
 - [x] Repair the h2 0.4.21 fixture precondition; retain the 100-strike cap.
@@ -31,6 +31,52 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Qualify a fresh-current-source kernel fixture within the original MCP budgets.
 - [x] Reproduce and synchronize MCP overflow delivery before the first destructive poll.
 - [ ] Qualify the mixed ARM64 gateway runner hardware with the original numerical budgets.
+
+## Pub/Sub payload lifetime correction
+
+After a fresh passing `bin/test-fast`, integrate only the benchmark runner and
+its regression tests. Shared-topic fan-out delivers foreign worker IDs to every
+receiver; these payloads previously remained in a queue that could never match
+them. Untransformed receivers release known foreign-worker payloads before
+insertion. Own-worker iterations, malformed-metadata failures, generic replay
+semantics and all original traffic/counts/deadlines/in-flight bounds are preserved.
+PPT delivery paths remain unchanged. The final controlled fixture fails against
+the published original and passes with the repair; all 77 runner/buffer tests
+pass, analyzer is clean, and local companion review findings are verified.
+
+A private native TLS-CBOR probe retains 128 original samples and lowers maximum
+client RSS from 1,833,517,056 to 248,135,680 bytes. Single-pair data/lifecycle times
+822.711/939 ms versus 762.464/855 ms are diagnostic, not throughput qualification.
+Fixed same-host Linux ABBA `47242351180` covers all six prior failing cases.
+Private instrumentation, workflows, scripts and prefetch are excluded from this
+repair. Fresh frozen `bin/verify` and actual hosted workflows remain required.
+Published `b1ef578e` now passes VM Coverage and both Codecov checks; preserve their
+exact provenance rather than attributing them to this new benchmark revision.
+
+Upper V3 cohorts independently audit all nine available phases: reference/current
+8–11 pass; reference 12 fails relative CPU on `ws-5-json-65536-1-1-paho` /
+`mqtt_to_wamp`. Current 12–15 remain unmeasured. Preserve the reference failure
+and complete only those fixed missing groups under the checked-in current-environment
+protocol. No numerical budget changes or additional CPU admission are made.
+
+## Native mutation audit and real CPU sampling
+
+All 24 actual native mutation batch archives on `b1ef578e` independently pass
+complete inventory, source/tool/dependency pins, original/restored baseline logs,
+all outcome digests and unchanged strict assertion evidence. Five of twelve final
+reports are audited, including native macOS WAMP at 100%; the other reports,
+all four aggregate links, CI and Codecov remain pending. No complete workflow
+qualification is claimed from these partial final reports.
+
+Actual private CPU run `47237061621` records all three unchanged workloads.
+AOT-client PID filtering excludes the separate compiler process; router PID
+samples still include JIT startup. UTF-8 validation, JSON parsing, memory access
+and unresolved kernel samples remain leads. Keyword decoding already excludes
+the positional payload. Event fan-out explains the approximate 3:1 received-byte
+ratio; aggregate copy totals do not prove avoidable amplification. Private run
+`47240620721` attributes the eight original record-copy sites and retains actual
+SDK ELF binaries. The original C ABI guard and all 247 Rustls tests pass locally.
+No profiler, prefetch prototype, threshold change or unqualified CPU is ported.
 
 ## Current indexed-scan checkpoint and new native TLS findings
 

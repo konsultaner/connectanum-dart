@@ -1,9 +1,48 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: complete MCP overflow repair and mixed ARM64 hardware qualification without weakening budgets.
+Current milestone: WAMP payload-lifetime repair and mixed ARM64 hardware qualification without weakening budgets.
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
+
+Pub/Sub payload-lifetime repair is integrated after a fresh passing `bin/test-fast`.
+Every benchmark worker subscribes to the same topic; its buffer previously kept
+large deliveries for other worker IDs even though no waiter could consume them.
+For untransformed scenarios and events, release a known foreign worker's payload
+before enqueueing it. Keep own-worker iteration matching, every original topic,
+publication, fan-out, sample, deadline and in-flight limit. Metadata decoder errors
+retain their error identity. PPT paths and the generic replay buffer stay unchanged.
+Three controlled regressions and all 77 runner/buffer tests pass; analyzer is clean.
+The final fixture fails on original code and passes with this repair. A private
+ordinary native TLS-CBOR probe retains all 128 samples and reduces peak client RSS
+from 1,833,517,056 to 248,135,680 bytes. Its single timing pair is diagnostic only;
+fixed same-host Linux ABBA `47242351180` covers the six prior failing cases.
+The private profiler, native counters and file-prefetch prototype are excluded.
+Fresh complete verification and actual hosted qualification remain required.
+
+On published `b1ef578e`, Dart VM Coverage `144694473132` and both Codecov checks
+succeed. This confirms the earlier coverage repair on that exact source; it does
+not qualify this newly integrated benchmark change or complete all CI/mutation jobs.
+
+Latest native mutation audit: all 24 actual Linux/macOS batch archives from
+`47228676059` independently pass inventory, source/dependency pins, original and
+restored baselines, outcome-log digests and the unchanged strict assertion rules.
+Five of twelve final reports are audited: MessagePack VM 95.8115%, Base64 VM/web
+99.5495%, lazy web 95.7143%, and native macOS WAMP 100%. The remaining complete
+reports, all four aggregate-to-batch links, regular CI and Codecov remain required.
+These partial final reports do not establish complete mutation qualification.
+
+Private profiling `47237061621` records actual software CPU samples for all three
+original-count workloads. Filtered AOT-client PIDs exclude separate compiler
+processes; UTF-8 validation, JSON parsing, memory access and unresolved kernel
+samples contribute. Router samples still include its own JIT startup. Lazy keyword
+payload decoding is already independent of the large positional string. The
+roughly threefold received TLS bytes are consistent with original event fan-out;
+do not infer redundant copies from the aggregate alone. A separate private run
+`47240620721` splits the existing eight record-copy sites, preserves the 48-byte
+C ABI, and archives actual SDK binaries for symbol resolution. Its ABI guard and
+all 247 Rustls tests pass locally. Instrumentation stays outside this PR; no
+additional performance fix or CPU admission is justified by these samples yet.
 
 Latest indexed-scan verification: complete frozen `bin/verify` succeeds on
 `b1ef578e` from 23:30:11 to 23:52:44 UTC, including Chromium/Dart2Wasm. All 3,203
