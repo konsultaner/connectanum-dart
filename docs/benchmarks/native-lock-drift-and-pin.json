@@ -57,10 +57,6 @@
     "command": [
       "bin/verify"
     ],
-    "environment": {
-      "RUSTUP_TOOLCHAIN": "stable",
-      "CHROME_EXECUTABLE": "/Users/konsultaner/Applications/Chromium.app/Contents/MacOS/Chromium"
-    },
     "fileCount": 3213,
     "cleanBefore": true,
     "completedAtUtc": "2026-12-04T14:11:49.766112+00:00",
@@ -88,5 +84,35 @@
     "All 55 actual current CI jobs and all 58 PR checks must succeed.",
     "Fresh actual x64/ARM manifests must bind the original 965 source entries plus this exact tracked lock, with the original compiler/profile/feature pins.",
     "Fresh actual libraries and Cargo.lock must match the already-qualified digests; no floating or generic-launcher identity substitution."
-  ]
+  ],
+  "actualPinnedCiNativeBuildVerification": {
+    "actualRun": 47352229819,
+    "actualHead": "2dcb90b15f609eed734f6cf759c6aa0354faf18f",
+    "qualifiedRun": 47316856416,
+    "records": {
+      "ci-native-ffi-test": {
+        "actualMerge": "87f4e4cf3882a4d242ecd57c1f5d9737f512e979",
+        "allOriginal965InputsAndExactResolvedLockMatch": true,
+        "currentTrackedNativeInputs": 966,
+        "compilerProfileFeatureAndActualLibraryLockDigestsExactlyMatchQualifiedBuild": true,
+        "librarySha256": "a790d64699e5b912dee4bc5b43dc787ab78d4d0917d2cc972aebcf2940b4f848",
+        "cargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541"
+      },
+      "ci-gateway-native-arm64": {
+        "actualMerge": "87f4e4cf3882a4d242ecd57c1f5d9737f512e979",
+        "allOriginal965InputsAndExactResolvedLockMatch": true,
+        "currentTrackedNativeInputs": 966,
+        "compilerProfileFeatureAndActualLibraryLockDigestsExactlyMatchQualifiedBuild": true,
+        "librarySha256": "5557e814dc3359d8b649f010c3d5cf99a336b6762aa0e8e5f0efc735babd779c",
+        "cargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541"
+      }
+    },
+    "actualMergeTreeEqualsBranch": true,
+    "actualMergeCommit": "87f4e4cf3882a4d242ecd57c1f5d9737f512e979",
+    "actualMergeParents": [
+      "0a3d96e663363e8d1830baeb127cf4e33c6bbf41",
+      "2dcb90b15f609eed734f6cf759c6aa0354faf18f"
+    ],
+    "scope": "Build-only provenance verification. The contemporaneous overall workflow has a separate documentation lint failure; this does not claim workflow success."
+  }
 }
