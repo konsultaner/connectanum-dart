@@ -3,6 +3,27 @@
 Last updated: 2026-12-03.
 Current milestone: WAMP payload-lifetime repair and mixed ARM64 hardware qualification without weakening budgets.
 
+Latest frozen local verification on `8ee526eb` stops at the original complete
+serializer-inventory oracle: the new standalone Event-contract file was not in
+its explicit wrapper/support inventory. Preserve the clean frozen failure. All
+five new cases now live in the already imported JSON serializer suite, retaining
+every old test and inventory check. All 87 verification-script cases, all 94 JSON
+VM cases and the four portable Chrome/Dart2Wasm contracts pass; analysis is clean.
+No configured full Mutation target's source/test/support paths change. Shipping
+libraries remain byte-identical to runtime `3764ab21`; full verification must rerun.
+
+Actual `3764ab21` WAMP run `47265452920` completes all eight workload commands
+but fails one unchanged lifecycle floor: `websocket_file_json_64m_dart_buffered`
+records 1981.0735 < 2000 Mbit/s on actual EPYC 9V74. All original four 64-MiB
+iterations, 4-MiB chunks, worker/in-flight counts and deadlines remain. Its data
+window (778.024ms) is faster than prior passing `99e5ee6a` (842.364ms), while
+lifecycle is 1084ms versus 926ms; setup/teardown varies by about 220ms. This is
+not proof of a code regression or permission to waive the floor. Preserve the
+failed artifact/run and verify the current source against the original gate.
+The other four fresh runtime families pass. Exact 32-profile ARM qualification
+remains in progress; no CPU is admitted.
+
+
 Current validation runtime is `3764ab21`, published separately as
 `codex/gateway-arm64-json-fragments-20261203`. It also encodes ordinary binary
 JSON Events through the existing byte encoder into the original owned frame,

@@ -32,6 +32,29 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Reproduce and synchronize MCP overflow delivery before the first destructive poll.
 - [ ] Qualify the mixed ARM64 gateway runner hardware with the original numerical budgets.
 
+## Complete serializer corpus integration and remaining WAMP floor
+
+Frozen `8ee526eb` verification fails five subcases of the existing complete
+serializer-inventory oracle, with every input/HEAD unchanged and clean status
+before/after. The standalone new contract file was absent from explicit wrapper
+imports/support lists. Move all five cases into the already inventoried JSON
+serializer suite; retain all old tests, classifier rules and inventory assertions.
+All 87 script checks, 94 JSON VM cases and four portable Chrome/Dart2Wasm
+contracts now pass, with clean analysis. No configured full Mutation target
+source/test/support paths change; shipping runtime stays exactly `3764ab21`.
+Rerun complete frozen verification after this test-only integration.
+
+Actual WAMP `47265452920` has one original numerical failure: buffered Dart
+WebSocket JSON 64-MiB file lifecycle throughput 1981.0735 versus the unchanged
+2000-Mbit/s minimum on actual EPYC 9V74. All eight workload commands finish.
+Keep the failure and original counts/chunks/worker limits/deadlines. Its data
+window is 778.024ms, compared with prior passing 842.364ms; lifecycle instead
+is 1084ms versus 926ms. Setup/teardown, including the complete mandatory source
+file write/flush and session cleanup, needs evidence if the floor fails again.
+Do not move work outside timing, remove flushes, lower the floor, or claim a
+performance regression solely from this single lifecycle observation. The other
+four fresh canonical runtime families pass; current WAMP qualification remains open.
+
 ## Owned JSON event encoding candidate
 
 Runtime `3764ab21` combines the reviewed CBOR copy removal with binary JSON
