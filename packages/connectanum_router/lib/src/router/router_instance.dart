@@ -95,6 +95,7 @@ import 'config/http_route_transport_auth.dart';
 import '../native/runtime.dart';
 import '../native/mqtt_frame_buffer.dart';
 import 'isolate_support.dart';
+import 'owned_cbor_value.dart';
 import 'models/endpoint.dart';
 import 'models/router_config.dart';
 import 'models/router_listener.dart';

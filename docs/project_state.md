@@ -20,6 +20,30 @@ GC protocol and every original numerical cap. No numeric retry is selected.
 Earlier complete reports below retain their actual source scope; current final
 handoff is blocked on this memory failure and the resulting complete validation.
 
+## Owned CBOR byte-string repair — validation pending
+
+The fresh CBOR fragment decoder accumulated each byte string in its own mutable
+`Uint8Buffer`, then copied the entire payload again during conversion to Dart
+application arguments. Internal conversion now consumes that owned tree and
+returns a mutable `Uint8List` view limited to the used bytes. Ordinary and
+read-only list inputs retain the independent copying fallback. Recursive
+list/map/scalar behavior and encoded-input isolation remain unchanged. The
+internal helper is not exported from the package API; `typed_data` is now an
+explicit dependency at its already-resolved version.
+
+The allocation regression fails with the original conversion and passes with
+the owned view. Seven focused cases pass on VM and real Chromium/Dart2Wasm,
+including exact used length after growth, separate decode ownership, mutable
+fallback, nested maps and indefinite byte strings. Existing 198 worker/live
+MQTT gateway and 35 internal-call lifecycle cases pass, including an explicit 64-KiB encoded
+CBOR CALL with nested keyword bytes, in-place mutation, reply transfer and
+argument survival after both internal sessions close. A first browser command
+from the workspace root failed to load the suite; the canonical package-root
+command runs all seven successfully. These functional results do not establish
+an RSS pass. Fresh complete CI and diagnostic campaigns plus frozen `bin/verify`
+remain required on the repaired source. All original caps and protocols stay
+unchanged; the failed V3 measurement above remains retained.
+
 ## Native dependency reproducibility
 
 Documentation-only head `2dbf98f2` exposed an actual build-input drift in CI

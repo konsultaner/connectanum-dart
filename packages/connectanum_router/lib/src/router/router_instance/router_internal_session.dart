@@ -1603,7 +1603,7 @@ Uint8List? _extractTransferredWrappedPayloadBytes(
 }
 
 Object? _decodeCborPayloadFragment(Uint8List bytes) {
-  return _cborValueToDart(cbor.decode(bytes));
+  return materializeOwnedCborValue(cbor.decode(bytes));
 }
 
 Object? _decodeJsonPayloadFragment(Uint8List bytes) {
@@ -1641,37 +1641,6 @@ Object? _normalizeJsonBinaryPayload(Object? value) {
       );
     }
     return Map<Object?, Object?>.fromEntries(entries);
-  }
-  return value;
-}
-
-Object? _cborValueToDart(Object? value) {
-  if (value is CborBytes) {
-    return Uint8List.fromList(value.bytes);
-  }
-  if (value is CborList) {
-    return value.map(_cborValueToDart).toList(growable: false);
-  }
-  if (value is CborMap) {
-    final entries = <MapEntry<Object?, Object?>>[];
-    value.forEach((key, nestedValue) {
-      entries.add(
-        MapEntry<Object?, Object?>(
-          _cborValueToDart(key),
-          _cborValueToDart(nestedValue),
-        ),
-      );
-    });
-    final allStringKeys = entries.every((entry) => entry.key is String);
-    if (allStringKeys) {
-      return Map<String, Object?>.fromEntries(
-        entries.map((entry) => MapEntry(entry.key as String, entry.value)),
-      );
-    }
-    return Map<Object?, Object?>.fromEntries(entries);
-  }
-  if (value is CborValue) {
-    return value.toObject();
   }
   return value;
 }
