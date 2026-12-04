@@ -127,6 +127,7 @@ void _observePublicationCommands(
       event['supportsMessageBatches'] = !legacy;
     }
     if (event['type'] == 'worker_send_batch') {
+      WorkerFrameBatch.materialize(event);
       final frames = event['messages'] as List;
       final bodies = [
         for (final frame in frames)

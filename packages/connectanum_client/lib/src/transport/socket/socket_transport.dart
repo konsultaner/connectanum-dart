@@ -11,6 +11,7 @@ import 'package:logging/logging.dart';
 import '../../transport/socket/socket_helper.dart';
 import '../abstract_transport.dart';
 import '../dart_transport_copy_metrics.dart';
+import '../direct_read_socket_io.dart';
 import '../native/canonical_base64_io.dart';
 import '../native/external_byte_buffer.dart';
 
@@ -223,7 +224,11 @@ class SocketTransport extends AbstractTransport implements DrainableTransport {
           onBadCertificate: (certificate) => _allowInsecureCertificates,
         );
       } else {
-        socket = await Socket.connect(_host, _port);
+        socket =
+            await (IOOverrides.current == null &&
+                    (Platform.isLinux || Platform.isMacOS)
+                ? DirectReadSocket.connect(_host, _port)
+                : Socket.connect(_host, _port));
       }
       if (openAttempt != _openAttempt) {
         socket.destroy();

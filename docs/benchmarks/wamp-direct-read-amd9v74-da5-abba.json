@@ -1,0 +1,152 @@
+{
+  "diagnosticOnly": true,
+  "canonicalQualification": false,
+  "integrityPass": true,
+  "affectedAmdIdentityRequired": true,
+  "sourceCommit": "da5fa5dd145234c59fe63695208ca3cf23a1f081",
+  "all8OriginalCounts": true,
+  "unchangedOriginalPolicy": {
+    "metrics": [
+      {
+        "kind": "throughput_mbps_min",
+        "threshold": 2000.0,
+        "scenario": "wamp_file_transfer_throughput"
+      },
+      {
+        "kind": "lifecycle_throughput_mbps_min",
+        "threshold": 2000.0,
+        "scenario": "wamp_file_transfer_throughput"
+      }
+    ]
+  },
+  "phases": [
+    {
+      "workload": "rawsocket_file_json_64m_dart_buffered",
+      "variant": "baseline",
+      "index": 0,
+      "dataMs": 740.292,
+      "lifeMs": 1116,
+      "dataMbps": 2900.860265949112,
+      "lifeMbps": 1924.2685017921146,
+      "originalDataFloorPass": true,
+      "originalLifecycleFloorPass": false,
+      "originalCounterAndPerformanceGateExit": 1
+    },
+    {
+      "workload": "rawsocket_file_json_64m_dart_buffered",
+      "variant": "candidate",
+      "index": 1,
+      "dataMs": 541.593,
+      "lifeMs": 851,
+      "dataMbps": 3965.1244532333326,
+      "lifeMbps": 2523.4825475910693,
+      "originalDataFloorPass": true,
+      "originalLifecycleFloorPass": true,
+      "originalCounterAndPerformanceGateExit": 0
+    },
+    {
+      "workload": "rawsocket_file_json_64m_dart_buffered",
+      "variant": "candidate",
+      "index": 2,
+      "dataMs": 573.276,
+      "lifeMs": 963,
+      "dataMbps": 3745.9856125147403,
+      "lifeMbps": 2229.993403946002,
+      "originalDataFloorPass": true,
+      "originalLifecycleFloorPass": true,
+      "originalCounterAndPerformanceGateExit": 0
+    },
+    {
+      "workload": "rawsocket_file_json_64m_dart_buffered",
+      "variant": "baseline",
+      "index": 3,
+      "dataMs": 665.64,
+      "lifeMs": 1020,
+      "dataMbps": 3226.1938104681212,
+      "lifeMbps": 2105.376125490196,
+      "originalDataFloorPass": true,
+      "originalLifecycleFloorPass": true,
+      "originalCounterAndPerformanceGateExit": 0
+    },
+    {
+      "workload": "websocket_file_json_64m_dart_buffered",
+      "variant": "baseline",
+      "index": 0,
+      "dataMs": 807.289,
+      "lifeMs": 1193,
+      "dataMbps": 2660.1175638464047,
+      "lifeMbps": 1800.0701156747696,
+      "originalDataFloorPass": true,
+      "originalLifecycleFloorPass": false,
+      "originalCounterAndPerformanceGateExit": 1
+    },
+    {
+      "workload": "websocket_file_json_64m_dart_buffered",
+      "variant": "candidate",
+      "index": 1,
+      "dataMs": 585.72,
+      "lifeMs": 881,
+      "dataMbps": 3666.399726831933,
+      "lifeMbps": 2437.55238138479,
+      "originalDataFloorPass": true,
+      "originalLifecycleFloorPass": true,
+      "originalCounterAndPerformanceGateExit": 0
+    },
+    {
+      "workload": "websocket_file_json_64m_dart_buffered",
+      "variant": "candidate",
+      "index": 2,
+      "dataMs": 546.412,
+      "lifeMs": 858,
+      "dataMbps": 3930.154623251319,
+      "lifeMbps": 2502.8946946386945,
+      "originalDataFloorPass": true,
+      "originalLifecycleFloorPass": true,
+      "originalCounterAndPerformanceGateExit": 0
+    },
+    {
+      "workload": "websocket_file_json_64m_dart_buffered",
+      "variant": "baseline",
+      "index": 3,
+      "dataMs": 820.781,
+      "lifeMs": 1156,
+      "dataMbps": 2616.3905451027745,
+      "lifeMbps": 1857.6848166089965,
+      "originalDataFloorPass": true,
+      "originalLifecycleFloorPass": false,
+      "originalCounterAndPerformanceGateExit": 1
+    }
+  ],
+  "means": [
+    {
+      "workload": "rawsocket_file_json_64m_dart_buffered",
+      "baselineMeanDataMs": 702.966,
+      "candidateMeanDataMs": 557.4345,
+      "baselineMeanLifeMs": 1068,
+      "candidateMeanLifeMs": 907,
+      "allCandidatePhasesFasterThanEveryBaselineData": true
+    },
+    {
+      "workload": "websocket_file_json_64m_dart_buffered",
+      "baselineMeanDataMs": 814.035,
+      "candidateMeanDataMs": 566.066,
+      "baselineMeanLifeMs": 1174.5,
+      "candidateMeanLifeMs": 869.5,
+      "allCandidatePhasesFasterThanEveryBaselineData": true
+    }
+  ],
+  "allCandidateOriginalFloorsPass": true,
+  "provenance": {
+    "runId": 47292828961,
+    "jobId": 144905108518,
+    "artifactId": 15820444181,
+    "artifactBytes": 8595114,
+    "artifactSha256": "34d2689f13722636bfecfd051e4190c7dea94301c350c502bc08f730ab1c2fe3",
+    "runUrl": "https://github.com/konsultaner/connectanum-dart/actions/runs/47292828961",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "nativeLibrarySha256": "ea2385563ad19aea96d100ffc4812b2d4c81b763577492e75530518d394d2f51",
+    "cargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541"
+  },
+  "scope": "Mechanism evidence on the measured da5fa5dd prototype only. The final adapter adds SDK close/done future and outgoing-stream-error parity repairs. This is not qualification of the combined runtime or the full canonical 117-case workflow, and is not an Intel 8370C measurement."
+}

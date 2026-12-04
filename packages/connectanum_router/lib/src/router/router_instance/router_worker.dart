@@ -273,6 +273,24 @@ final class WorkerFrameBatch {
   static const _byteLimit = 1024 * 1024;
   static const _frameLimit = 64;
 
+  /// Resolve each transferred body once at the receiving isolate boundary.
+  /// Removing the transfer references also permits diagnostic forwarders.
+  static void materialize(Map message) {
+    if (message['transferredJsonBodies'] != true) return;
+    final bodies = Map<TransferableTypedData, Uint8List>.identity();
+    for (final value in message['messages'] as List) {
+      final frame = value as Map;
+      frame['fragments'] = <Uint8List>[
+        for (final part in frame['fragments'] as List)
+          if (part is TransferableTypedData)
+            bodies.putIfAbsent(part, () => part.materialize().asUint8List())
+          else
+            part as Uint8List,
+      ];
+    }
+    message.remove('transferredJsonBodies');
+  }
+
   Uint8List _encodeJsonBody(Uint8List input) {
     if (identical(input, _jsonBody)) return _jsonEncoded!;
     final encoded = json_serializer.encodeBase64Bytes(input);
@@ -304,11 +322,36 @@ final class WorkerFrameBatch {
   }
 
   void flush() {
+    final jsonFrames = _jsonFrames;
     _jsonBody = null;
     _jsonEncoded = null;
     _jsonFrames = false;
     if (_frames.isEmpty) return;
-    target.send({'type': 'worker_send_batch', 'messages': _frames});
+    if (jsonFrames) {
+      final bodies = Map<Uint8List, TransferableTypedData>.identity();
+      target.send({
+        'type': 'worker_send_batch',
+        'transferredJsonBodies': true,
+        'messages': [
+          for (final frame in _frames)
+            {
+              ...frame,
+              'fragments': <Object>[
+                for (final part in frame['fragments'] as List<Uint8List>)
+                  if (part.length >= 16 * 1024)
+                    bodies.putIfAbsent(
+                      part,
+                      () => TransferableTypedData.fromList([part]),
+                    )
+                  else
+                    part,
+              ],
+            },
+        ],
+      });
+    } else {
+      target.send({'type': 'worker_send_batch', 'messages': _frames});
+    }
     _frames.clear();
     _bytes = 0;
   }

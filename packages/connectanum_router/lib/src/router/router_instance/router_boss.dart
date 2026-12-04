@@ -1902,6 +1902,7 @@ class _RouterBoss {
         ..['type'] = 'worker_session_opened'
         ..addAll(message.cast<String, Object?>());
     } else if (type == 'worker_send_batch') {
+      WorkerFrameBatch.materialize(message);
       for (final frame in message['messages'] as List) {
         _handleEvent({...frame as Map, 'type': 'worker_send'});
       }

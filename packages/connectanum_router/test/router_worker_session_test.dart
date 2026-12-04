@@ -145,6 +145,77 @@ void _sendSharedJsonFrames(SendPort target) {
 }
 
 void main() {
+  test('immutable JSON batch transfers each encoded body once', () async {
+    final port = ReceivePort();
+    try {
+      final pending = port.first;
+      final body = Uint8List.fromList(List.generate(65536, (i) => i % 251));
+      final batch = WorkerFrameBatch(
+        port.sendPort,
+        shareImmutableJsonBodies: true,
+      );
+      for (var recipient = 0; recipient < 4; recipient++) {
+        sendWorkerMessagePayload(
+          port.sendPort,
+          NativeMessageSerializer.json,
+          event_msg.Event(
+            recipient + 1,
+            19,
+            event_msg.EventDetails(),
+            arguments: [body],
+          ),
+          {'connectionId': recipient + 1},
+          frameBatch: batch,
+        );
+      }
+      batch.flush();
+      body.fillRange(0, body.length, 0);
+      final message = await pending.timeout(const Duration(seconds: 5)) as Map;
+      expect(message['transferredJsonBodies'], isTrue);
+      final frames = message['messages'] as List;
+      final transferred = [
+        for (final frame in frames) (frame['fragments'] as List)[1],
+      ];
+      expect(transferred, everyElement(isA<TransferableTypedData>()));
+      expect(
+        transferred.every((part) => identical(part, transferred.first)),
+        isTrue,
+      );
+      WorkerFrameBatch.materialize(message);
+      WorkerFrameBatch.materialize(message);
+      final materialized = [
+        for (final frame in frames)
+          (frame['fragments'] as List)[1] as Uint8List,
+      ];
+      expect(
+        materialized.every((part) => identical(part, materialized.first)),
+        isTrue,
+      );
+      expect(
+        base64.decode(ascii.decode(materialized.first)),
+        List.generate(65536, (i) => i % 251),
+      );
+      final forwarded = ReceivePort();
+      try {
+        final next = forwarded.first;
+        forwarded.sendPort.send(message);
+        final copied = await next as Map;
+        WorkerFrameBatch.materialize(copied);
+        final part =
+            (((copied['messages'] as List).first as Map)['fragments']
+                    as List)[1]
+                as Uint8List;
+        expect(
+          base64.decode(ascii.decode(part)),
+          List.generate(65536, (i) => i % 251),
+        );
+      } finally {
+        forwarded.close();
+      }
+    } finally {
+      port.close();
+    }
+  });
   test('immutable JSON fanout shares one encoded binary body', () async {
     final port = ReceivePort();
     try {
@@ -154,6 +225,7 @@ void main() {
       final bodies = <Uint8List>[];
       for (var generation = 0; generation < 2; generation++) {
         final batch = batches[generation] as Map;
+        WorkerFrameBatch.materialize(batch);
         expect(batch['type'], 'worker_send_batch');
         final frames = batch['messages'] as List;
         expect(frames.map((f) => f['connectionId']), [1, 2, 3, 4]);
@@ -222,6 +294,7 @@ void main() {
       final recipients = <int>[];
       for (final value in batches) {
         final event = value as Map;
+        WorkerFrameBatch.materialize(event);
         expect(event['type'], 'worker_send_batch');
         final frames = event['messages'] as List;
         expect(frames.length, lessThanOrEqualTo(64));
@@ -337,6 +410,8 @@ void main() {
         final before = outputs[0] as Map,
             direct = outputs[1] as Map,
             after = outputs[2] as Map;
+        WorkerFrameBatch.materialize(before);
+        WorkerFrameBatch.materialize(after);
         expect(before['type'], 'worker_send_batch');
         expect((before['messages'] as List).single['connectionId'], 1);
         expect(direct['connectionId'], 2);

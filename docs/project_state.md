@@ -3,23 +3,40 @@
 Last updated: 2026-12-03.
 Current milestone: finish WAMP file-throughput and final hosted qualification; complete strict ARM64 evidence is now integrated.
 
-## Private N2 fan-out experiment — not qualified
+## Combined Socket and JSON ownership repair — qualification pending
 
-Original-N2 current CI `47280397181` fails normal broker drained RSS for
-`tls-3.1.1-json-65536-4-16`, MQTT→WAMP: 78,655,488 > 61,865,984 bytes.
-The full independent retention matrix and all other profile checks pass.
-This isolated branch shares one Base64 body only within the received immutable
-worker command and the existing 1-MiB/64-frame batch bounds. Ordinary callers
-retain their owned-frame fallback. No numeric, queue, GC or timing policy changes.
-Unchanged baseline `bin/test-fast` passes before edits; eight new ownership,
-metadata, bounds and fallback contracts pass. All 222 worker/live MQTT/Paho
-cases pass with zero skips, final analysis is clean and bounded local judgment
-finds no ownership/lifecycle defect. Mixed-codec graphs flush at the encoded-body
-format boundary. Live integration now requires
-JSON shared-batch evidence (four recipients; three batched mixed-codec peers),
-retaining all original exact payload/delivery/identity/error assertions.
-The production RSS repair remains unqualified pending original N2/V3 measurements
-and complete final verification. PR #139 integration remains on `6f1c4b80`.
+PR #139 remains on `6f1c4b80`; this separate candidate is not yet integrated.
+The final regular CI on that PR has 53 successful jobs and two failures: original
+N2 gateway shard 11 and its dependent aggregate. Both Codecov checks pass.
+
+The first immutable JSON fan-out prototype (`8cb3a434`) passes frozen
+`bin/verify` and 222 worker/live MQTT/Paho tests, but fails the controlled original
+N2 ABBA (`47292794261`). Both baseline phases pass; both candidate phases exceed
+the unchanged 61,865,984-byte normal broker drained-RSS cap (63,455,232 and
+65,302,528 bytes). The separately collected bounded-nursery retention checks
+pass; this is not evidence of a live-object leak. Preserve all four phases.
+
+The next implementation transfers each shared encoded body once per isolate
+batch, then materializes it once at the receiving boundary. It retains the
+1-MiB/64-frame limits, immutable command scope, codec-boundary flushes and ordinary
+caller snapshots. All 223 worker/live MQTT/Paho tests pass with zero skips,
+including transferred identity, snapshot, idempotent materialization and forwarding.
+No workload, budget, GC, queue, timing or delivery policy changes.
+
+Plain Linux/macOS Socket and WebSocket connections use public `RawSocket` owned
+reads to avoid the SDK gather-copy. TLS and overridden I/O keep SDK behavior.
+The adapter has 33 passing Socket/TLS/API/race tests; all 174 VM transport tests
+and 63 browser tests pass. Two SDK-parity defects (close/done future identity and
+outgoing source-error routing) were reproduced and repaired. Analysis is clean.
+The fixed AMD 9V74 ABBA retains every failed baseline and passes both original
+2000-Mbit/s metrics in all four prototype candidate phases; see the
+[scoped portable evidence](benchmarks/wamp-direct-read-amd9v74-da5-abba.json).
+It does not qualify the final combined runtime or claim an Intel measurement.
+
+Next: measure this transferred-body implementation against the original N2
+profile gates, run the complete canonical WAMP inventory and all 32 ARM gateway
+profiles on the combined source, and complete frozen local verification plus final
+CI and affected mutation validation. Every numeric threshold remains unchanged.
 
 Complete independent raw audit of composite runtime `3764ab21` passes all
 32 original ARM profiles, both directions, every normal/control/retention check
