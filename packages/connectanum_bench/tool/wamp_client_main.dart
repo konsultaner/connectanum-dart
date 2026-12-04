@@ -142,6 +142,10 @@ Future<void> main(List<String> args) async {
           dartCopyMetrics = DartTransportCopyMetrics.endWindow();
           portableE2eeMetrics = PortableE2eeCopyMetrics.endWindow();
         }
+        PrivateWampTiming.report({
+          'nativeCanonicalByteFramesSupported':
+              nativeRuntime.supportsCanonicalByteFrames,
+        });
         final fileMetrics = nativeRuntime
             .fileSegmentMetricsSnapshot()
             .deltaFrom(fileMetricsBefore);
