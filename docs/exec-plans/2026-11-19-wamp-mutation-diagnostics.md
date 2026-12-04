@@ -6,6 +6,22 @@ Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
 Branch: `codex/fix-wamp-mutation-diagnostics`.
 
+## Fresh exact MQTT proof — closing verification
+
+The complete macOS and Linux Cargo and Dart FFI coverage commands pass on the
+actual 967-input TLS/JSON native source. Linux evidence is `47408448764` /
+`68b35e91`; macOS frozen source is `3edc2516`. The proof refresh retains all
+979 original MQTT statements, exact unchanged source-block mappings, both real
+coverage channels and every original archive provenance. All publication-tooling
+contracts pass after this refresh. No measured count is relabeled or fabricated.
+
+Independent raw audits of `3edc2516` confirm all nine WAMP-profile scenarios,
+102 cases, 918 strict transport checks and 108 original throughput/p95 rules.
+All three original kTLS smoke cases pass with enable/require flags both one.
+The source-scoped evidence is retained in
+`wamp-tls-json-profile-ktls-qualification.json`. Full final verification and
+remaining diagnostic qualification are still required; no all-green claim yet.
+
 ## Closing validation — MQTT proof and hosted capacity
 
 Frozen `bin/verify` on `3edc2516` fails the publication-tooling contract because
