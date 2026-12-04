@@ -1,4 +1,4 @@
-name: PRIVATE Intel direct socket read ABBA
+name: PRIVATE AMD 9V74 direct socket read ABBA
 on:
   workflow_dispatch:
 permissions:
@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Record actual Intel identity before workloads
+      - name: Record actual AMD 9V74 identity before workloads
         run: |
           mkdir -p out/direct-read
           lscpu > out/direct-read/lscpu.txt
@@ -22,8 +22,8 @@ jobs:
           actual=dict(cpuModel=model,architecture=platform.machine(),logicalCpus=os.cpu_count())
           Path('out/direct-read/identity.json').write_text(json.dumps(actual,indent=2))
           print(actual)
-          if 'Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz' != model or platform.machine()!='x86_64' or os.cpu_count()!=4:
-              print('Required Intel identity unavailable. No workload executed or qualification inferred.')
+          if 'AMD EPYC 9V74 80-Core Processor' != model or platform.machine()!='x86_64' or os.cpu_count()!=4:
+              print('Required AMD 9V74 identity unavailable. No workload executed or qualification inferred.')
               sys.exit(78)
           CPU
       - uses: dart-lang/setup-dart@v1
@@ -39,6 +39,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: PRIVATE-Intel-direct-read-ABBA
+          name: PRIVATE-AMD-9V74-direct-read-ABBA
           path: out/direct-read
           if-no-files-found: error
