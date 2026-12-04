@@ -1,7 +1,24 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: diagnostic runtime qualified and native dependency graph pinned; PR #139 awaits review.
+Current milestone: repair V3 WSS/CBOR gateway peak memory and finish final CI.
+
+## Current blocker — V3 WSS/CBOR gateway peak memory
+
+Final CI `47355301691`, gateway shard 7 (`145130007727`), fails the original
+broker peak-RSS rules for `wss-3.1.1-cbor-65536-4-16`, WAMP→MQTT, on the exact
+qualified V3 signature. Peak RSS is 101,281,792 bytes against 95,420,416 bytes.
+Normal drained RSS and the separate bounded-nursery retention phase pass; every
+other check for this profile passes. The native library and resolved dependency
+graph are byte-identical to qualification, so the lock repair remains confirmed.
+The earlier complete `150ba5e3` matrix ran this shard on N2; that result does not
+waive this actual V3 miss. Preserve the [failed measurement](benchmarks/wss-cbor-gateway-2f096-peak-failure.json).
+
+Investigate and reproduce the allocation/ownership path, retain all five normal
+and five separate retention cycles, controls, messages, windows, queues, timing,
+GC protocol and every original numerical cap. No numeric retry is selected.
+Earlier complete reports below retain their actual source scope; current final
+handoff is blocked on this memory failure and the resulting complete validation.
 
 ## Native dependency reproducibility
 

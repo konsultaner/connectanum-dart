@@ -1,0 +1,35 @@
+{
+  "actualRun": 47355301691,
+  "actualJob": 145130007727,
+  "actualBranchHead": "2f0960231c086c8a9120d2d22213c838e5ce7aad",
+  "actualMerge": "74f6dfd7ca94317c01d101614bc0fb37dff952e2",
+  "artifactId": 15855508960,
+  "artifactSha256": "71e32e6fa56348ea715bb5aed27c44f10349899688531707af08ac5c9e224c94",
+  "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+  "nativeLibrarySha256": "5557e814dc3359d8b649f010c3d5cf99a336b6762aa0e8e5f0efc735babd779c",
+  "profile": "wss-3.1.1-cbor-65536-4-16",
+  "direction": "wamp_to_mqtt",
+  "observedPeakRssBytes": 101281792,
+  "originalPeakRssLimitBytes": 95420416,
+  "normalDrainedRssBytes": 73269248,
+  "separateRetentionPeakRssBytes": 48939008,
+  "failedChecks": [
+    "peak_rss",
+    "broker_peak_rss_bytes"
+  ],
+  "allOtherChecksPassed": true,
+  "workload": {
+    "matrix": "release",
+    "shard": "7/16",
+    "runs": 5,
+    "messages": 5000,
+    "warmup": 200,
+    "warmup_seconds": 1,
+    "drain_seconds": 0.5,
+    "load_timeout_seconds": 300,
+    "overload_runs": 3,
+    "overload_messages": 2048,
+    "overload_stall_ms": 20000
+  },
+  "scope": "Observed real current-CI failure on qualified V3; not waived by earlier N2 success. No numerical retry selected. Investigate/reproduce allocation ownership before changing behavior."
+}
