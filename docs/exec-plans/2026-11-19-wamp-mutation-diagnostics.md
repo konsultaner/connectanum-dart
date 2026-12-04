@@ -2322,3 +2322,10 @@ lockfile before fetching workspace dependencies. Invoke the existing canonical
 `dart_workspace_bootstrap` helper before the native build and lock capture.
 The failure is retained, no numeric sample ran, and all qualification/workload
 rules remain unchanged.
+
+The bootstrap-corrected V3 run `47389175658` passes the original raw rules,
+but its captured Dart lock resolves CBOR 6.5.4 and five other transitive/tooling
+updates. It does not qualify the frozen verified 6.5.2 graph. Merge the root
+lock pin `2e242a40` and compare every runtime/policy input against that actual
+base, checking its exact lock hash before measurements. Preserve the earlier
+pass at its real graph. Native library, 966 native hashes and all caps stay fixed.

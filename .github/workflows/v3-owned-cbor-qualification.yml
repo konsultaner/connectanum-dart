@@ -33,7 +33,7 @@ jobs:
           assert budget['hardware']['qualified_cpu_signatures_sha256']==[expected]
           eligible=signature==expected
           assert platform.machine()=='aarch64'
-          base='37ec7f4f7c3c2b8518dc170bcf332635fdeea0c5'
+          base='2e242a403bd61434570cf57c5656947b7ce384d9'
           paths=subprocess.check_output(['git','ls-files','-z']).decode().split('\0')
           hashes={}
           for name in paths:
@@ -57,6 +57,11 @@ jobs:
           set -euo pipefail
           source bin/common.sh
           dart_workspace_bootstrap
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          assert hashlib.sha256(Path('pubspec.lock').read_bytes()).hexdigest()=='a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35'
+          PY
           build_native_ffi_test_release
           echo "CONNECTANUM_NATIVE_LIB=$CONNECTANUM_NATIVE_LIB" >> "$GITHUB_ENV"
           python3 tool/ci_native_artifact.py record --directory out/native --library "$CONNECTANUM_NATIVE_LIB"
