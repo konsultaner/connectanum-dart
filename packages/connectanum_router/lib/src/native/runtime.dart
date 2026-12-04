@@ -145,6 +145,13 @@ abstract interface class NativeRuntimeWithMqttFrames
   List<MqttFrame>? pollMqttFrames(int connectionId, MqttFrameDecoder decoder);
 }
 
+/// Supplies independently owned packet storage without growing the Dart heap
+/// for large native MQTT publications. Runtimes without this optional capability
+/// retain the managed packet encoder.
+abstract interface class NativeRuntimeWithMqttPacketAllocation {
+  Uint8List allocateMqttPacket(int length);
+}
+
 /// Creates and reloads listeners without replacing process-wide configuration.
 abstract class NativeRuntimeWithRouterConfiguration implements NativeRuntime {
   bool get supportsRouterConfiguration;
@@ -2352,6 +2359,7 @@ class NativeTransportRuntime
         NativeRuntimeWithHandles,
         NativeRuntimeWithMessageFragments,
         NativeRuntimeWithMqttFrames,
+        NativeRuntimeWithMqttPacketAllocation,
         NativeRuntimeWithConfiguredListeners,
         NativeRuntimeWithRouterConfiguration,
         NativeRuntimeWithInternalCallForwarding {
@@ -2887,7 +2895,18 @@ class NativeTransportRuntime
     if (length == 0) return null;
     // The final decoder copies input into owned bodies synchronously. It cannot
     // invoke caller code or retain this view while another poll reuses it.
-    return decoder.add(_mqttReadBuffer!.asTypedList(length));
+    return decoder.add(
+      _mqttReadBuffer!.asTypedList(length),
+      allocateBody: NativeMqttFrameBufferAllocator.forLibrary(
+        _library,
+      ).allocate,
+    );
+  }
+
+  @override
+  Uint8List allocateMqttPacket(int length) {
+    if (length < 16 * 1024) return Uint8List(length);
+    return NativeMqttFrameBufferAllocator.forLibrary(_library).allocate(length);
   }
 
   int _pollMqttChunkLength(int connectionId) {

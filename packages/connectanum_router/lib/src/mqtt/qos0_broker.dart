@@ -14,14 +14,25 @@ import 'gateway_policy.dart';
 /// only numeric loopback addresses. A protocol-neutral WAMP publication
 /// boundary remains a later milestone stage.
 final class MqttQos0Broker {
-  MqttQos0Broker._(this._server, {this.onNativeClose, String? realm})
-    : _realm = realm {
+  MqttQos0Broker._(
+    this._server, {
+    this.onNativeClose,
+    String? realm,
+    Uint8List Function(int length)? allocatePacket,
+  }) : _allocatePacket = allocatePacket,
+       _realm = realm {
     _server?.listen(_accept);
   }
 
   /// Session owner for MQTT byte streams accepted by the native router listener.
-  MqttQos0Broker.native({void Function(int, String)? onNativeClose})
-    : this._(null, onNativeClose: onNativeClose);
+  MqttQos0Broker.native({
+    void Function(int, String)? onNativeClose,
+    Uint8List Function(int length)? allocatePacket,
+  }) : this._(
+         null,
+         onNativeClose: onNativeClose,
+         allocatePacket: allocatePacket,
+       );
 
   static Future<MqttQos0Broker> bind(
     String host,
@@ -43,6 +54,7 @@ final class MqttQos0Broker {
   }
 
   final ServerSocket? _server;
+  final Uint8List Function(int length)? _allocatePacket;
   final String? _realm;
   final void Function(int connectionId, String reason)? onNativeClose;
   final Set<_Peer> _peers = {};
@@ -181,11 +193,13 @@ final class MqttQos0Broker {
               MqttVersion.v5,
               topic: topic,
               payload: payload,
+              allocatePacket: _allocatePacket,
             ))
           : (encoded311 ??= MqttPacketCodec.encodePublish(
               MqttVersion.v311,
               topic: topic,
               payload: payload,
+              allocatePacket: _allocatePacket,
             ));
       final policy = _gateways[realm];
       if (policy == null) {

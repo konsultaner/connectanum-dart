@@ -31,11 +31,15 @@ void main() {
 
   Future<void> tick() => Future<void>.delayed(const Duration(milliseconds: 10));
 
-  Future<void> subscribe(int id, String filter) async {
+  Future<void> subscribe(
+    int id,
+    String filter, [
+    MqttVersion version = MqttVersion.v5,
+  ]) async {
     broker.receiveNativeChunk(
       id,
       MqttPacketCodec.encodeSubscribe(
-        MqttVersion.v5,
+        version,
         packetId: 1,
         filter: filter,
       ),
@@ -62,6 +66,58 @@ void main() {
     broker.installGateway('a', policy);
   });
   tearDown(() => broker.close());
+
+  test(
+    'owned packets are shared per version until gateway fanout drains',
+    () async {
+      await broker.close();
+      final allocations = <Uint8List>[];
+      broker = MqttQos0Broker.native(
+        allocatePacket: (length) {
+          final packet = Uint8List.sublistView(
+            Uint8List(length + 8),
+            4,
+            length + 4,
+          );
+          allocations.add(packet);
+          return packet;
+        },
+      );
+      broker.installGateway('a', policy);
+      final versions = [
+        MqttVersion.v5,
+        MqttVersion.v5,
+        MqttVersion.v311,
+        MqttVersion.v311,
+      ];
+      for (var peer = 0; peer < versions.length; peer++) {
+        connect(peer + 1, 'a', versions[peer]);
+        await subscribe(peer + 1, '#', versions[peer]);
+      }
+      final original = List.generate(65536, (i) => i % 251);
+      final payload = Uint8List.fromList(original);
+      broker.publishFromGateway(
+        'a',
+        policy,
+        MqttGatewayPublication(topic: 'sensor/é', payload: payload),
+      );
+      payload.fillRange(0, payload.length, 0xff);
+      await tick();
+      expect(allocations, hasLength(2));
+      for (var peer = 0; peer < versions.length; peer++) {
+        final packet = sent[peer + 1]!.single;
+        expect(packet, same(allocations[peer ~/ 2]));
+        final publication = MqttPacketCodec.decodePublish(
+          MqttFrameDecoder().add(packet).single,
+          versions[peer],
+        );
+        expect(publication.topic, 'sensor/é');
+        expect(publication.payload, original);
+      }
+      expect(broker.gatewayMetrics['pending_bytes'], 0);
+      expect(broker.gatewayMetrics['pending_tasks'], 0);
+    },
+  );
 
   test(
     'authorizes before delivery and preserves realm, bytes and identity',
