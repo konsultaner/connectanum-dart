@@ -2443,3 +2443,31 @@ receipt. No original Core statement is deleted: all 781 map byte-for-byte and
 monotonically; the original FFI import offset remains one. Four unchanged-source
 records remain historical and unchanged. New quiet complete verification and
 complete hosted CI/mutation still precede handoff.
+
+### Candidate: measured TLS 1.3 GCM selection and validated JSON text
+
+Provider experiment `47395305115` on two exact EPYC7763 hosts holds compiler,
+pinned Dart/native locks, worker and driver fixed. All four original AWS rounds
+fail numeric gates; three Ring rounds pass all 24 cases, while one Ring round
+still fails native JSON fragmented 4-KiB data/lifecycle floors (1990.643 and
+1878.813 Mbit/s). Every original counter passes and every result is retained.
+This supports a CPU-specific gain, not uniform qualification. Production
+candidate `efba7fd6` retains Ring only for the two existing TLS13 AES-GCM suite
+implementations on AES/PCLMUL/AVX2 x86 hosts without AVX512F. Other mapping,
+algorithm order, versions, KEX, verifiers, RNG and key provider stay unchanged.
+Both capability outcomes have deterministic policy and bidirectional-record
+controls. ARM behavior remains the original mapping.
+
+Candidate `eff89638` separately reuses the WS reader's exact validated UTF-8
+span. Serde JSON 1.0.149 SliceRead validates borrowed RawValue UTF-8 again;
+StrRead borrows the already validated string. JSON grammar/end checks and
+whole-frame UTF-8 error classification remain intact; a pointer/length guard
+rejects mismatched documents. Large values retain the original owned frame.
+The combined local candidate passes 456 Core tests and four integrations.
+
+The next private A/B/B/A experiment holds the actual production TLS selector
+identical on both sides, restoring only the old JSON parser/caller and its WS
+regression fixture for A. B uses the new validated-text path. Every admitted
+EPYC7763 runs all 24 original workloads and every original gate in every round.
+This isolates the extra JSON change and does not qualify or integrate it merely
+by constructing the experiment. No production API, bound or workload is relaxed.
