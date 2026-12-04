@@ -25,7 +25,9 @@ try:
   apply(files);program_dir=out/'programs'/variant;program_dir.parent.mkdir(exist_ok=True)
   with (out/(variant+'-build.log')).open('w') as log:subprocess.run(['dart','build','cli','--target','bin/wamp_client_worker.dart','--output',str(program_dir)],cwd=root/'packages/connectanum_bench',env=env,stdout=log,stderr=subprocess.STDOUT,check=True)
   programs[variant]=program_dir/'bundle/bin/wamp_client_worker';assert programs[variant].is_file();receipt['programs'][variant]={str(p.relative_to(program_dir)):sha(p) for p in program_dir.rglob('*') if p.is_file()};save()
- assert sha(programs['baseline'])!=sha(programs['candidate']),'Expected actual distinct frozen AOT programs'
+ bundle_hash=lambda variant: hashlib.sha256(json.dumps({str(p.relative_to(out/'programs'/variant)):sha(p) for p in (out/'programs'/variant).rglob('*') if p.is_file()},sort_keys=True,separators=(',',':')).encode()).hexdigest()
+ receipt['programBundleSha256']={variant:bundle_hash(variant) for variant in programs};save()
+ assert receipt['programBundleSha256']['baseline']!=receipt['programBundleSha256']['candidate'],'Expected actual distinct frozen AOT program bundles'
  for name in names:
   case=out/name;case.mkdir();scenario=case/'exact-original-case.toml';scenario.write_text(blocks[0]+'[[workloads]]'+chosen[name]);assert tomllib.loads(scenario.read_text())['workloads']==[w for w in tomllib.loads(source)['workloads'] if w['name']==name]
   for index,variant in enumerate(receipt['order']):
@@ -33,7 +35,8 @@ try:
    command=[str(driver),'--native-lib',str(native),'--scenario',str(scenario),'--results',str(phase/'bench_results.jsonl'),'--artifact-dir',str(phase),'--router-worker-counts','1','--native-runtime-thread-counts','1','--workload-timeout-ms','300000','--wamp-worker-executable',str(programs[variant])]
    with (phase/'run.log').open('w') as log:p=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,env=env)
    assert all((root/n).read_bytes()==b for n,b in files.items());assert runner.read_bytes()==runner_original
-   receipt['phases'].append(dict(workload=name,variant=variant,index=index,exitCode=p.returncode,command=command,actualWorkerSha256=sha(programs[variant]),nativeSha256=sha(native),originalCountsAndFlushAndCleanup=True));save();assert p.returncode==0,(name,index,p.returncode)
+   assert bundle_hash(variant)==receipt['programBundleSha256'][variant],'Frozen launcher and AOT library must both remain unchanged'
+   receipt['phases'].append(dict(workload=name,variant=variant,index=index,exitCode=p.returncode,command=command,actualWorkerSha256=sha(programs[variant]),actualWorkerBundleSha256=bundle_hash(variant),nativeSha256=sha(native),originalCountsAndFlushAndCleanup=True));save();assert p.returncode==0,(name,index,p.returncode)
  assert len(receipt['phases'])==8
  assert receipt['nativeSha256']==sha(native)
  shutil.copy2(root/'native/transport/Cargo.lock',out/'actual-native-Cargo.lock')
