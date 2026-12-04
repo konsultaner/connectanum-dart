@@ -124,15 +124,190 @@ void main() {
       expect(broker.fileReceiverMaxChunkSize, scenario.fileChunkBytes);
     });
 
+    test(
+      'releases foreign pubsub deliveries before publish completes without decoding arguments',
+      () async {
+        final released = <wamp_core.LazyMessagePayload>[];
+        final foreign = <wamp_core.LazyMessagePayload>[];
+        var argumentDecodes = 0;
+        var deliveries = 0;
+        final broker = _FakeWampBroker(
+          payloadDelivery: (deliver, original) {
+            wamp_core.LazyEventPayload event(int worker) =>
+                wamp_core.LazyEventPayload(
+                  subscriptionId: original.subscriptionId,
+                  publicationId: original.publicationId,
+                  payload: wamp_core.LazyMessagePayload.encoded(
+                    encoding: wamp_core.LazyPayloadEncoding.json,
+                    argumentsBytes: Uint8List.fromList(const [91, 48, 93]),
+                    argumentsDecoder: (_) {
+                      argumentDecodes += 1;
+                      throw StateError('positional payload must stay encoded');
+                    },
+                    argumentsKeywords: <String, dynamic>{
+                      ...original.argumentsKeywords!,
+                      'worker': worker,
+                    },
+                  ),
+                );
+            final other = event(999);
+            foreign.add(other.payload);
+            deliveries += 1;
+            deliver(other);
+            expect(
+              released.where((p) => identical(p, other.payload)),
+              hasLength(1),
+              reason:
+                  'release unrelated native payload before the publisher resumes',
+            );
+            deliveries += 1;
+            deliver(event(0));
+          },
+        );
+        final runner = WampWorkloadRunner(
+          sessionFactory: (_) async =>
+              _FakeWampSession(broker, useDirectEventHandler: true),
+          logger: Logger.detached('foreign_pubsub_release_test'),
+          releaseMessagePayload: (payload) {
+            expect(released.any((p) => identical(p, payload)), isFalse);
+            released.add(payload);
+            return true;
+          },
+        );
+        final samples = await runner.run(
+          WampScenario(
+            transport: WampTransport.websocket,
+            serializer: WampSerializer.json,
+            mode: WampMode.pubsub,
+            uri: 'bench.foreign.payload',
+            iterations: 3,
+            concurrency: 1,
+            payloadBytes: 16,
+          ),
+        );
+        expect(samples, hasLength(3));
+        expect(broker.lazyPublishPayloads, hasLength(3));
+        expect(deliveries, 6);
+        expect(released, hasLength(6));
+        expect(foreign.every(released.contains), isTrue);
+        expect(argumentDecodes, 0);
+      },
+    );
+
+    test(
+      'retains both own-worker deliveries when iterations arrive out of order',
+      () async {
+        final pending =
+            <
+              (
+                void Function(wamp_core.LazyEventPayload),
+                wamp_core.LazyEventPayload,
+              )
+            >[];
+        final released = <wamp_core.LazyMessagePayload>[];
+        final order = <int>[];
+        final broker = _FakeWampBroker(
+          payloadDelivery: (deliver, event) {
+            pending.add((deliver, event));
+            if (pending.length == 2) {
+              for (final (accept, value) in [pending.last, pending.first]) {
+                expect(released.contains(value.payload), isFalse);
+                order.add(value.argumentsKeywords!['iteration'] as int);
+                accept(value);
+              }
+            }
+          },
+        );
+        final runner = WampWorkloadRunner(
+          sessionFactory: (_) async =>
+              _FakeWampSession(broker, useDirectEventHandler: true),
+          logger: Logger.detached('own_pubsub_reordering_test'),
+          releaseMessagePayload: (payload) {
+            expect(released.contains(payload), isFalse);
+            released.add(payload);
+            return true;
+          },
+        );
+        final samples = await runner.run(
+          WampScenario(
+            transport: WampTransport.websocket,
+            serializer: WampSerializer.cbor,
+            mode: WampMode.pubsub,
+            uri: 'bench.own.reordered',
+            iterations: 2,
+            concurrency: 1,
+            inFlightPerSession: 2,
+            payloadBytes: 16,
+          ),
+        );
+        expect(order, [1, 0]);
+        expect(samples.map((s) => s.iteration), unorderedEquals([0, 1]));
+        expect(broker.lazyPublishPayloads, hasLength(2));
+        expect(released, unorderedEquals(broker.deliveredPayloads));
+        expect(released, hasLength(2));
+      },
+    );
+
+    test(
+      'preserves metadata decoder errors and releases the failed delivery',
+      () async {
+        final failure = StateError('malformed worker metadata');
+        final failed = <wamp_core.LazyMessagePayload>[];
+        final released = <wamp_core.LazyMessagePayload>[];
+        final broker = _FakeWampBroker(
+          payloadDelivery: (deliver, original) {
+            final payload = wamp_core.LazyMessagePayload.encoded(
+              encoding: wamp_core.LazyPayloadEncoding.json,
+              argumentsKeywordsBytes: Uint8List.fromList(const [123, 125]),
+              argumentsKeywordsDecoder: (_) => throw failure,
+            );
+            failed.add(payload);
+            deliver(
+              wamp_core.LazyEventPayload(
+                subscriptionId: original.subscriptionId,
+                publicationId: original.publicationId,
+                payload: payload,
+              ),
+            );
+          },
+        );
+        final runner = WampWorkloadRunner(
+          sessionFactory: (_) async =>
+              _FakeWampSession(broker, useDirectEventHandler: true),
+          logger: Logger.detached('pubsub_metadata_error_test'),
+          releaseMessagePayload: (payload) {
+            released.add(payload);
+            return true;
+          },
+        );
+        await expectLater(
+          runner.run(
+            WampScenario(
+              transport: WampTransport.websocket,
+              serializer: WampSerializer.json,
+              mode: WampMode.pubsub,
+              uri: 'bench.malformed.metadata',
+              iterations: 1,
+              concurrency: 1,
+              payloadBytes: 16,
+            ),
+          ),
+          throwsA(same(failure)),
+        );
+        expect(failed, hasLength(1));
+        expect(released, [failed.single]);
+      },
+    );
+
     test('completes pubsub scenario after receiving matching events', () async {
       final broker = _FakeWampBroker();
-      var releases = 0;
+      final released = <wamp_core.LazyMessagePayload>[];
       final runner = WampWorkloadRunner(
         sessionFactory: (_) async => _FakeWampSession(broker),
         logger: Logger.detached('pubsub_test'),
         eventTimeout: const Duration(seconds: 1),
-        releaseMessagePayload: (_) {
-          releases += 1;
+        releaseMessagePayload: (payload) {
+          released.add(payload);
           return true;
         },
       );
@@ -152,7 +327,14 @@ void main() {
       expect(samples.where((sample) => sample.worker == 0), hasLength(3));
       expect(samples.where((sample) => sample.worker == 1), hasLength(3));
       expect(samples.every((sample) => sample.latencyMs >= 0), isTrue);
-      expect(releases, 6);
+      expect(released, unorderedEquals(broker.deliveredPayloads));
+      expect(
+        {
+          for (final p in released)
+            (p.argumentsKeywords!['worker'], p.argumentsKeywords!['iteration']),
+        },
+        hasLength(6),
+      );
     });
 
     test('supports pubsub workloads through direct event callbacks', () async {
@@ -1824,6 +2006,7 @@ class _FakeWampBroker {
     this.callDelay = Duration.zero,
     this.publishDelay = Duration.zero,
     this.lazyResultFactory,
+    this.payloadDelivery,
   });
 
   final Map<String, List<StreamController<wamp_core.Event>>> _subscribers = {};
@@ -1836,6 +2019,12 @@ class _FakeWampBroker {
   final Map<String, int> callCounts = {};
   final List<wamp_core.LazyMessagePayload> lazyCallPayloads = [];
   final List<wamp_core.LazyMessagePayload> lazyPublishPayloads = [];
+  final List<wamp_core.LazyMessagePayload> deliveredPayloads = [];
+  final void Function(
+    void Function(wamp_core.LazyEventPayload),
+    wamp_core.LazyEventPayload,
+  )?
+  payloadDelivery;
   final bool dropMetadata;
   final Duration callDelay;
   final Duration publishDelay;
@@ -1974,11 +2163,29 @@ class _FakeWampBroker {
         controller.add(event);
       }
     }
-    final payload = event.toLazyEventPayload(anchor: event);
+    void deliverPayload(
+      void Function(wamp_core.LazyEventPayload) callback, {
+      bool recordDelivery = true,
+    }) {
+      void accept(wamp_core.LazyEventPayload payload) {
+        if (recordDelivery) deliveredPayloads.add(payload.payload);
+        callback(payload);
+      }
+
+      // Actual subscriptions receive distinct native message owners.
+      final payload = event.toLazyEventPayload(anchor: event);
+      final delivery = payloadDelivery;
+      if (delivery == null) {
+        accept(payload);
+      } else {
+        delivery(accept, payload);
+      }
+    }
+
     final payloadSubscribers = _payloadSubscribers[topic];
     if (payloadSubscribers != null) {
       for (final controller in payloadSubscribers) {
-        controller.add(payload);
+        deliverPayload(controller.add, recordDelivery: false);
       }
     }
     final callbackSubscribers = _callbackSubscribers[topic];
@@ -1992,7 +2199,7 @@ class _FakeWampBroker {
       return;
     }
     for (final callback in payloadCallbacks) {
-      callback(payload);
+      deliverPayload(callback);
     }
   }
 
@@ -2313,7 +2520,10 @@ class _FakeWampSession implements WampSession, WampFileSession {
       _broker.addPayloadSubscriber(topic, controller);
       subscription = WampSubscription(
         id: 1,
-        eventStreamFactory: () => controller.stream,
+        eventStreamFactory: () => controller.stream.map((event) {
+          _broker.deliveredPayloads.add(event.payload);
+          return event;
+        }),
         cancel: () async {
           if (hangSubscriptionCancel) {
             return Completer<void>().future;
@@ -2362,7 +2572,10 @@ class _FakeWampSession implements WampSession, WampFileSession {
       _broker.addPayloadSubscriber(topic, controller);
       subscription = WampSubscription(
         id: 1,
-        eventStreamFactory: () => controller.stream,
+        eventStreamFactory: () => controller.stream.map((event) {
+          _broker.deliveredPayloads.add(event.payload);
+          return event;
+        }),
         cancel: () async {
           if (hangSubscriptionCancel) {
             return Completer<void>().future;
