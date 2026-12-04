@@ -14,9 +14,9 @@ inputs=[native,driver,worker,worker_dir/'bundle/lib/libdartaotwamp_client_worker
 shutil.copy2(root/'native/transport/Cargo.lock',out/'actual-native-Cargo.lock')
 for name,cmd in [('rustc',['rustc','--version','--verbose']),('cargo',['cargo','--version']),('dart',['dart','--version']),('gprofng',['gprofng','--version'])]:
  p=subprocess.run(cmd,capture_output=True,text=True,check=True);(out/(name+'-version.txt')).write_text(p.stdout+p.stderr)
-experiment=out/'software-clock.er';command=['gprofng','collect','app','-p','1','-h','off','-F','on','-a','off','-o',str(experiment),str(driver),'--native-lib',str(native),'--scenario',str(scenario),'--results',str(out/'results.jsonl'),'--artifact-dir',str(out),'--router-worker-counts','1','--native-runtime-thread-counts','1','--workload-timeout-ms','300000','--wamp-worker-executable',str(worker)]
+experiment=out/'software-clock.er';command=['gprofng','collect','app','-p','1','-h','off','-F','on','-a','on','-o',str(experiment),str(driver),'--native-lib',str(native),'--scenario',str(scenario),'--results',str(out/'results.jsonl'),'--artifact-dir',str(out),'--router-worker-counts','1','--native-runtime-thread-counts','1','--workload-timeout-ms','300000','--wamp-worker-executable',str(worker)]
 with (out/'run.log').open('w') as log:p=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT)
-receipt=dict(diagnosticOnly=True,canonicalQualification=False,command=command,exitCode=p.returncode,frozenInputs=frozen,sourceCommit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip());(out/'receipt.json').write_text(json.dumps(receipt,indent=2))
+receipt=dict(diagnosticOnly=True,canonicalQualification=False,symbolsOnlyInstrumentationChange=True,libcSha256=sha(Path('/usr/lib/x86_64-linux-gnu/libc.so.6')),command=command,exitCode=p.returncode,frozenInputs=frozen,sourceCommit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip());(out/'receipt.json').write_text(json.dumps(receipt,indent=2))
 assert p.returncode==0
 for suffix,report in [('flat','-functions'),('callgraph','-calltree')]:
  with (out/(suffix+'.txt')).open('w') as log:subprocess.run(['gprofng','display','text','-limit','400',report,str(experiment)],stdout=log,stderr=subprocess.STDOUT,check=True)

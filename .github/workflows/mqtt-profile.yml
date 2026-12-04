@@ -1,4 +1,4 @@
-name: PRIVATE TLS WebSocket PubSub CPU profile
+name: PRIVATE TLS WebSocket symbolic CPU profile
 on:
   workflow_dispatch:
 permissions:
@@ -28,12 +28,26 @@ jobs:
           cargo build --release --manifest-path native/bench/Cargo.toml --bin http_stream
           sudo apt-get update
           sudo apt-get install -y binutils
+      - name: Load debug symbols for the unchanged installed libc
+        run: |
+          set -euo pipefail
+          libc_version="$(dpkg-query -W -f='${Version}' libc6:amd64)"
+          printf '%s\n' "$libc_version" > out/tls-pubsub-setup/libc-version.txt
+          sha256sum /usr/lib/x86_64-linux-gnu/libc.so.6 > out/tls-pubsub-setup/libc-before.sha256
+          mkdir -p out/tls-pubsub-setup/symbol-package
+          cd out/tls-pubsub-setup/symbol-package
+          apt-get download "libc6-dbg=$libc_version"
+          dpkg-deb --extract libc6-dbg_*.deb extracted
+          sudo mkdir -p /usr/lib/debug
+          sudo cp -a extracted/usr/lib/debug/. /usr/lib/debug/
+          cd ../../..
+          sha256sum --check out/tls-pubsub-setup/libc-before.sha256
       - name: Sample original-count four TLS cases without claiming qualification
         run: python3 tool/private_tls_pubsub_cpu.py
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: PRIVATE-TLS-PubSub-CPU
+          name: PRIVATE-TLS-PubSub-symbols-CPU
           path: |
             out/tls-pubsub-setup
             out/tls-pubsub-cpu
