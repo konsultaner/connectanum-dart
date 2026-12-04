@@ -1,9 +1,9 @@
 # Project State
 
 Last updated: 2026-12-03.
-Current milestone: finish verification of the pinned native dependency graph for PR #139.
+Current milestone: diagnostic runtime qualified and native dependency graph pinned; PR #139 awaits review.
 
-## Native dependency reproducibility — final verification pending
+## Native dependency reproducibility
 
 Documentation-only head `2dbf98f2` exposed an actual build-input drift in CI
 `47341057294`: all 965 native source hashes and recorded compiler/profile/feature
@@ -11,7 +11,7 @@ inputs match qualified `150ba5e3`, but the ignored Cargo.lock resolves `cc`
 1.12.0 → 1.13.0 and `find-msvc-tools` 0.1.16 → 0.1.17. Both native libraries
 therefore differ from the artifacts used by the complete mutation qualification.
 This was found through provenance checks, before selecting any new numerical
-result; it is not a numerical retry or a waiver of the mutation evidence.
+result; no floating-library result is substituted for the qualified builds.
 
 The native workspace now tracks the exact qualified lockfile, SHA-256
 `5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541`,
@@ -22,10 +22,20 @@ test source, compiler pins, mutation operators/classifiers and every numerical/
 workload gate remain unchanged. The [drift and pin evidence](benchmarks/native-lock-drift-and-pin.json) retains
 both actual dependency graphs, sources and library digests.
 
-The unchanged `2dbf98f2` baseline passes `bin/test-fast`. Frozen verification of
-the pinned source and the actual final CI library/lock identity remain pending.
-The earlier complete qualification below retains its real `150ba5e3`/`67d62347`/
-`ad72e842` identities; no floating-library result is substituted for those builds.
+The unchanged `2dbf98f2` baseline passes `bin/test-fast`. Frozen `bin/verify`
+passes on pinned source `c0ea7962` from 13:48:00 to 14:11:49 UTC, including real
+Chromium/Dart2Wasm: all 3213 captured inputs and HEAD remain unchanged, with a
+clean tree before/after and the exact pinned lock preserved. The native source
+snapshot now has 966 tracked entries: the original 965 unchanged entries plus
+the same Cargo.lock already captured separately by the qualified builds.
+This makes the normalized native source/dependency input map exactly equal.
+
+The complete qualification below retains its real `150ba5e3`/`67d62347`/
+`ad72e842` identities. Subsequent verification notes change documentation only
+relative to tested pin `c0ea7962`. Closing integration checks in [PR #139](https://github.com/konsultaner/connectanum-dart/pull/139)
+compare actual fresh x64/ARM library and lock fingerprints with the qualified
+graph and require every current CI check to succeed. Historical results remain
+attached to their actual sources.
 
 ## Verified diagnostic repair
 
