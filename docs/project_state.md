@@ -3,6 +3,20 @@
 Last updated: 2026-12-03.
 Current milestone: repair V3 WSS/CBOR gateway peak memory and finish final CI.
 
+## Follow-up full-sequence attribution
+
+Instrumented heavy-only trace `47373871300` on `8cee9677` captures all 323 phase
+records and all eight original heavy-file workloads on AMD EPYC 9V74. It does
+not reproduce the 50-second outlier: 1-GiB lifecycle 5.321 seconds, preparation
+2.709 seconds including flush 2.351 seconds, data window 2.441 seconds. All
+parent startup/shutdown and per-worker cleanup phases remain short. This does
+not establish the cause of the earlier miss and does not waive it.
+
+The follow-up trace retains the full original eight-scenario / 117-workload
+sequence and every original gate, and captures filesystem/mount context.
+No workload, timing boundary, file flush, durability or numeric cap is changed.
+Instrumented results remain diagnostic only.
+
 ## Temporary native-file lifecycle attribution
 
 Source `37ec7f4f` fresh WAMP diagnostics `47370213209` completes all 117 workloads

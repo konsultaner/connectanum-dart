@@ -28,15 +28,11 @@ jobs:
           date -u > out/host-info.txt
           cat /proc/cpuinfo >> out/host-info.txt
           sha256sum "$CONNECTANUM_NATIVE_LIB" > out/native-library.sha256
-          cargo run --release --manifest-path native/bench/Cargo.toml --bin http_stream -- \
-            --native-lib "$CONNECTANUM_NATIVE_LIB" \
-            --scenario "$PWD/native/bench/scenarios/wamp_file_transfer_heavy.toml" \
-            --results "$PWD/out/file-heavy/bench_results.jsonl" \
-            --artifact-dir "$PWD/out/file-heavy" \
+          df -T /tmp /mnt "$PWD" "$RUNNER_TEMP" > out/storage.txt
+          lsblk -o NAME,TYPE,SIZE,FSTYPE,MOUNTPOINTS > out/block-devices.txt
+          bin/wamp-profile-diagnostics --out-dir "$PWD/out/canonical" \
             --router-worker-counts 1 --native-runtime-thread-counts 1 \
             --workload-timeout-ms 300000
-          bin/check-bench-artifacts --summary "$PWD/out/file-heavy/bench_results.summary.json" \
-            --policy "$PWD/native/bench/artifact_gate/wamp_file_transfer_heavy.json"
       - if: always()
         uses: actions/upload-artifact@v7
         with:
