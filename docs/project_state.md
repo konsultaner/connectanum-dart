@@ -2,19 +2,84 @@
 
 Last updated: 2026-12-03.
 Current milestone: WAMP payload-lifetime repair and mixed ARM64 hardware qualification without weakening budgets.
+
+Current validation runtime is `3764ab21`, published separately as
+`codex/gateway-arm64-json-fragments-20261203`. It also encodes ordinary binary
+JSON Events through the existing byte encoder into the original owned frame,
+avoiding the large intermediate Base64/JSON string. JSON frame shape, batch
+ordering, CBOR batching/scratch, all old assertions and every numerical/workload
+limit remain unchanged. The earlier reference/current ARM data additionally
+records JSON shards 12/14 CPU ratios 4.2544 > 3.927 and 4.7895 > 4.452.
+All 276 focused Core JSON, router-worker and MQTT gateway cases pass. Five
+contract tests pass on the VM; all four portable contracts pass in real
+Chrome/Dart2Wasm. The one-shot transferred-metadata contract uses the existing
+VM-only platform convention. Focused analysis is clean and local review reports
+no new correctness issue. Same-event owned-frame AOT ABBA records original
+2.546/2.533s and byte-path 0.3032/0.3031s for 5,000×64 KiB; this remains a
+diagnostic, not hardware qualification. Fresh complete ARM reference/current
+measurements and all five canonical runtime families are running on this source.
+No new CPU is registered. Complete local verification and final regular CI
+remain required. The published PR remains on `9fc4bd47` until qualification.
+
+
+Published `9fc4bd47` regular CI has three gateway preflight failures on exact Neoverse V3
+CPU signature `a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9`.
+Independent raw audit of private run `47236420082` confirms current shard 2
+(`tcp-5-cbor-65536-1-1`, WAMP→MQTT) fails its original relative CPU cap:
+8.125 versus 7.185. Every other current check in its six complete paired shards
+passes. Preserve this failure and every historical reference failure; the CPU
+remains unregistered. A separately reviewed candidate `99e5ee6a` removes the
+extra generic-list copy before the existing internal CBOR decoder. Fresh
+prechange `bin/test-fast`, 184 gateway/worker cases and focused analysis pass;
+mutable/read-only slice bounds, decoded-byte isolation and malformed-input
+rejection also pass against the pinned decoder. Local AOT 5,000×64-KiB ABBA
+decode timings improve from 3.905/3.854s to 1.096/1.093s. This is diagnostic
+evidence only. Four preselected complete ARM profile groups are now collecting
+fresh original-reference/candidate measurements; all 32 candidate profiles and
+every unchanged numeric, overload and retention gate remain mandatory. No CPU
+registration or numerical budget change has been integrated.
+
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
-Full frozen `bin/verify` on `3e44d72b` fails six existing ACK/peer test oracles:
-they count only two matched deliveries, while the corrected receiver also releases
-the known foreign-worker delivery. The receipt retains all 3,204 inputs and HEAD
-unchanged, clean before/after; this run is a failure, not qualification. Strengthen
-those six tests to require the immediate foreign payload identity, both matched
-peer identities exactly once, and no release of invalid metadata. Every original
-ACK, peer, sample, byte, topic, error, cleanup and deadline assertion remains.
-All 89 combined ownership/runner/buffer regressions pass with clean analysis.
-Shipping code and canonical runtime workload/gate inputs are unchanged by this
-test-only correction; fresh complete local verification and automatic CI remain.
+Complete Mutation Diagnostics `47228676059` succeeds with all 101 actual checks.
+All twelve final reports, all 24 native archives and all four aggregate links pass
+independent inventory/source/tool/dependency/log/assertion audits. Original Dart
+95% floors pass, including MCP 96.2366%, native CLI 95.0898%, MessagePack web
+95.2880%, and E2EE web 96.4567%; both native targets score 100% on Linux/macOS.
+No inventory, operator, assertion classifier, equivalence rule or threshold changes.
+The real campaign remains on `b1ef578e`; all configured inputs and the actual
+compiled native DLL/lock are verified identical on `9fc4bd47`, without retagging.
+Only final regular CI `47245995067` and its Codecov checks remain pending.
+
+Latest complete local verification: frozen `bin/verify` passes on `9fc4bd47`
+from 01:44:00 to 02:06:04 UTC, including real Chromium/Dart2Wasm. All 3,204
+captured inputs and HEAD remain unchanged; status is clean before and after.
+The earlier `3e44d72b` run remains a failure of six matched-only cleanup oracles.
+Their correction requires the known foreign payload immediately and both matched
+peer identities exactly once, excludes invalid metadata, and retains every original
+ACK, peer, sample, byte, topic, error, cleanup and deadline assertion. All 89
+focused ownership/runner/buffer cases and the complete verification now pass.
+
+Canonical WAMP diagnostics `47244493040` passes all eight commands and all 117
+original cases on actual source `3e44d72b`, whose shipping/runtime/workload/gate
+inputs are byte-identical on `9fc4bd47`. Artifact 15791934815 SHA256 is
+`4305bb6c07a5bd7545e4707fb8c1939457014421ea1303dbba72164087217185`.
+Independent raw-data auditing reproduces all 147 original numerical metric checks,
+all 1,053 strict transport-counter checks and every original worker/iteration/sample
+inventory, with no findings. Canonical WAMP profiles `47244566590`, strict kTLS
+`47244566892`, all three ObjectBox platforms `47244566613`, and package dry runs
+`47245994308` also pass. Runtime runs retain their actual source provenance.
+Final automatic CI `47245995067` and Codecov remain pending; complete Mutation audits pass above.
+
+The actual CI native build uses synthetic merge `7811dd14`, whose parents are
+master `0a3d96e6` and `9fc4bd47` and whose tree exactly matches the repair head.
+Its real DLL, Cargo.lock, all 965 native source pins, Rust/Cargo 1.99, release
+profile and ffi-test features match the actual `b1ef578e` mutation build exactly.
+All eight configured Dart targets' source/test/support inputs are also unchanged.
+The complete existing campaign is therefore retained without retagging reports or
+restarting byte-identical work. All 101 actual checks, twelve final reports, 24 archives and four aggregate links
+now pass independently; every report retains its real campaign provenance.
 
 Pub/Sub payload-lifetime repair is integrated after a fresh passing `bin/test-fast`.
 Every benchmark worker subscribes to the same topic; its buffer previously kept
@@ -29,7 +94,7 @@ ordinary native TLS-CBOR probe retains all 128 samples and reduces peak client R
 from 1,833,517,056 to 248,135,680 bytes. Its single timing pair is diagnostic only;
 fixed same-host Linux ABBA `47242351180` covers the six prior failing cases.
 The private profiler, native counters and file-prefetch prototype are excluded.
-Fresh complete verification and actual hosted qualification remain required.
+Complete local verification passes above; final automatic CI and complete mutation qualification remain required.
 
 On published `b1ef578e`, Dart VM Coverage `144694473132` and both Codecov checks
 succeed. This confirms the earlier coverage repair on that exact source; it does
@@ -38,10 +103,8 @@ not qualify this newly integrated benchmark change or complete all CI/mutation j
 Latest native mutation audit: all 24 actual Linux/macOS batch archives from
 `47228676059` independently pass inventory, source/dependency pins, original and
 restored baselines, outcome-log digests and the unchanged strict assertion rules.
-Five of twelve final reports are audited: MessagePack VM 95.8115%, Base64 VM/web
-99.5495%, lazy web 95.7143%, and native macOS WAMP 100%. The remaining complete
-reports, all four aggregate-to-batch links, regular CI and Codecov remain required.
-These partial final reports do not establish complete mutation qualification.
+All twelve final reports and all four aggregate-to-batch links now pass the
+independent audit documented above. Regular CI and Codecov remain required.
 
 Private profiling `47237061621` records actual software CPU samples for all three
 original-count workloads. Filtered AOT-client PIDs exclude separate compiler

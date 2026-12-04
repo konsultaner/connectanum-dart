@@ -1,6 +1,6 @@
 # WAMP and Mutation Diagnostic Repair
 
-Status: active — buffered JSON/WebSocket file throughput and ARM64 qualification, 2026-12-03.
+Status: active — final CI/mutation qualification and strict ARM64 evidence, 2026-12-03.
 Qualification audited: 2026-12-03.
 Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
@@ -20,7 +20,7 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Reproduce each failure with a focused regression or minimal matched case.
 - [x] Fix native restored-baseline failure and demonstrate complete clean inventories.
 - [x] Fix full MessagePack VM/web and MCP/CLI diagnostic assertion failures.
-- [ ] Establish reliable WAMP fragmentation/file-transfer throughput against original floors.
+- [x] Qualify all 117 canonical WAMP cases against their original numerical floors.
 - [x] Run focused validation, local companion review and complete `bin/verify`.
 - [x] Publish a reviewable branch/PR and run all diagnostic and regular workflows.
 - [x] Repair the h2 0.4.21 fixture precondition; retain the 100-strike cap.
@@ -31,6 +31,101 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Qualify a fresh-current-source kernel fixture within the original MCP budgets.
 - [x] Reproduce and synchronize MCP overflow delivery before the first destructive poll.
 - [ ] Qualify the mixed ARM64 gateway runner hardware with the original numerical budgets.
+
+## Owned JSON event encoding candidate
+
+Runtime `3764ab21` combines the reviewed CBOR copy removal with binary JSON
+Event byte encoding. Reuse the existing Event-details and single-binary encoder
+only after checking the ordinary-event payload shape; unsupported lazy/PPT/
+keyword/multiple/untyped arguments return to the original path before touching
+one-shot metadata. Transfer encoded JSON fragments directly into one owned
+frame. Keep the original JSON frame representation and flush order, CBOR
+batching/scratch and every old assertion; the exploratory fragment-batch shape
+failed three observability cases and was narrowed before publication.
+
+The original exact-slice/UTF8/metadata/binary/padding/ownership tests plus all
+276 focused cases pass. Five VM contracts and four real Chrome/Dart2Wasm
+portable contracts pass; the VM-only transferred-metadata case follows the
+existing platform convention. Analyzer and source-verified local review pass.
+A fair same-event owned-frame AOT ABBA measures 2.546/2.533s on the old string
+path and 0.3032/0.3031s on the byte path at 5,000×64 KiB. No numerical budget
+or acceptance claim follows from this microbenchmark.
+
+Four fresh identity-selected full ARM groups and five canonical runtime-family
+runs now bind this actual source. The complete original inventory, controls,
+overload, retention, workload sizes, deadlines and limits remain mandatory.
+Keep all earlier 7e/99e outcomes and source provenance. The published PR head
+remains `9fc4bd47`; no CPU admission or final regular-CI pass is claimed yet.
+New complete local verification is required before handoff.
+
+## Current V3 blocker and reviewed decoder candidate
+
+Actual regular CI gateway shards 7, 10 and 14 reject the unregistered V3 CPU
+before measurement. Private `47236420082` completes all six predetermined
+reference/current pairs (shards 2–7); independent auditing recomputes all raw
+normal, overload and retention metrics exactly. Current shard 2 fails only
+`tcp-5-cbor-65536-1-1` WAMP→MQTT relative CPU: 8.125 exceeds the original
+7.185 cap. Every other current check passes; reference shard 2 CPU and shard 5
+CPU/throughput failures remain recorded. This CPU is not qualified.
+
+Candidate `99e5ee6a` removes only `bytes.toList()` before the existing internal
+CBOR decoder, whose pinned Reader already copies into its own Uint8Buffer.
+Decoded application bytes retain their existing owned Uint8List copy. Fresh
+prechange `bin/test-fast`, all 184 MQTT/worker integration cases, focused
+analysis and mutable/read-only slice, ownership and malformed-CBOR checks pass.
+The fixed AOT 5,000×64-KiB ABBA records original 3.905/3.854s and candidate
+1.096/1.093s; this is a decoder diagnostic, not full gateway qualification.
+
+Fresh private candidate collection splits the complete original inventory into
+shards 0–3, 4–7, 8–11 and 12–15, selecting hosts solely by exact CPU identity
+before any outcome. Both original reference and candidate use the same frozen
+current harness. Every original count, deadline, numerical gate, overload and
+retention rule remains. No failed numerical measurement is retried to select
+a pass, no historical failure is discarded, and no CPU is admitted until all
+32 current profiles and both directions independently pass. The private driver,
+workflow and registry-parser prototype remain outside the shipping branch.
+
+## Complete Mutation campaign and independent evidence audit
+
+Actual `b1ef578e` run `47228676059` completes all 101 checks successfully.
+All twelve final reports, 24 native archives and four aggregate links independently
+pass exact configured-inventory, source/tool/dependency pin, original/restored
+baseline, outcome-log digest and unchanged assertion-evidence audits. Original
+Dart 95% floors pass: MCP 96.2366%, native CLI 95.0898%, MessagePack web 95.2880%
+and E2EE web 96.4567%; all four Linux/macOS native targets score 100%. The Native
+reports certify configured targets, not whole-component production readiness.
+No threshold, inventory, operator, equivalence or classifier is relaxed.
+
+Every configured target source/test/support input and actual compiled native
+DLL/lock is byte-identical on `9fc4bd47`; the campaign's real `b1ef578e` provenance
+is retained without report retagging. Complete local verification and all five
+other canonical families pass. Final regular CI `47245995067` and Codecov remain.
+
+## Complete local and canonical WAMP qualification
+
+Frozen `bin/verify` on `9fc4bd47` succeeds from 01:44:00 to 02:06:04 UTC with
+real Chromium/Dart2Wasm, all 3,204 captured inputs and HEAD unchanged and clean
+status before/after. The prior six-oracle `3e44d72b` failure remains recorded;
+all 89 focused ownership/runner/buffer cases and full verification now pass.
+
+Actual runtime `3e44d72b` WAMP run `47244493040` succeeds on every original
+case and all eight commands/gates. Artifact 15791934815 SHA256 is
+`4305bb6c07a5bd7545e4707fb8c1939457014421ea1303dbba72164087217185`.
+Independent auditing reproduces every original worker/iteration/sample inventory,
+all 147 numerical rules and all 1,053 strict transport-counter checks from raw
+samples/metrics with no findings. All shipping library/native/workload/workflow/
+gate inputs are byte-identical on `9fc4bd47`; reports retain the actual source.
+Profiles, strict kTLS, all three ObjectBox platforms and package dry runs pass.
+Final CI `47245995067`, Codecov and all 101 Mutation checks remain required.
+
+All 24 native archives and all four complete aggregate links independently pass;
+eight of twelve final reports are audited. The actual current CI native artifact
+15795060701 reproduces the mutation campaign's real DLL/lock, all 965 source pins
+and Rust/Cargo 1.99/release/ffi-test flags. Its real synthetic merge `7811dd14`
+has parents master `0a3d96e6` and `9fc4bd47` and exactly the repair head's tree.
+Every configured Dart source/test/support input is unchanged as well. Retain the
+actual `b1ef578e` complete campaign and provenance; do not restart unchanged work,
+retag reports or infer a pass before all twelve reports and 101 checks complete.
 
 ## ACK/peer cleanup oracle completion
 
