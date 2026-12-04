@@ -5,6 +5,17 @@ Current milestone: WAMP payload-lifetime repair and mixed ARM64 hardware qualifi
 Active plan: [diagnostic repair](exec-plans/2026-11-19-wamp-mutation-diagnostics.md).
 Completed plans: [Dart 3.14 upgrade](exec-plans/2026-11-17-dart-3.14-upgrade.md).
 
+Full frozen `bin/verify` on `3e44d72b` fails six existing ACK/peer test oracles:
+they count only two matched deliveries, while the corrected receiver also releases
+the known foreign-worker delivery. The receipt retains all 3,204 inputs and HEAD
+unchanged, clean before/after; this run is a failure, not qualification. Strengthen
+those six tests to require the immediate foreign payload identity, both matched
+peer identities exactly once, and no release of invalid metadata. Every original
+ACK, peer, sample, byte, topic, error, cleanup and deadline assertion remains.
+All 89 combined ownership/runner/buffer regressions pass with clean analysis.
+Shipping code and canonical runtime workload/gate inputs are unchanged by this
+test-only correction; fresh complete local verification and automatic CI remain.
+
 Pub/Sub payload-lifetime repair is integrated after a fresh passing `bin/test-fast`.
 Every benchmark worker subscribes to the same topic; its buffer previously kept
 large deliveries for other worker IDs even though no waiter could consume them.

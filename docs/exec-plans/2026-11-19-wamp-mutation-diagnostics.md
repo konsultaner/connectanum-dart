@@ -32,6 +32,19 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Reproduce and synchronize MCP overflow delivery before the first destructive poll.
 - [ ] Qualify the mixed ARM64 gateway runner hardware with the original numerical budgets.
 
+## ACK/peer cleanup oracle completion
+
+Frozen verification on `3e44d72b` fails six pre-existing ACK/peer cases at their
+old matched-only release count (2 versus 3 actual distinct deliveries). Preserve
+the failure and frozen-input receipt. Strengthen the tests to require the known
+foreign-worker payload immediately, then both matching peer payloads exactly
+once, excluding the invalid-metadata delivery. All original ACK ordering, every
+peer, sample/byte identity, cleanup/error and deadline assertions remain unchanged.
+All 89 combined ownership/runner/buffer regressions and focused analysis pass.
+The shipping runner, native library, workload files and gates do not change.
+Fresh full frozen verification and automatic CI are required; existing canonical
+runtime runs retain their real source provenance and byte-identical runtime inputs.
+
 ## Pub/Sub payload lifetime correction
 
 After a fresh passing `bin/test-fast`, integrate only the benchmark runner and
