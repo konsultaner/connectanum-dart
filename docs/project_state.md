@@ -3,45 +3,45 @@
 Last updated: 2026-12-03.
 Current milestone: finish WAMP file-throughput and final hosted qualification; complete strict ARM64 evidence is now integrated.
 
-## Lazy Event forwarding — measurement pending
+## Current qualification — final CI pending
 
-The separate combined runtime `9c30572c` passes frozen `bin/verify`
-(09:23:54–09:49:04 UTC, 3210 inputs and HEAD unchanged, clean before/after,
-actual Chromium/Dart2Wasm), all nine regular WAMP profile scenarios (102 original
-workloads), strict kTLS validation and all three ObjectBox platforms.
+Runtime `ad72e842` passes canonical WAMP diagnostics `47312730340` on its first
+complete run: all eight original scenarios and all 117 workloads pass. Independent
+raw recomputation verifies every original sample inventory, all 1053 strict
+transport-counter checks and all 147 numeric rules, including the unchanged
+2000-Mbit/s data/lifecycle floors. Artifact `15830491375` has SHA-256
+`413d86ef0a471e0392f4af846b32c415a31af5e5b14c8a02bf8c6009afb842b0`.
+The earlier `9c30572c` native TLS misses remain preserved; native publications
+can bypass the optimized Dart fallback, so this pass does not establish a causal
+native-TLS speedup or identical performance across hosted CPUs.
 
-The original N2 failing TLS/JSON/64-KiB profile now passes both directions,
-all five normal and five independent retention cycles and every control under
-the unchanged budgets. MQTT→WAMP broker drained RSS is 43,778,048 bytes versus
-the original 61,865,984-byte limit. The [scoped proof](benchmarks/mqtt-gateway-n2-096-ownership-profile.json)
-retains actual run `47306243912`, source/artifact/native identities and the
-complete raw recomputation. This single-profile result is not the full matrix.
-The earlier failed fan-out ABBA remains preserved; no numeric retry was selected.
+The runtime combines owned Socket reads, one transferred immutable JSON body
+per batch and direct owned transfer of compatible encoded lazy JSON/CBOR Events.
+JSON avoids its String conversion; CBOR avoids the managed full-frame gather.
+The existing JSON Event fragment API keeps its unsupported-lazy contract.
+Full-frame transfers retain snapshot semantics, ACK metadata and codec/PPT
+fallbacks. Native Rust, batch bounds and every numeric, workload, queue, GC and
+timing policy remain unchanged. Current focused verification passes 208 Core/
+worker VM cases, 293 worker/live MQTT/Paho cases with zero skips, 74 real
+Chromium/Dart2Wasm JSON cases and clean analysis. The additional large cross-codec
+fallback test changes no runtime source from the measured `ad72e842`.
 
-Full canonical WAMP diagnostics `47306515460` run all 117 original cases.
-All seven other scenario gates, including the previously failing Dart file cases
-and heavy transfers, pass. Four native TLS WebSocket 4-MiB pub/sub cases fail
-eight original 2000-Mbit/s data/lifecycle metrics. Independent recomputation
-confirms all original sample inventories, 1053 transport-counter checks and
-147 numeric checks, preserving all eight failures. Separate CPU samples include
-setup outside workload timing and do not establish a GC/JIT cause.
+The original N2 failing TLS/JSON/64-KiB profile passes both directions, five
+normal/five separate retention cycles and every control on parent `9c30572c`.
+MQTT→WAMP broker drained RSS is 43,778,048 bytes versus the unchanged
+61,865,984-byte limit. The [scoped proof](benchmarks/mqtt-gateway-n2-096-ownership-profile.json)
+retains actual run `47306243912`, source/artifact/native identities and the full
+raw recomputation. This single-profile result is not the final complete matrix.
+The failed first fan-out ABBA remains preserved; no numeric retry was selected.
 
-This candidate removes full-frame intermediate copies for ordinary compatible
-lazy JSON/CBOR Events of at least 16 KiB. JSON uses an explicit fragment method;
-CBOR already preserves encoded payloads and now avoids its managed gather before
-the owned transfer. Full-frame transfers still snapshot caller bytes; batch
-bounds, ACK metadata, codec/PPT fallbacks, native Rust and all numeric, workload,
-queue, GC and timing policies remain unchanged. The existing JSON Event
-fragment API retains its unsupported-lazy contract. New exact-wire, mixed-field,
-metadata and mutation-after-send contracts pass with the existing suites:
-207 Core/worker VM cases and 74 real Chromium/Dart2Wasm JSON cases; analysis is
-clean. All 293 worker/live MQTT/Paho cases also pass with zero skips. Fresh
-numerical qualification remains pending.
-
-PR #139 remains on `6f1c4b80` until the new runtime is qualified. Its last regular
-CI has 53 successful jobs and the N2 gateway/dependent aggregate failures;
-both Codecov checks pass. The complete `9c30572c` gateway matrix and mutation
-campaign are still running and remain evidence of that exact source only.
+Parent `9c30572c` passes frozen `bin/verify` (09:23:54–09:49:04 UTC, 3210 inputs
+and HEAD unchanged, clean before/after, actual Chromium/Dart2Wasm) and the separate
+unchanged `bin/test-fast` baseline. Its regular WAMP profiles (all nine scenarios,
+102 original workloads), strict kTLS and all three ObjectBox platforms pass.
+The full parent gateway/mutation campaigns remain explicitly scoped to that
+source. Complete current PR CI, current frozen verification, current gateway
+inventory and the fresh mutation campaign are required before final handoff.
+PR #139 remains a draft; no merge is authorized.
 
 Complete independent raw audit of composite runtime `3764ab21` passes all
 32 original ARM profiles, both directions, every normal/control/retention check

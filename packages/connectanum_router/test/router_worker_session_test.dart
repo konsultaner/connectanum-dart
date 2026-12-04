@@ -145,6 +145,53 @@ void _sendSharedJsonFrames(SendPort target) {
 }
 
 void main() {
+  test(
+    'large lazy Event with another codec keeps the decoding fallback',
+    () async {
+      var decoded = 0;
+      final text = 'a' * 32768;
+      final event = event_msg.Event(17, 19, event_msg.EventDetails())
+        ..setLazyPayload(
+          argumentsBytes: Uint8List.fromList([
+            0x81,
+            0x79,
+            0x80,
+            0x00,
+            ...List.filled(32768, 0x61),
+          ]),
+          argumentsDecoder: (_) {
+            decoded++;
+            return [text];
+          },
+          encoding: LazyPayloadEncoding.cbor,
+        );
+      final target = ReceivePort();
+      try {
+        final pending = target.first;
+        sendWorkerMessagePayload(
+          target.sendPort,
+          NativeMessageSerializer.json,
+          event,
+          {'connectionId': 23},
+        );
+        final frame = await pending as Map;
+        final wire = (frame['payload'] as TransferableTypedData)
+            .materialize()
+            .asUint8List();
+        expect(json.decode(utf8.decode(wire)), [
+          36,
+          17,
+          19,
+          {},
+          [text],
+        ]);
+        expect(decoded, 1);
+        expect(frame['connectionId'], 23);
+      } finally {
+        target.close();
+      }
+    },
+  );
   for (final codec in [
     NativeMessageSerializer.json,
     NativeMessageSerializer.cbor,
