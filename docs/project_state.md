@@ -3,6 +3,20 @@
 Last updated: 2026-12-03.
 Current milestone: repair V3 WSS/CBOR gateway peak memory and finish final CI.
 
+## Exact V3 owned-CBOR qualification probe
+
+Source `37ec7f4f` current CI shard 7 passes on N2 with broker peak 92,729,344
+bytes below the original 95,420,416-byte cap. That does not certify the original
+V3 counterexample. This metadata-only branch admits the exact previously
+qualified V3 signature before measuring. All four allocated hardware slots are
+recorded, all matching V3 slots run the unchanged original shard 7 with both
+profiles and all controls/cycles, and every matching numeric result must pass.
+At least one V3 result is required. No result-based selection or numeric retry
+is used. Non-V3 hosts produce hardware receipts and no numerical observations.
+Every runtime/policy input is checked against actual source `37ec7f4f` and the
+native library/lock must reproduce exact qualified digests. Probe source IDs
+remain distinct from the runtime-equivalent production source.
+
 ## Current blocker — V3 WSS/CBOR gateway peak memory
 
 Final CI `47355301691`, gateway shard 7 (`145130007727`), fails the original
