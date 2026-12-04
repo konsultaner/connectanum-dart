@@ -1,10 +1,139 @@
 # WAMP and Mutation Diagnostic Repair
 
-Status: active — repair the V3 WSS/CBOR peak-memory blocker and finish CI, 2026-12-03.
+Status: active — diagnose native TLS/file throughput and finish CI qualification, 2026-12-03.
 Qualification audited: 2026-12-03.
 Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
 Branch: `codex/fix-wamp-mutation-diagnostics`.
+
+## Locked-source validation in progress
+
+The root lock pin is `2e242a40`, retaining the exact dependency graph from the
+passing frozen `37ec7f4f` verification. `dart pub get --enforce-lockfile` and
+fresh `bin/test-fast` both pass. The one-line ObjectBox runner repair is also
+integrated locally (`2db4998d`); its separate three-OS run passes unchanged tests.
+Fresh frozen `bin/verify` and closing CI on the locked source remain required.
+
+The TLS A/B/B/A experiment is now `58f4d37e` / `47395305115`, with the exact root
+Dart lock checked and captured before either build. Eight earlier admission
+slots produced no numerical samples. Two EPYC-7763 hosts are admitted in this
+new campaign; all results on both hosts must be retained. No provider change
+has been integrated. Exact-V3 qualification is now `7ab7b009` / `47394063948`,
+against the same locked runtime base; hardware/measurement receipts are audited
+separately from the earlier pass on the different fresh dependency graph.
+
+Mutation Diagnostics `47370190212` encountered one macOS ARM capacity
+cancellation (`145199563942`): no runner was acquired and no test steps ran.
+The original annotations are retained. GitHub only permits its targeted retry
+after the other jobs finish, so one infrastructure-only retry is queued for
+that completion. No mutant outcome or numeric failure is replaced by a retry.
+
+## Dart dependency reproducibility — pinned qualification pending
+
+Exact-V3 shard 7 in `47389175658` passes the original numerical rules, but
+artifact inspection finds a different Dart graph: CBOR 6.5.4 instead of the
+6.5.2 captured by frozen `bin/verify`, plus five tooling/transitive updates.
+This real pass remains attached to its actual graph; it does not qualify the
+old verified graph. The native library and all 966 native inputs match exactly.
+
+Track only the root workspace `pubspec.lock`, SHA-256
+`a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35`,
+which is byte-identical to frozen verified `37ec7f4f`. Other library lockfiles
+stay ignored. Manifest constraints, source behavior, workloads, mutation
+inventories/classifiers and every original numerical cap remain unchanged.
+The checked-in `docs/benchmarks/dart-lock-drift-and-pin.json` preserves both
+actual graphs. Fresh qualification on this locked graph remains required.
+
+## Fresh regular CI completed
+
+CI `47370152624` succeeds on actual PR source `37ec7f4f`: all 55 jobs,
+including every complete-inventory mutation gate, all 16 gateway shards and
+`Full Verify`. All 32 gateway profiles and both overload profiles also pass
+independent recomputation from raw samples. The separate full Mutation
+Diagnostics campaign `47370190212` remains in progress; WAMP diagnostics
+failures below are not waived by regular CI success.
+
+## Native TLS failure reproduced on EPYC 7763
+
+The frozen AOT investigation `47387848385` / `acc6077e` reproduces native TLS
+Pub/Sub floor misses in both 24-workload rounds: five numeric misses plain,
+eight sampled. Their exact case sets differ, including one sampled MessagePack
+lifecycle miss; these are not the identical eight misses from the earlier full
+trace. No transport-counter violation is reported, and captured inputs remain
+unchanged. Actual measurements and artifact digest are retained in
+`docs/benchmarks/wamp-epyc7763-37ec-cpu-failure.json`. Sampling shows native TLS
+AES-GCM and socket-read costs, with unresolved runtime symbols; no individual
+root cause or performance repair is yet established.
+A separate private A/B/B/A experiment `47390907442` / `948924d4` compares the two
+already-linked bulk implementations using exactly the same ordered suites,
+security policy, source graph, frozen AOT worker, workloads and numerical rules.
+It is not a production change or qualification.
+
+The V3 probes found two matching hosts with the exact native build. They stopped
+before metrics because Dart dependency bootstrap had not yet created the ignored
+lockfile for capture. The private workflow now invokes the canonical bootstrap
+helper first (`5d12e606`, run `47389175658`). Earlier setup failures remain retained.
+
+## Current qualification and TLS investigation
+
+The complete fresh gateway matrix on `37ec7f4f` passes independent raw
+recomputation: all 16 shards, 32 original profiles, two overload profiles and
+all original numeric/control/retention rules. V3 hosts were present on shards
+6, 11, 13 and 15; the originally failing shard 7 used N2. Exact V3 shard-7
+qualification remains separate. Four earlier hardware probes admitted only N2
+and produced no numerical measurements; a second hardware-only admission
+request is `47388101388`. No failed numerical sample is replaced by a retry.
+
+Full-sequence phase trace `47376863182` on `8cc5f81c` completes all 117 workloads
+and 1675 file phase records. Heavy file lifecycle cases pass on that
+instrumented run, so the earlier 50.807-second outlier remains unexplained.
+It instead reproduces eight 2000-Mbit/s data/lifecycle misses on AMD EPYC 7763:
+TLS WebSocket 4-MiB native Pub/Sub JSON and CBOR, contiguous and 4-KiB fragmented.
+The private fixed-AOT CPU investigation `47387848385` / `acc6077e` admits this CPU
+before metrics and retains all original 24 workload blocks, gates and failures.
+It changes no production code and cannot substitute for qualification.
+
+The native binary-payload decoder candidate `e437a4e4` is held on a separate
+local branch. Its regression, ownership/isolate and boundary tests pass, but
+these Pub/Sub workloads carry strings and do not read binary arguments. It is
+therefore not integrated or claimed as their repair.
+
+The ObjectBox macOS ARM capacity error recurred before any test step ran.
+The standard Intel macOS runner alternative passes all three OS jobs in
+`47383174475` on `2aa28c0b`; the identical one-line runner change is integrated
+as `2db4998d`. Native ARM checks elsewhere and all ObjectBox tests remain intact.
+Regular CI on `37ec7f4f` passes all 55 jobs; the full mutation campaign continues.
+
+## Current blocker — heavy native file lifecycle
+
+Fresh WAMP diagnostics `47370213209` on `37ec7f4f` complete all eight scenarios
+and 117 workloads but miss three unchanged 2000-Mbit/s lifecycle floors:
+CBOR 1-GiB, MessagePack 256-MiB concurrent and CBOR 256-MiB pipelined native
+file transfers. Independent raw recomputation confirms 1053 strict transport
+checks and all 147 numeric checks; only those three lifecycle rules fail.
+Transfer-window throughput passes. The first case takes 50.807 seconds total
+versus 1.787 seconds in the data window. No cause has yet been established.
+Preserve the [failed measurements and exact source](../benchmarks/wamp-file-lifecycle-37ec-failure.json).
+
+The isolated heavy-only trace `8cee9677` / `47373871300` captures all 323 phase
+records on AMD EPYC 9V74 but does not reproduce the long outlier: 1-GiB total
+5.321 seconds, preparation 2.709 seconds including flush 2.351 seconds, data
+window 2.441 seconds. Startup/shutdown and cleanup are short. This does not
+establish the cause of the earlier miss. Follow-up trace `8cc5f81c`, workflow
+`47376863182`, retains the full original eight-scenario / 117-workload sequence
+and captures storage/mount context alongside the same phases. It retains all eight original heavy-file workloads, every cap and the original
+lifecycle/data measurement boundaries. Instrumented numbers cannot substitute
+for production qualification. No retry is selected as a numeric pass.
+
+Frozen `bin/verify` passes on repaired source `37ec7f4f`, 15:54:58–16:17:48 UTC:
+HEAD and all 3216 captured inputs unchanged, clean before/after, including real
+Chromium/Dart2Wasm. `bin/test-ci-fast` also passes. A fresh pre-change `bin/test-fast` also passes
+on the same repaired production source before the file-lifecycle investigation.
+The new CI reproduces both
+qualified x64/ARM libraries and the exact native lock byte-for-byte; all 966
+native input hashes and compiler/profile/feature pins match. WAMP profiles,
+kTLS and strict publication checks pass on `37ec7f4f`. Complete CI/gateway and
+mutation campaigns continue; handoff remains blocked on the actual failures.
 
 ## Current blocker — V3 WSS/CBOR gateway peak memory
 

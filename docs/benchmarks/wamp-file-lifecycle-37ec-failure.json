@@ -1,0 +1,93 @@
+{
+  "actualCommit": "37ec7f4f7c3c2b8518dc170bcf332635fdeea0c5",
+  "workflowRun": 47370213209,
+  "workflowUrl": "https://github.com/konsultaner/connectanum-dart/actions/runs/47370213209",
+  "artifactId": 15860280580,
+  "artifactSha256": "167fe9394fd3bb402070f2813ba00fe04fe08ac414a1708035f05760052eb5e4",
+  "allEightScenariosAnd117WorkloadsComplete": true,
+  "strictTransportChecksRecomputed": 1053,
+  "numericalChecksRecomputed": 147,
+  "numericalFailures": [
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_cbor_1g_native",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 338.13980719192233,
+      "threshold": 2000.0,
+      "passed": false
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_msgpack_256m_native_concurrent",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 1711.0571369951695,
+      "threshold": 2000.0,
+      "passed": false
+    },
+    {
+      "scenario": "wamp_file_transfer_heavy",
+      "workload": "rawsocket_file_cbor_256m_native_pipelined",
+      "kind": "lifecycle_throughput_mbps_min",
+      "observed": 1754.8385274770174,
+      "threshold": 2000.0,
+      "passed": false
+    }
+  ],
+  "failedWorkloadTiming": [
+    {
+      "workload": "rawsocket_file_cbor_1g_native",
+      "client": "native",
+      "iterations": 2,
+      "concurrency": 1,
+      "inFlightPerSession": 1,
+      "lifecycleElapsedMs": 50807,
+      "dataWindowElapsedMs": 1787.005,
+      "samples": 2,
+      "transferredRequestBytes": 2147483648
+    },
+    {
+      "workload": "rawsocket_file_msgpack_256m_native_concurrent",
+      "client": "native",
+      "iterations": 4,
+      "concurrency": 4,
+      "inFlightPerSession": 1,
+      "lifecycleElapsedMs": 20081,
+      "dataWindowElapsedMs": 3529.446,
+      "samples": 16,
+      "transferredRequestBytes": 4294967296
+    },
+    {
+      "workload": "rawsocket_file_cbor_256m_native_pipelined",
+      "client": "native",
+      "iterations": 4,
+      "concurrency": 1,
+      "inFlightPerSession": 2,
+      "lifecycleElapsedMs": 4895,
+      "dataWindowElapsedMs": 886.939,
+      "samples": 4,
+      "transferredRequestBytes": 1073741824
+    }
+  ],
+  "cause": "Not established; instrumented phase attribution pending. Prior passes do not waive this miss.",
+  "frozenLocalVerification": {
+    "head": "37ec7f4f7c3c2b8518dc170bcf332635fdeea0c5",
+    "startedAtUtc": "2026-12-04T15:54:58.402210+00:00",
+    "command": [
+      "bin/verify"
+    ],
+    "fileCount": 3216,
+    "cleanBefore": true,
+    "completedAtUtc": "2026-12-04T16:17:48.767756+00:00",
+    "exitCode": 0,
+    "changedFiles": [],
+    "sourceFrozen": true,
+    "headUnchanged": true,
+    "cleanAfter": true,
+    "passed": true
+  },
+  "fullLocalReceiptSha256": "97f01bf8704e7a2bc5006a0e2a6b7711d5a17fb0e2e7a60e425b906fe0e2606d",
+  "traceBranchCommit": "8cee96779b3230de5b5451296bf869c3fa05f882",
+  "traceWorkflowRun": 47373871300,
+  "traceIsQualification": false,
+  "originalNumericalAndWorkloadPoliciesUnchanged": true
+}
