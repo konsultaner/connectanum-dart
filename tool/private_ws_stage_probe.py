@@ -16,18 +16,27 @@ for file in ['wamp_file_transfer_throughput','wamp_websocket_fragmentation_throu
   obj=tomllib.loads('[[workloads]]'+b)['workloads'][0]
   if obj['name'] in names:workloads.append((obj,b))
 assert {w['name'] for w,b in workloads}==names
+# Ask the package database instead of assuming a distro-specific lib path.
+packages=[]
+for line in subprocess.check_output(['dpkg-query','-W','-f','${binary:Package}\t${Status}\n','linux-tools*'],text=True).splitlines():
+ name,status=line.split('\t',1)
+ if status=='install ok installed':packages.append(name)
+files=subprocess.check_output(['dpkg','-L',*packages],text=True).splitlines()
+(out/'perf-package-files.txt').write_text('\n'.join(files))
 candidates=[]
-for base in sorted(Path('/usr/lib').glob('linux-tools*')):
- for path in base.rglob('perf'):
-  if path.is_file():
-   with path.open('rb') as binary:
-    if binary.read(4)==b'\x7fELF':candidates.append(path.resolve())
+for name in files:
+ path=Path(name)
+ if path.name=='perf' and path.is_file():
+  with path.open('rb') as binary:
+   if binary.read(4)==b'\x7fELF':candidates.append(path.resolve())
+candidates=list(dict.fromkeys(candidates))
 (out/'perf-binary-candidates.json').write_text(json.dumps(list(map(str,candidates)),indent=2))
-perf=next(iter(candidates),None)
-if perf:
- with (out/'perf-availability.log').open('w') as log:
-  available=subprocess.run([str(perf),'stat','-e','cpu-clock','--','true'],stdout=log,stderr=subprocess.STDOUT).returncode==0
- if not available:perf=None
+assert candidates,'No ELF perf in actual installed package contents; preserve inventory'
+perf=candidates[0]
+(out/'perf-version.txt').write_text(subprocess.check_output([str(perf),'--version'],text=True))
+with (out/'perf-availability.log').open('w') as log:
+ available=subprocess.run([str(perf),'stat','-e','cpu-clock','--','true'],stdout=log,stderr=subprocess.STDOUT).returncode==0
+assert available,'Software CPU profiler unavailable; preserve capability failure'
 for obj,block in workloads:
  phase=out/obj['name'];phase.mkdir();scenario=phase/'original-case.toml';scenario.write_text('name = "private_original_case"\n[[workloads]]'+block)
  assert tomllib.loads(scenario.read_text())['workloads']==[obj]
