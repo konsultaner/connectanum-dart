@@ -43,6 +43,14 @@ source. Complete current PR CI, current frozen verification, current gateway
 inventory and the fresh mutation campaign are required before final handoff.
 PR #139 remains a draft; no merge is authorized.
 
+The strict publication check flagged the copied public TLS test key in the
+client package. Its bytes and SHA-256 are identical to the already-declared
+router remote-auth fixture. The client now declares exactly that fixture path
+in `false_secrets`, matching the existing router convention; other secret
+validation and every numerical gate remain active. Package dependencies and
+SDK constraints are unchanged. Strict post-commit publication validation is
+pending.
+
 Complete independent raw audit of composite runtime `3764ab21` passes all
 32 original ARM profiles, both directions, every normal/control/retention check
 and both original overload profiles on exact Neoverse V3 signature
