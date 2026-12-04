@@ -1,4 +1,4 @@
-use super::test_support::AssertSuccess;
+use super::test_support::{assert_condition, unexpected_message, AssertSuccess};
 use super::*;
 
 fn assert_matches_byte_decoder(wire: Bytes) {
@@ -95,13 +95,14 @@ fn validated_text_keeps_large_payload_owned_without_a_frame_copy() {
     let (parsed, allocated) =
         test_allocations::allocated_bytes(|| parse_json_text_message(&frame, text));
     let parsed = parsed.assert_success();
-    assert!(
+    assert_condition!(
         allocated < 16 * 1024,
         "payload copy allocated {allocated} bytes"
     );
     assert_eq!(parsed.raw.clone().into_bytes().as_ptr(), frame.as_ptr());
-    let WampMessage::Event { payload, .. } = parsed.message else {
-        panic!("expected Event");
+    let payload = match parsed.message {
+        WampMessage::Event { payload, .. } => payload,
+        message => unexpected_message(message),
     };
     let expected_start = frame.as_ptr() as usize + b"[36,7,9,{},".len();
     assert_eq!(
