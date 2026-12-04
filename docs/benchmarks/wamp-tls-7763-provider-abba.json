@@ -1,0 +1,437 @@
+{
+  "run": 47395305115,
+  "source": "58f4d37e24ec53640180c755ba0ddc6cc909599c",
+  "diagnosticOnly": true,
+  "qualifiesFinalCandidate": false,
+  "allAdmittedHostsAndRoundsRetained": true,
+  "hardwareSlots": 8,
+  "excludedBeforeMetrics": 6,
+  "admittedHosts": [
+    {
+      "slot": "wamp-7763-provider-abba-3-unqualified",
+      "artifactId": 15876290530,
+      "artifactSha256": "sha256:8350c06c0c5bc2673ce22f989e58a079563d8a047482c62cbaf26aefd9d63b15",
+      "actualSource": "58f4d37e24ec53640180c755ba0ddc6cc909599c",
+      "dartLockSha256": "a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35",
+      "frozenInputsUnchanged": true,
+      "nativeVariants": {
+        "A": {
+          "librarySha256": "ea2385563ad19aea96d100ffc4812b2d4c81b763577492e75530518d394d2f51",
+          "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+          "cargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541"
+        },
+        "B": {
+          "librarySha256": "d12e476b4c315db2099a99ede071e2a2e052bd7617a216c1d263a2069746c3c8",
+          "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+          "cargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541"
+        }
+      },
+      "rounds": [
+        {
+          "index": 0,
+          "variant": "A",
+          "exitCode": 0,
+          "originalGateExit": 1,
+          "counterViolations": [],
+          "numericViolations": [
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "throughput_mbps_min",
+              "observed": 1790.8815273854764,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1700.3037593032464,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "throughput_mbps_min",
+              "observed": 1968.6612845486643,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1856.0792117545377,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_msgpack_4m_native_contiguous",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1965.660089702517,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_cbor_4m_native_contiguous",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1965.660089702517,
+              "threshold": 2000.0,
+              "comparison": "min"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "variant": "B",
+          "exitCode": 0,
+          "originalGateExit": 0,
+          "counterViolations": [],
+          "numericViolations": []
+        },
+        {
+          "index": 2,
+          "variant": "B",
+          "exitCode": 0,
+          "originalGateExit": 0,
+          "counterViolations": [],
+          "numericViolations": []
+        },
+        {
+          "index": 3,
+          "variant": "A",
+          "exitCode": 0,
+          "originalGateExit": 1,
+          "counterViolations": [],
+          "numericViolations": [
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "throughput_mbps_min",
+              "observed": 1857.3964060078904,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1760.954200902009,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "throughput_mbps_min",
+              "observed": 1972.9405563872544,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1868.1893414528056,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_msgpack_4m_native_contiguous",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1995.8026468401488,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_cbor_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "throughput_mbps_min",
+              "observed": 1957.5441207369536,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_cbor_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1834.672061512174,
+              "threshold": 2000.0,
+              "comparison": "min"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "wamp-7763-provider-abba-5-unqualified",
+      "artifactId": 15876935150,
+      "artifactSha256": "sha256:cd6b0717a9d938a3df673c99bb0baa17c8a0b982354d2d6a018e81719babe220",
+      "actualSource": "58f4d37e24ec53640180c755ba0ddc6cc909599c",
+      "dartLockSha256": "a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35",
+      "frozenInputsUnchanged": true,
+      "nativeVariants": {
+        "A": {
+          "librarySha256": "ea2385563ad19aea96d100ffc4812b2d4c81b763577492e75530518d394d2f51",
+          "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+          "cargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541"
+        },
+        "B": {
+          "librarySha256": "d12e476b4c315db2099a99ede071e2a2e052bd7617a216c1d263a2069746c3c8",
+          "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+          "cargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541"
+        }
+      },
+      "rounds": [
+        {
+          "index": 0,
+          "variant": "A",
+          "exitCode": 0,
+          "originalGateExit": 1,
+          "counterViolations": [],
+          "numericViolations": [
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1938.1621371841152,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "throughput_mbps_min",
+              "observed": 1911.0886685150303,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1808.4072825263156,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_msgpack_4m_native_contiguous",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1914.831607668301,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_msgpack_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1982.9027220683288,
+              "threshold": 2000.0,
+              "comparison": "min"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "variant": "B",
+          "exitCode": 0,
+          "originalGateExit": 0,
+          "counterViolations": [],
+          "numericViolations": []
+        },
+        {
+          "index": 2,
+          "variant": "B",
+          "exitCode": 0,
+          "originalGateExit": 1,
+          "counterViolations": [],
+          "numericViolations": [
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "throughput_mbps_min",
+              "observed": 1990.6428856801467,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1878.8133403324584,
+              "threshold": 2000.0,
+              "comparison": "min"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "variant": "A",
+          "exitCode": 0,
+          "originalGateExit": 1,
+          "counterViolations": [],
+          "numericViolations": [
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "throughput_mbps_min",
+              "observed": 1961.4203696083937,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_contiguous",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1856.8816670990057,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "throughput_mbps_min",
+              "observed": 1959.0763379635396,
+              "threshold": 2000.0,
+              "comparison": "min"
+            },
+            {
+              "severity": "warning",
+              "scenario": "wamp_websocket_fragmentation_throughput",
+              "workload": "websocket_tls_pubsub_json_4m_native_fragmented_4k",
+              "protocol": "wamp_websocket_pubsub",
+              "client_impl": "native",
+              "router_workers": 1,
+              "native_runtime_threads": 1,
+              "kind": "lifecycle_throughput_mbps_min",
+              "observed": 1848.092640275387,
+              "threshold": 2000.0,
+              "comparison": "min"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "result": "All AWS rounds miss unchanged numeric rules. Three of four Ring rounds pass all rules; one still misses native JSON fragmented 4-KiB data/lifecycle. This establishes a measured gain on these hosts, not final qualification."
+}

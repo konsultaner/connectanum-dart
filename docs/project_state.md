@@ -3,6 +3,38 @@
 Last updated: 2026-12-03.
 Current milestone: diagnose native TLS/file throughput and finish CI qualification.
 
+## Native TLS/JSON candidate — closing validation required
+
+Frozen `bin/verify` passes on locked base `9c7eeb4a`, 18:18:56–18:41:24 UTC:
+all 3220 captured inputs and HEAD unchanged, clean before/after, with real
+Chromium/Dart2Wasm. Current ObjectBox and strict publication checks also pass.
+
+The native candidate adds two independently committed changes: reuse the exact
+validated WebSocket UTF-8 span for JSON `RawValue` parsing, and retain Ring's
+TLS13 AES128/256-GCM implementations only on AES/PCLMUL/AVX2 x86 hosts without
+AVX512F. Cipher-suite order, algorithms, versions, KEX, verifiers, RNG and key
+provider remain unchanged; ARM/AVX512 and other suite mappings retain their
+existing behavior. Both capability choices have deterministic policy and
+bidirectional record/corrupt-tag controls. Validated text preserves grammar,
+errors, original storage ownership and every existing limit. The combined local
+candidate passes 456 Core tests and four integrations; focused TLS tests pass.
+
+Actual provider ABBA evidence is retained in
+`docs/benchmarks/wamp-tls-7763-provider-abba.json`: all four AWS rounds miss
+original numeric floors; three of four Ring rounds pass, while one still misses
+native JSON fragmented data/lifecycle. No host/round is selected away. The next
+private experiment `47403994870` / `944c6968` holds the actual TLS selector common
+on both sides and changes only the JSON parser/caller and its test fixture.
+Every admitted host runs all 24 original cases and gates A/B/B/A. Closing
+performance qualification remains open; no numerical pass is claimed yet.
+
+The new native regression file increases the captured native source inventory
+from 966 to 967. Final mutation inventories and source/library fingerprints must
+be regenerated and checked against this actual source; previous reports retain
+their real identities. No classifier, operator, equivalence, count, timing/GC,
+queue/buffer or numerical policy is loosened. Fresh final `bin/verify` and all
+selected workflow families remain required before handoff.
+
 ## Locked-source validation in progress
 
 The root lock pin is `2e242a40`, retaining the exact dependency graph from the
