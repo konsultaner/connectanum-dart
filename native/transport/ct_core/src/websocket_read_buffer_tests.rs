@@ -345,3 +345,67 @@ async fn websocket_json_validates_utf8_before_parsing_for_single_and_fragmented_
     let message = receiver.recv().await.unwrap();
     assert_eq!(message.raw.into_bytes(), wire);
 }
+
+#[tokio::test]
+async fn websocket_json_utf8_matches_scalar_validation_at_vector_boundaries() {
+    let pool = Arc::new(WebSocketBufferPool::default());
+    let (sender, mut receiver) = mpsc::channel(1);
+    let scalars: &[&[u8]] = &[
+        b"ascii",
+        "é".as_bytes(),
+        "€".as_bytes(),
+        "🙂".as_bytes(),
+        &[0x7f],
+        &[0xc2, 0x80],
+        &[0xf4, 0x8f, 0xbf, 0xbf],
+        &[0x80],
+        &[0xc0, 0xaf],
+        &[0xe0, 0x80, 0x80],
+        &[0xed, 0xa0, 0x80],
+        &[0xf0, 0x80, 0x80, 0x80],
+        &[0xf4, 0x90, 0x80, 0x80],
+        &[0xff],
+        &[0xc3],
+        &[0xe2, 0x82],
+    ];
+    for boundary in [16usize, 32, 64, 128, 4096] {
+        for offset in boundary - 3..=boundary + 1 {
+            for scalar in scalars {
+                let mut wire = b"[36,7,9,{},[\"".to_vec();
+                wire.resize(offset, b'a');
+                wire.extend_from_slice(scalar);
+                wire.extend_from_slice(b"\"]]");
+                let valid = std::str::from_utf8(&wire).is_ok();
+                for fragmented in [false, true] {
+                    let bytes = Bytes::copy_from_slice(&wire);
+                    let frame = if fragmented {
+                        CompletedWebSocketMessage::Segmented {
+                            segments: vec![bytes.slice(..offset + 1), bytes.slice(offset + 1..)],
+                            len: bytes.len(),
+                        }
+                    } else {
+                        CompletedWebSocketMessage::Single(bytes.clone())
+                    };
+                    let result = handle_websocket_message(
+                        rawsocket::Serializer::Json,
+                        frame,
+                        &pool,
+                        &sender,
+                    )
+                    .await;
+                    if valid {
+                        result.unwrap();
+                        let parsed = receiver.try_recv().unwrap();
+                        assert_eq!(parsed.raw.into_bytes(), bytes);
+                    } else {
+                        assert_eq!(
+                            result,
+                            Err("websocket text frame payload is not valid UTF-8".into())
+                        );
+                        assert!(receiver.try_recv().is_err());
+                    }
+                }
+            }
+        }
+    }
+}

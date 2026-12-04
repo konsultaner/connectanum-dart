@@ -6004,7 +6004,7 @@ async fn handle_websocket_message(
     let parsed = match data {
         CompletedWebSocketMessage::Single(data) => match serializer {
             rawsocket::Serializer::Json => {
-                let text = std::str::from_utf8(data.as_ref())
+                let text = simdutf8::basic::from_utf8(data.as_ref())
                     .map_err(|_| "websocket text frame payload is not valid UTF-8".to_owned())?;
                 wamp::parse_json_text_message(&data, text)
             }
@@ -6017,7 +6017,7 @@ async fn handle_websocket_message(
                 } else {
                     let payload = CompletedWebSocketMessage::Segmented { segments, len }
                         .into_bytes(buffer_pool);
-                    let text = std::str::from_utf8(payload.as_ref()).map_err(|_| {
+                    let text = simdutf8::basic::from_utf8(payload.as_ref()).map_err(|_| {
                         "websocket text frame payload is not valid UTF-8".to_owned()
                     })?;
                     wamp::parse_json_text_message(&payload, text)
