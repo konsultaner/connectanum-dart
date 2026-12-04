@@ -6002,18 +6002,14 @@ async fn handle_websocket_message(
     frame_tx: &mpsc::Sender<wamp::ParsedMessage>,
 ) -> Result<(), String> {
     let parsed = match data {
-        CompletedWebSocketMessage::Single(data) => {
-            let payload = match serializer {
-                rawsocket::Serializer::Json => {
-                    if std::str::from_utf8(data.as_ref()).is_err() {
-                        return Err("websocket text frame payload is not valid UTF-8".into());
-                    }
-                    data
-                }
-                _ => data,
-            };
-            wamp::parse_message(serializer, payload)
-        }
+        CompletedWebSocketMessage::Single(data) => match serializer {
+            rawsocket::Serializer::Json => {
+                let text = std::str::from_utf8(data.as_ref())
+                    .map_err(|_| "websocket text frame payload is not valid UTF-8".to_owned())?;
+                wamp::parse_json_text_message(&data, text)
+            }
+            _ => wamp::parse_message(serializer, data),
+        },
         CompletedWebSocketMessage::Segmented { segments, len } => match serializer {
             rawsocket::Serializer::Json => {
                 if let Some(parsed) = wamp::try_parse_segmented_json(&segments) {
@@ -6021,10 +6017,10 @@ async fn handle_websocket_message(
                 } else {
                     let payload = CompletedWebSocketMessage::Segmented { segments, len }
                         .into_bytes(buffer_pool);
-                    if std::str::from_utf8(payload.as_ref()).is_err() {
-                        return Err("websocket text frame payload is not valid UTF-8".into());
-                    }
-                    wamp::parse_message(serializer, payload)
+                    let text = std::str::from_utf8(payload.as_ref()).map_err(|_| {
+                        "websocket text frame payload is not valid UTF-8".to_owned()
+                    })?;
+                    wamp::parse_json_text_message(&payload, text)
                 }
             }
             _ => wamp::parse_message_segments(serializer, segments),

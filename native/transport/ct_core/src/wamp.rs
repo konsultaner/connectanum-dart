@@ -31,6 +31,8 @@ mod flatbuffers_segmented_tests;
 mod test_allocations;
 
 #[cfg(test)]
+mod json_text_tests;
+#[cfg(test)]
 mod segmented_json_tests;
 
 use serde_json::value::RawValue;
@@ -883,6 +885,46 @@ fn parse_json_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError
         .end()
         .map_err(|err| ParseError::Deserialize(err.to_string()))?;
 
+    let message = bind_json_fields(&raw_payload, fields)?;
+    Ok(ParsedMessage {
+        message,
+        raw: RawFrame::Contiguous(raw_payload),
+        serializer: Serializer::Json,
+        encoded_metadata: None,
+    })
+}
+
+/// Reuse the WebSocket reader's complete UTF-8 validation. The exact-span guard
+/// prevents fields parsed from another string from being bound into this frame.
+/// StrRead can borrow RawValue strings without validating the same UTF-8 again.
+pub(crate) fn parse_json_text_message(
+    raw_payload: &Bytes,
+    text: &str,
+) -> Result<ParsedMessage, ParseError> {
+    if !std::ptr::eq(text.as_bytes(), raw_payload.as_ref()) {
+        return Err(ParseError::Deserialize(
+            "validated JSON text does not cover the original frame".into(),
+        ));
+    }
+    let mut deserializer = serde_json::Deserializer::from_str(text);
+    let BorrowedFields(fields) = BorrowedFields::deserialize(&mut deserializer)
+        .map_err(|err| ParseError::Deserialize(err.to_string()))?;
+    deserializer
+        .end()
+        .map_err(|err| ParseError::Deserialize(err.to_string()))?;
+    let message = bind_json_fields(raw_payload, fields)?;
+    Ok(ParsedMessage {
+        message,
+        raw: RawFrame::Contiguous(raw_payload.clone()),
+        serializer: Serializer::Json,
+        encoded_metadata: None,
+    })
+}
+
+fn bind_json_fields(
+    raw_payload: &Bytes,
+    fields: Vec<&RawValue>,
+) -> Result<WampMessage, ParseError> {
     if fields.is_empty() {
         return Err(ParseError::MissingElement("message code"));
     }
@@ -910,7 +952,7 @@ fn parse_json_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError
             let details_raw = json_get(&fields, 1, "abort.details")?;
             let reason_raw = json_get(&fields, 2, "abort.reason")?;
             let payload = json_payload(
-                &raw_payload,
+                raw_payload,
                 "abort.arguments",
                 fields.get(3).copied(),
                 "abort.argumentsKw",
@@ -942,7 +984,7 @@ fn parse_json_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError
             let details_raw = json_get(&fields, 1, "goodbye.details")?;
             let reason_raw = json_get(&fields, 2, "goodbye.reason")?;
             let payload = json_payload(
-                &raw_payload,
+                raw_payload,
                 "goodbye.arguments",
                 fields.get(3).copied(),
                 "goodbye.argumentsKw",
@@ -972,7 +1014,7 @@ fn parse_json_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError
             let details_raw = json_get(&fields, 3, "error.details")?;
             let error_raw = json_get(&fields, 4, "error.uri")?;
             let payload = json_payload(
-                &raw_payload,
+                raw_payload,
                 "error.arguments",
                 fields.get(5).copied(),
                 "error.argumentsKw",
@@ -991,7 +1033,7 @@ fn parse_json_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError
             let options_raw = json_get(&fields, 2, "publish.options")?;
             let topic_raw = json_get(&fields, 3, "publish.topic")?;
             let payload = json_payload(
-                &raw_payload,
+                raw_payload,
                 "publish.arguments",
                 fields.get(4).copied(),
                 "publish.argumentsKw",
@@ -1051,7 +1093,7 @@ fn parse_json_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError
             let publication_raw = json_get(&fields, 2, "event.publication_id")?;
             let details_raw = json_get(&fields, 3, "event.details")?;
             let payload = json_payload(
-                &raw_payload,
+                raw_payload,
                 "event.arguments",
                 fields.get(4).copied(),
                 "event.argumentsKw",
@@ -1069,7 +1111,7 @@ fn parse_json_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError
             let options_raw = json_get(&fields, 2, "call.options")?;
             let procedure_raw = json_get(&fields, 3, "call.procedure")?;
             let payload = json_payload(
-                &raw_payload,
+                raw_payload,
                 "call.arguments",
                 fields.get(4).copied(),
                 "call.argumentsKw",
@@ -1094,7 +1136,7 @@ fn parse_json_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError
             let request_raw = json_get(&fields, 1, "result.request_id")?;
             let details_raw = json_get(&fields, 2, "result.details")?;
             let payload = json_payload(
-                &raw_payload,
+                raw_payload,
                 "result.arguments",
                 fields.get(3).copied(),
                 "result.argumentsKw",
@@ -1144,7 +1186,7 @@ fn parse_json_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError
             let registration_raw = json_get(&fields, 2, "invocation.registration_id")?;
             let details_raw = json_get(&fields, 3, "invocation.details")?;
             let payload = json_payload(
-                &raw_payload,
+                raw_payload,
                 "invocation.arguments",
                 fields.get(4).copied(),
                 "invocation.argumentsKw",
@@ -1169,7 +1211,7 @@ fn parse_json_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError
             let request_raw = json_get(&fields, 1, "yield.request_id")?;
             let options_raw = json_get(&fields, 2, "yield.options")?;
             let payload = json_payload(
-                &raw_payload,
+                raw_payload,
                 "yield.arguments",
                 fields.get(3).copied(),
                 "yield.argumentsKw",
@@ -1197,12 +1239,7 @@ fn parse_json_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError
         }
     };
 
-    Ok(ParsedMessage {
-        message,
-        raw: RawFrame::Contiguous(raw_payload),
-        serializer: Serializer::Json,
-        encoded_metadata: None,
-    })
+    Ok(message)
 }
 
 fn parse_msgpack_message(raw_payload: RawFrame) -> Result<ParsedMessage, ParseError> {

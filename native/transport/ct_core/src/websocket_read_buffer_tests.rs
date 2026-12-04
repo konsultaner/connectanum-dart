@@ -301,3 +301,47 @@ async fn truncated_websocket_payload_never_exposes_or_reuses_stale_bytes() {
         assert_eq!(pool.available_buffers(), 1);
     }
 }
+
+#[tokio::test]
+async fn websocket_json_validates_utf8_before_parsing_for_single_and_fragmented_input() {
+    let pool = Arc::new(WebSocketBufferPool::default());
+    let (sender, mut receiver) = mpsc::channel(1);
+    for invalid in [vec![0xc0, 0xaf], vec![0xed, 0xa0, 0x80], vec![0xc3]] {
+        let mut wire = b"[36,7,9,{},[\"".to_vec();
+        wire.extend_from_slice(&invalid);
+        wire.extend_from_slice(b"\"]]");
+        for fragmented in [false, true] {
+            let data = Bytes::copy_from_slice(&wire);
+            let frame = if fragmented {
+                CompletedWebSocketMessage::Segmented {
+                    segments: vec![data.slice(..7), data.slice(7..)],
+                    len: data.len(),
+                }
+            } else {
+                CompletedWebSocketMessage::Single(data)
+            };
+            let result =
+                handle_websocket_message(rawsocket::Serializer::Json, frame, &pool, &sender).await;
+            assert_eq!(
+                result,
+                Err("websocket text frame payload is not valid UTF-8".into())
+            );
+            assert!(receiver.try_recv().is_err());
+        }
+    }
+    let wire = Bytes::from_static("[36,7,9,{},[\"é🙂\"]]".as_bytes());
+    let split = wire.iter().position(|byte| *byte == 0xc3).unwrap() + 1;
+    handle_websocket_message(
+        rawsocket::Serializer::Json,
+        CompletedWebSocketMessage::Segmented {
+            segments: vec![wire.slice(..split), wire.slice(split..)],
+            len: wire.len(),
+        },
+        &pool,
+        &sender,
+    )
+    .await
+    .unwrap();
+    let message = receiver.recv().await.unwrap();
+    assert_eq!(message.raw.into_bytes(), wire);
+}
