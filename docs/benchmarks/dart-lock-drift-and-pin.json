@@ -1,0 +1,147 @@
+{
+  "reproduction": "Same tracked runtime source with ignored workspace pubspec.lock resolves different Dart dependencies in a fresh V3 checkout.",
+  "verifiedRuntimeSource": "37ec7f4f7c3c2b8518dc170bcf332635fdeea0c5",
+  "verifiedLockSha256": "a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35",
+  "verifiedFrozenVerifyPassed": true,
+  "freshV3Run": 47389175658,
+  "freshV3Source": "5d12e606904d4c59a87018a1c7ab7890ac9fe696",
+  "freshV3LockSha256": "0341c29a4e5ab2ae0254c5a45e5b58f3ce2561f8986400a1329f7c96c1f100ec",
+  "actualV3NumericPassKeptAtItsRealDependencyGraph": true,
+  "freshV3GraphDoesNotQualifyVerifiedLock": true,
+  "changes": {
+    "cbor": {
+      "verifiedGraph": {
+        "dependency": "transitive",
+        "description": {
+          "name": "cbor",
+          "sha256": "9e0745c45bc29e8ed4acb79801ecbc86aab51f952e503517e6c002c7f4ca9118",
+          "url": "https://pub.dev"
+        },
+        "source": "hosted",
+        "version": "6.5.2"
+      },
+      "freshV3Graph": {
+        "dependency": "transitive",
+        "description": {
+          "name": "cbor",
+          "sha256": "2142704779525ef3b440e1963511ed4b5c4fc9f1196969baad8b2be5f8239178",
+          "url": "https://pub.dev"
+        },
+        "source": "hosted",
+        "version": "6.5.4"
+      }
+    },
+    "cli_util": {
+      "verifiedGraph": {
+        "dependency": "transitive",
+        "description": {
+          "name": "cli_util",
+          "sha256": "89b8801ba49f8b593fbf2d3e59efd0f566c46cd4ba6837ae2610c72b52a0f899",
+          "url": "https://pub.dev"
+        },
+        "source": "hosted",
+        "version": "0.6.0"
+      },
+      "freshV3Graph": {
+        "dependency": "transitive",
+        "description": {
+          "name": "cli_util",
+          "sha256": "d074d976edc0137e8730a064b22c8e5ea25c7ef7dde32bd94ab736934fb815f5",
+          "url": "https://pub.dev"
+        },
+        "source": "hosted",
+        "version": "0.6.2"
+      }
+    },
+    "coverage": {
+      "verifiedGraph": {
+        "dependency": "transitive",
+        "description": {
+          "name": "coverage",
+          "sha256": "0a864527020e20835094b04b6ca1f9e50c7defedb74892aed72e67323e5072b7",
+          "url": "https://pub.dev"
+        },
+        "source": "hosted",
+        "version": "1.16.1"
+      },
+      "freshV3Graph": {
+        "dependency": "transitive",
+        "description": {
+          "name": "coverage",
+          "sha256": "8877574b53777c6627f436538eaf4a0485eebb49e19a3cace38474af60584613",
+          "url": "https://pub.dev"
+        },
+        "source": "hosted",
+        "version": "1.16.2"
+      }
+    },
+    "shelf_packages_handler": {
+      "verifiedGraph": {
+        "dependency": "transitive",
+        "description": {
+          "name": "shelf_packages_handler",
+          "sha256": "89f967eca29607c933ba9571d838be31d67f53f6e4ee15147d5dc2934fee1b1e",
+          "url": "https://pub.dev"
+        },
+        "source": "hosted",
+        "version": "3.0.2"
+      },
+      "freshV3Graph": {
+        "dependency": "transitive",
+        "description": {
+          "name": "shelf_packages_handler",
+          "sha256": "7b777031586485816f79d8ea15470dcac045aee762d77b930185ae23374721ab",
+          "url": "https://pub.dev"
+        },
+        "source": "hosted",
+        "version": "3.0.3"
+      }
+    },
+    "shelf_static": {
+      "verifiedGraph": {
+        "dependency": "transitive",
+        "description": {
+          "name": "shelf_static",
+          "sha256": "480504af9e5323899c5be26a4f6c2fc4437d50954d39842f0290f4ae733d57b4",
+          "url": "https://pub.dev"
+        },
+        "source": "hosted",
+        "version": "1.2.0"
+      },
+      "freshV3Graph": {
+        "dependency": "transitive",
+        "description": {
+          "name": "shelf_static",
+          "sha256": "fe0820d26d78b824abb2d5bfdecf10606b586144c43b8304402c1c3fb1df62dd",
+          "url": "https://pub.dev"
+        },
+        "source": "hosted",
+        "version": "1.2.1"
+      }
+    },
+    "unorm_dart": {
+      "verifiedGraph": {
+        "dependency": "transitive",
+        "description": {
+          "name": "unorm_dart",
+          "sha256": "b4f4d2aff27d65a5fc37f400d4c09e55d7535359315acbe3b895a9add4de3a23",
+          "url": "https://pub.dev"
+        },
+        "source": "hosted",
+        "version": "0.3.3"
+      },
+      "freshV3Graph": {
+        "dependency": "transitive",
+        "description": {
+          "name": "unorm_dart",
+          "sha256": "aed23e9145c2998dfeafc2a0aa6d8d4a44e97427a826db80b587a2d6688f69a8",
+          "url": "https://pub.dev"
+        },
+        "source": "hosted",
+        "version": "0.3.4"
+      }
+    }
+  },
+  "repair": "Track only the root workspace pubspec.lock at the exact graph captured by the passing frozen verification. Other library lockfiles remain ignored. No manifest constraints, native library, inventory, classifier or numerical/workload policy is changed.",
+  "lockedSourceQualification": "pending"
+}
