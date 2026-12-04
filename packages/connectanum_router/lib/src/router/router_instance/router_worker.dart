@@ -258,23 +258,55 @@ Uint8List _workerFrameBuffer(int length) {
 // One graph shares the same binary body across fan-out recipients. Flushes
 // remain synchronous and bounded; no frame or native owner survives the command.
 final class WorkerFrameBatch {
-  WorkerFrameBatch(this.target);
+  // Only an isolate-private command graph may share JSON bodies. Callers must
+  // keep those bodies unchanged until flush; ordinary callers retain snapshots.
+  WorkerFrameBatch(this.target, {this.shareImmutableJsonBodies = false});
   final SendPort target;
+  final bool shareImmutableJsonBodies;
   final _frames = <Map<String, Object?>>[];
+  Uint8List? _jsonBody;
+  Uint8List? _jsonEncoded;
+  bool _jsonFrames = false;
+  late final _sharedJsonSerializer = json_serializer.Serializer()
+    ..installCanonicalBase64ByteEncoder(_encodeJsonBody);
   int _bytes = 0;
   static const _byteLimit = 1024 * 1024;
   static const _frameLimit = 64;
 
-  bool add(Map<String, Object?> envelope, List<Uint8List> fragments) {
+  Uint8List _encodeJsonBody(Uint8List input) {
+    if (identical(input, _jsonBody)) return _jsonEncoded!;
+    final encoded = json_serializer.encodeBase64Bytes(input);
+    _jsonBody = input;
+    return _jsonEncoded = encoded;
+  }
+
+  List<Uint8List> _jsonFragments(event_msg.Event message) {
+    // JSON's Base64 body differs from the original CBOR/FlatBuffers body.
+    // Finish that graph before encoding, so its flush cannot invalidate the
+    // JSON memo between encoding and adding the first JSON frame.
+    if (_frames.isNotEmpty && !_jsonFrames) flush();
+    return _sharedJsonSerializer.serializeFragments(message)!;
+  }
+
+  bool add(
+    Map<String, Object?> envelope,
+    List<Uint8List> fragments, {
+    bool jsonFrame = false,
+  }) {
     final length = fragments.fold<int>(0, (sum, part) => sum + part.length);
     if (length > _byteLimit) return false;
+    if (_frames.isNotEmpty && _jsonFrames != jsonFrame) flush();
     if (_frames.length == _frameLimit || _bytes + length > _byteLimit) flush();
     _frames.add({...envelope, 'fragments': fragments});
     _bytes += length;
+    _jsonFrames = jsonFrame;
     return true;
   }
 
   void flush() {
+    _jsonBody = null;
+    _jsonEncoded = null;
+    _jsonFrames = false;
     if (_frames.isEmpty) return;
     target.send({'type': 'worker_send_batch', 'messages': _frames});
     _frames.clear();
@@ -289,6 +321,31 @@ void sendWorkerMessagePayload(
   Map<String, Object?> envelope, {
   WorkerFrameBatch? frameBatch,
 }) {
+  if (frameBatch != null &&
+      frameBatch.shareImmutableJsonBodies &&
+      serializer == NativeMessageSerializer.json &&
+      envelope['acceptedReply'] == null &&
+      message is event_msg.Event &&
+      message.details.pptScheme == null &&
+      !message.hasLazyArguments &&
+      !message.hasLazyArgumentsKeywords &&
+      !message.hasDecodedPptPayload &&
+      message.transparentBinaryPayload == null &&
+      message.wireArgumentsKeywords == null) {
+    final arguments = message.wireArguments;
+    if (arguments?.length == 1 && arguments!.single is Uint8List) {
+      final body = arguments.single as Uint8List;
+      if (body.length >= 16 * 1024 &&
+          body.length <= (WorkerFrameBatch._byteLimit ~/ 4) * 3 &&
+          frameBatch.add(
+            envelope,
+            frameBatch._jsonFragments(message),
+            jsonFrame: true,
+          )) {
+        return;
+      }
+    }
+  }
   if (frameBatch != null &&
       serializer == NativeMessageSerializer.flatbuffers &&
       envelope['acceptedReply'] == null &&
@@ -686,7 +743,10 @@ void _routerWorkerEntryPoint(Map<String, Object?> init) {
         state: state,
       );
     } else if (command == _workerCmdSendMessages) {
-      final frameBatch = WorkerFrameBatch(bossPort);
+      final frameBatch = WorkerFrameBatch(
+        bossPort,
+        shareImmutableJsonBodies: true,
+      );
       for (final rawMessage in raw[1] as List) {
         final connectionId = rawMessage[0] as int;
         final state = connectionStates[connectionId];

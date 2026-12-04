@@ -6,6 +6,24 @@ Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
 Branch: `codex/fix-wamp-mutation-diagnostics`.
 
+## Private N2 fan-out experiment — not qualified
+
+Original-N2 current CI `47280397181` fails normal broker drained RSS for
+`tls-3.1.1-json-65536-4-16`, MQTT→WAMP: 78,655,488 > 61,865,984 bytes.
+The full independent retention matrix and all other profile checks pass.
+This isolated branch shares one Base64 body only within the received immutable
+worker command and the existing 1-MiB/64-frame batch bounds. Ordinary callers
+retain their owned-frame fallback. No numeric, queue, GC or timing policy changes.
+Unchanged baseline `bin/test-fast` passes before edits; eight new ownership,
+metadata, bounds and fallback contracts pass. All 222 worker/live MQTT/Paho
+cases pass with zero skips, final analysis is clean and bounded local judgment
+finds no ownership/lifecycle defect. Mixed-codec graphs flush at the encoded-body
+format boundary. Live integration now requires
+JSON shared-batch evidence (four recipients; three batched mixed-codec peers),
+retaining all original exact payload/delivery/identity/error assertions.
+The production RSS repair remains unqualified pending original N2/V3 measurements
+and complete final verification. PR #139 integration remains on `6f1c4b80`.
+
 ## Complete current ARM qualification — 2026-12-03
 
 All 32 original profiles of runtime `3764ab21` pass independent recomputation

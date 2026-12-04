@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:cbor/cbor.dart' as cbor;
 import 'package:connectanum_core/connectanum_core.dart';
 import 'package:connectanum_core/connectanum_core.dart' as wamp_core show Error;
+import 'package:connectanum_core/json_serializer.dart' as json_serializer;
 import 'package:connectanum_core/src/serializer/cbor/serializer.dart'
     as cbor_serializer;
 import 'package:connectanum_core/src/serializer/flatbuffers/serializer.dart'
@@ -117,7 +118,264 @@ void _sendSharedFlatBufferFrames(SendPort target) {
   batch.flush();
 }
 
+void _sendSharedJsonFrames(SendPort target) {
+  final body = Uint8List.fromList(List.generate(65536, (i) => i % 251));
+  final batch = WorkerFrameBatch(target, shareImmutableJsonBodies: true);
+  for (var generation = 0; generation < 2; generation++) {
+    for (var recipient = 0; recipient < 4; recipient++) {
+      final details = event_msg.EventDetails(topic: 'sensors/µ/$recipient')
+        ..custom['recipient'] = recipient;
+      sendWorkerMessagePayload(
+        target,
+        NativeMessageSerializer.json,
+        event_msg.Event(
+          recipient + 1,
+          generation + 19,
+          details,
+          arguments: [body],
+        ),
+        {'connectionId': recipient + 1},
+        frameBatch: batch,
+      );
+    }
+    batch.flush();
+    body.fillRange(0, body.length, 0);
+  }
+  batch.flush();
+}
+
 void main() {
+  test('immutable JSON fanout shares one encoded binary body', () async {
+    final port = ReceivePort();
+    try {
+      final received = port.take(2).toList();
+      await Isolate.spawn(_sendSharedJsonFrames, port.sendPort);
+      final batches = await received.timeout(const Duration(seconds: 5));
+      final bodies = <Uint8List>[];
+      for (var generation = 0; generation < 2; generation++) {
+        final batch = batches[generation] as Map;
+        expect(batch['type'], 'worker_send_batch');
+        final frames = batch['messages'] as List;
+        expect(frames.map((f) => f['connectionId']), [1, 2, 3, 4]);
+        final expected = generation == 0
+            ? List.generate(65536, (i) => i % 251)
+            : List.filled(65536, 0);
+        final encodedBodies = <Uint8List>[];
+        for (var recipient = 0; recipient < 4; recipient++) {
+          final frame = frames[recipient] as Map;
+          expect(frame.containsKey('payload'), isFalse);
+          final fragments = (frame['fragments'] as List).cast<Uint8List>();
+          expect(fragments.length, 3);
+          final encoded = fragments[1];
+          expect(encoded.length, ((65536 + 2) ~/ 3) * 4);
+          expect(base64.decode(ascii.decode(encoded)), expected);
+          encodedBodies.add(encoded);
+          final bytes = BytesBuilder(copy: false);
+          fragments.forEach(bytes.add);
+          final event =
+              json_serializer.Serializer().deserializeFromString(
+                    utf8.decode(bytes.takeBytes()),
+                  )
+                  as event_msg.Event;
+          expect(event.subscriptionId, recipient + 1);
+          expect(event.publicationId, generation + 19);
+          expect(event.details.topic, 'sensors/µ/$recipient');
+          expect(event.details.custom['recipient'], recipient);
+          expect(event.arguments!.single, expected);
+        }
+        expect(
+          encodedBodies.every((b) => identical(b, encodedBodies.first)),
+          isTrue,
+        );
+        bodies.add(encodedBodies.first);
+      }
+      expect(identical(bodies[0], bodies[1]), isFalse);
+    } finally {
+      port.close();
+    }
+  });
+  test('immutable JSON fanout retains the original byte bound', () async {
+    final port = ReceivePort();
+    try {
+      final pending = port.take(2).toList();
+      final body = Uint8List(16384);
+      final batch = WorkerFrameBatch(
+        port.sendPort,
+        shareImmutableJsonBodies: true,
+      );
+      for (var index = 0; index < 60; index++) {
+        sendWorkerMessagePayload(
+          port.sendPort,
+          NativeMessageSerializer.json,
+          event_msg.Event(
+            index + 1,
+            19,
+            event_msg.EventDetails(),
+            arguments: [body],
+          ),
+          {'connectionId': index + 1},
+          frameBatch: batch,
+        );
+      }
+      batch.flush();
+      final batches = await pending.timeout(const Duration(seconds: 5));
+      final recipients = <int>[];
+      for (final value in batches) {
+        final event = value as Map;
+        expect(event['type'], 'worker_send_batch');
+        final frames = event['messages'] as List;
+        expect(frames.length, lessThanOrEqualTo(64));
+        var bytes = 0;
+        for (final frame in frames) {
+          final fragments = (frame['fragments'] as List).cast<Uint8List>();
+          bytes += fragments.fold<int>(0, (n, part) => n + part.length);
+          final wire = BytesBuilder(copy: false);
+          fragments.forEach(wire.add);
+          final message =
+              json_serializer.Serializer().deserializeFromString(
+                    utf8.decode(wire.takeBytes()),
+                  )
+                  as event_msg.Event;
+          recipients.add(frame['connectionId'] as int);
+          expect(message.subscriptionId, frame['connectionId']);
+          expect(message.arguments!.single, body);
+        }
+        expect(bytes, lessThanOrEqualTo(1024 * 1024));
+      }
+      expect(recipients, List.generate(60, (index) => index + 1));
+    } finally {
+      port.close();
+    }
+  });
+
+  for (final fallback in [
+    'control',
+    'keywords',
+    'lazy',
+    'ppt',
+    'profile',
+    'oversize',
+  ]) {
+    test('immutable JSON fanout preserves $fallback fallback order', () async {
+      final port = ReceivePort();
+      final accepted = ReceivePort();
+      try {
+        final pending = port.take(3).toList();
+        final body = Uint8List(16384);
+        final batch = WorkerFrameBatch(
+          port.sendPort,
+          shareImmutableJsonBodies: true,
+        );
+        void send(
+          int connection,
+          AbstractMessage message, {
+          bool reply = false,
+        }) {
+          sendWorkerMessagePayload(
+            port.sendPort,
+            NativeMessageSerializer.json,
+            message,
+            {
+              'connectionId': connection,
+              if (reply) 'acceptedReply': accepted.sendPort,
+            },
+            frameBatch: batch,
+          );
+        }
+
+        send(
+          1,
+          event_msg.Event(1, 19, event_msg.EventDetails(), arguments: [body]),
+        );
+        final AbstractMessage message = switch (fallback) {
+          'control' => goodbye_msg.Goodbye(null, 'wamp.close.normal'),
+          'keywords' => event_msg.Event(
+            2,
+            20,
+            event_msg.EventDetails(),
+            arguments: [body],
+            argumentsKeywords: {'key': 1},
+          ),
+          'lazy' =>
+            event_msg.Event(2, 20, event_msg.EventDetails())..setLazyPayload(
+              argumentsBytes: Uint8List.fromList(utf8.encode('[3]')),
+              argumentsDecoder: (_) =>
+                  throw StateError('unexpected materialization'),
+              encoding: LazyPayloadEncoding.json,
+            ),
+          'ppt' => event_msg.Event(
+            2,
+            20,
+            event_msg.EventDetails(pptScheme: 'mqtt', pptSerializer: 'cbor'),
+          )..transparentBinaryPayload = body,
+          'oversize' => event_msg.Event(
+            2,
+            20,
+            event_msg.EventDetails(),
+            arguments: [Uint8List((1024 * 1024 ~/ 4) * 3 + 1)],
+          ),
+          _ => event_msg.Event(
+            2,
+            20,
+            event_msg.EventDetails(),
+            arguments: [body],
+          ),
+        };
+        final expectedWire = jsonDecode(
+          json_serializer.Serializer().serialize(message),
+        );
+        send(2, message, reply: fallback == 'profile');
+        // The fallback flushed the first immutable graph. Reusing the batch
+        // after changing the input must not reuse its previous Base64 body.
+        body.fillRange(0, body.length, 7);
+        send(
+          3,
+          event_msg.Event(3, 21, event_msg.EventDetails(), arguments: [body]),
+        );
+        batch.flush();
+        final outputs = await pending.timeout(const Duration(seconds: 5));
+        final before = outputs[0] as Map,
+            direct = outputs[1] as Map,
+            after = outputs[2] as Map;
+        expect(before['type'], 'worker_send_batch');
+        expect((before['messages'] as List).single['connectionId'], 1);
+        expect(direct['connectionId'], 2);
+        expect(direct.containsKey('fragments'), isFalse);
+        final transferred = direct['payload'];
+        final bytes = transferred is TransferableTypedData
+            ? transferred.materialize().asUint8List()
+            : transferred as Uint8List;
+        expect(
+          jsonDecode(utf8.decode(bytes)),
+          expectedWire,
+        );
+        if (fallback == 'profile') {
+          expect(direct['acceptedReply'], accepted.sendPort);
+        }
+        expect(after['type'], 'worker_send_batch');
+        final finalFrame = (after['messages'] as List).single as Map;
+        expect(finalFrame['connectionId'], 3);
+        final oldFragments =
+            ((before['messages'] as List).single['fragments'] as List)
+                .cast<Uint8List>();
+        final newFragments = (finalFrame['fragments'] as List)
+            .cast<Uint8List>();
+        expect(
+          base64.decode(ascii.decode(oldFragments[1])),
+          List.filled(16384, 0),
+        );
+        expect(
+          base64.decode(ascii.decode(newFragments[1])),
+          List.filled(16384, 7),
+        );
+        expect(identical(oldFragments[1], newFragments[1]), isFalse);
+      } finally {
+        port.close();
+        accepted.close();
+      }
+    });
+  }
+
   test('CBOR fragment batch snapshots bytes before caller mutation', () async {
     final port = ReceivePort();
     try {
