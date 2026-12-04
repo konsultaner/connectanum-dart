@@ -1,4 +1,4 @@
-name: PRIVATE Intel JSON file phase and CPU diagnostics
+name: PRIVATE Intel direct socket read ABBA
 on:
   workflow_dispatch:
 permissions:
@@ -13,14 +13,14 @@ jobs:
           fetch-depth: 0
       - name: Record actual Intel identity before workloads
         run: |
-          mkdir -p out/file-phases
-          lscpu > out/file-phases/lscpu.txt
+          mkdir -p out/direct-read
+          lscpu > out/direct-read/lscpu.txt
           python3 - <<'CPU'
           import os,platform,sys,json
           from pathlib import Path
           model=next(l.split(':',1)[1].strip() for l in Path('/proc/cpuinfo').read_text().splitlines() if l.startswith('model name'))
           actual=dict(cpuModel=model,architecture=platform.machine(),logicalCpus=os.cpu_count())
-          Path('out/file-phases/identity.json').write_text(json.dumps(actual,indent=2))
+          Path('out/direct-read/identity.json').write_text(json.dumps(actual,indent=2))
           print(actual)
           if 'Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz' != model or platform.machine()!='x86_64' or os.cpu_count()!=4:
               print('Required Intel identity unavailable. No workload executed or qualification inferred.')
@@ -31,16 +31,14 @@ jobs:
           sdk: 3.14.0
       - uses: dtolnay/rust-toolchain@stable
       - run: bin/bootstrap
-      - name: Fixed baseline and instrumented phases; original two complete workloads
+      - name: Validate direct-read error and lifecycle contracts
+        working-directory: packages/connectanum_client
+        run: dart test test/transport/direct_read_socket_test.dart --platform vm --concurrency=1
+      - name: Fixed SDK/direct-read ABBA; original two complete workloads
         run: python3 tool/private_file_phases.py
-      - name: Capture separate unqualified CPU samples of both exact cases
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y binutils
-          python3 tool/private_file_cpu.py
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: PRIVATE-Intel-JSON-file-phase-and-CPU-diagnostics
-          path: out/file-phases
+          name: PRIVATE-Intel-direct-read-ABBA
+          path: out/direct-read
           if-no-files-found: error

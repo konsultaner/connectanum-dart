@@ -14,6 +14,7 @@ import 'package:connectanum_core/cbor_serializer.dart' as serializer_cbor;
 import '../../transport/abstract_transport.dart';
 import '../../transport/native/canonical_base64_io.dart';
 import '../dart_transport_copy_metrics.dart';
+import '../direct_read_socket_io.dart';
 import 'websocket_transport_serialization.dart';
 import 'byte_frame_http_client_io.dart';
 
@@ -180,6 +181,27 @@ class WebSocketTransport extends AbstractTransport {
     final securityContext = _tlsSecurityContext as SecurityContext?;
     final client = HttpClient(context: securityContext);
     _httpClient = client;
+    if (Uri.parse(_url).scheme == 'ws' &&
+        IOOverrides.current == null &&
+        HttpOverrides.current == null &&
+        (Platform.isLinux || Platform.isMacOS)) {
+      client.connectionFactory = (uri, proxyHost, proxyPort) {
+        if (uri.scheme == 'https' && proxyHost == null) {
+          return SecureSocket.startConnect(
+            uri.host,
+            uri.port,
+            context: securityContext,
+            onBadCertificate: (_) => _allowInsecureCertificates,
+          );
+        }
+        return uri.scheme == 'http'
+            ? DirectReadSocket.startConnect(
+                proxyHost ?? uri.host,
+                proxyPort ?? uri.port,
+              )
+            : Socket.startConnect(proxyHost ?? uri.host, proxyPort ?? uri.port);
+      };
+    }
     try {
       if (_allowInsecureCertificates) {
         client.badCertificateCallback =
