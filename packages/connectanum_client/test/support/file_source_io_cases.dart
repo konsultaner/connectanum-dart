@@ -3,6 +3,181 @@ part of '../file_transfer_test.dart';
 void _fileSourceIoCases() {
   group('IO file source buffer ownership', () {
     test(
+      'setFile overlaps the next owned file read with buffered drain',
+      () async {
+        final file = _ReadFixtureFile([
+          Uint8List.fromList([1, 2, 3, 4]),
+          Uint8List.fromList([5, 6, 7, 8]),
+          Uint8List.fromList([9, 10, 11, 12]),
+        ]);
+        await IOOverrides.runZoned(() async {
+          final source = await wampFileSourceFromPath(file.path);
+          final transport = _ControllableDrainFileTransferTransport();
+          final session = await Client(
+            realm: 'test.realm',
+            transport: transport,
+          ).connect().first;
+          final transfer = session.setFile('files.set', source, chunkSize: 4);
+          try {
+            await _waitUntil(() => transport.drainCount == 1);
+            expect(
+              file.opened.single.returned,
+              hasLength(3),
+              reason:
+                  'One next owned chunk can be read while the prior write drains',
+            );
+            expect(file.opened.single.calls, 3);
+            expect(transport.calls, hasLength(2));
+          } finally {
+            transport.releaseNextDrain();
+            await _waitUntil(() => transport.drainCount == 2);
+            transport.releaseNextDrain();
+            await transfer;
+            await transport.close();
+          }
+          expect(file.opened.single.closeCalls, 1);
+        }, createFile: (_) => file);
+      },
+    );
+
+    for (final scenario in [
+      (cancel: false, readFails: true),
+      (cancel: true, readFails: true),
+      (cancel: true, readFails: false),
+    ]) {
+      final cancelDuringRead = scenario.cancel;
+      test(
+        'owned-file pending read cancellation=$cancelDuringRead failure=${scenario.readFails}',
+        () async {
+          final gate = Completer<void>();
+          final readError = FileSystemException('pending read failed');
+          final writeError = StateError('pending write failed');
+          var reads = 0;
+          var closes = 0;
+          Stream<Uint8List> chunks(int size) async* {
+            try {
+              reads++;
+              yield Uint8List.fromList([1, 2, 3, 4]);
+              reads++;
+              yield Uint8List.fromList([5, 6, 7, 8]);
+              reads++;
+              await gate.future;
+              yield Uint8List.fromList([9, 10, 11, 12]);
+            } finally {
+              closes++;
+            }
+          }
+
+          final source = WampFileSource(
+            name: 'owned.bin',
+            length: 12,
+            nativePath: '/fixture/owned.bin',
+            openRead: () => chunks(4),
+            openReadChunks: chunks,
+          );
+          registerOwnedFileChunks(source);
+          final transport = _ControllableDrainFileTransferTransport();
+          final session = await Client(
+            realm: 'test.realm',
+            transport: transport,
+          ).connect().first;
+          var settled = false;
+          Object? failure;
+          final transfer = session
+              .setFile('files.set', source, chunkSize: 4)
+              .then<void>(
+                (_) {
+                  settled = true;
+                },
+                onError: (Object error, StackTrace stack) {
+                  failure = error;
+                  settled = true;
+                },
+              );
+          await _waitUntil(() => transport.drainCount == 1 || settled);
+          expect(settled, isFalse);
+          expect(reads, 3);
+          if (cancelDuringRead) {
+            transport.failNextDrain(writeError);
+            await Future<void>.delayed(Duration.zero);
+            expect(
+              settled,
+              isFalse,
+              reason: 'Cancellation must wait for the pending read cleanup',
+            );
+            expect(closes, 0);
+            if (scenario.readFails) {
+              gate.completeError(readError);
+            } else {
+              gate.complete();
+            }
+          } else {
+            gate.completeError(readError);
+            await Future<void>.delayed(Duration.zero);
+            expect(
+              settled,
+              isFalse,
+              reason:
+                  'A prefetched error remains observable on the next request',
+            );
+            transport.releaseNextDrain();
+          }
+          await transfer;
+          expect(failure, same(cancelDuringRead ? writeError : readError));
+          expect(closes, 1);
+          expect(reads, 3);
+          expect(transport.drainCount, 1);
+          expect(transport.calls, hasLength(2));
+          await transport.close();
+        },
+      );
+    }
+
+    test(
+      'custom native-path source retains demand and rotating buffers',
+      () async {
+        final buffers = [Uint8List(4), Uint8List(4)];
+        var reads = 0;
+        Stream<Uint8List> chunks(int size) async* {
+          for (var index = 0; index < 3; index++) {
+            final bytes = buffers[index % 2]..fillRange(0, 4, index + 1);
+            reads++;
+            yield bytes;
+          }
+        }
+
+        final source = WampFileSource(
+          name: 'custom.bin',
+          length: 12,
+          nativePath: '/fixture/custom.bin',
+          openRead: () => chunks(4),
+          openReadChunks: chunks,
+        );
+        final transport = _ControllableDrainFileTransferTransport();
+        final session = await Client(
+          realm: 'test.realm',
+          transport: transport,
+        ).connect().first;
+        final transfer = session.setFile('files.set', source, chunkSize: 4);
+        try {
+          await _waitUntil(() => transport.drainCount == 1);
+          expect(
+            reads,
+            2,
+            reason: 'Custom streams retain their original demand contract',
+          );
+          expect(transport.calls[1].arguments?.single, [1, 1, 1, 1]);
+        } finally {
+          transport.releaseNextDrain();
+          await _waitUntil(() => transport.drainCount == 2);
+          transport.releaseNextDrain();
+          await transfer;
+          await transport.close();
+        }
+      },
+    );
+
+    test(
       'real file chunks stay stable after later reads and a reopen',
       () async {
         const size = 4 * 1024 * 1024;

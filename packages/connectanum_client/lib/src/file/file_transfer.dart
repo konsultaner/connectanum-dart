@@ -1,3 +1,4 @@
+import 'owned_file_chunks.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -300,7 +301,13 @@ extension WampFileSession on Session {
       final chunks =
           source.openReadChunks?.call(chunkSize) ??
           _rechunkBytes(source.openRead(), chunkSize);
-      await for (final chunk in chunks) {
+      // Filesystem chunks own their buffers. Read one next chunk while the
+      // previous write drains, retaining the original transport backpressure.
+      final transferChunks =
+          hasOwnedFileChunks(source) && source.openReadChunks != null
+          ? _prefetchOwnedFileChunks(chunks)
+          : chunks;
+      await for (final chunk in transferChunks) {
         if (chunk.length > chunkSize) {
           throw WampFileTransferException(
             'Source emitted a ${chunk.length}-byte chunk above the '
@@ -335,6 +342,32 @@ extension WampFileSession on Session {
       unawaited(finalResultCompletion);
       rethrow;
     }
+  }
+}
+
+Stream<Uint8List> _prefetchOwnedFileChunks(Stream<Uint8List> source) async* {
+  final iterator = StreamIterator<Uint8List>(source);
+  Future<bool>? next;
+  try {
+    next = iterator.moveNext();
+    next.ignore();
+    while (await next!) {
+      final chunk = iterator.current;
+      next = iterator.moveNext();
+      // A paused consumer still owns this future; awaiting it below preserves
+      // its original error while an unconsumed error stays handled on cancel.
+      next.ignore();
+      yield chunk;
+    }
+  } finally {
+    // Finish the bounded read before cancelling its source. Its unconsumed
+    // error must not replace an earlier transport failure during cleanup.
+    try {
+      await next;
+    } catch (_) {
+      // A requested error already propagates from the loop above.
+    }
+    await iterator.cancel();
   }
 }
 

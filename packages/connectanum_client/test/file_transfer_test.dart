@@ -1,3 +1,4 @@
+import 'package:connectanum_client/src/file/owned_file_chunks.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -1155,6 +1156,10 @@ class _ControllableDrainFileTransferTransport extends _FileTransferTransport
 
   void releaseNextDrain() {
     _drains.firstWhere((drain) => !drain.isCompleted).complete();
+  }
+
+  void failNextDrain(Object error) {
+    _drains.firstWhere((drain) => !drain.isCompleted).completeError(error);
   }
 }
 

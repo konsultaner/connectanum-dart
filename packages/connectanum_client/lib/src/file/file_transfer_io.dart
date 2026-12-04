@@ -1,3 +1,4 @@
+import 'owned_file_chunks.dart';
 import '../transport/private_wamp_timing.dart';
 import 'dart:io';
 import 'dart:typed_data';
@@ -15,7 +16,7 @@ Future<WampFileSource> wampFileSourceFromPath(
   final file = File(path);
   final length = await file.length();
   final nativePath = file.absolute.path;
-  return WampFileSource(
+  final source = WampFileSource(
     name: name ?? file.uri.pathSegments.last,
     length: length,
     openRead: () => file.openRead().map(
@@ -27,6 +28,8 @@ Future<WampFileSource> wampFileSourceFromPath(
     nativePath: nativePath,
     custom: custom,
   );
+  registerOwnedFileChunks(source);
+  return source;
 }
 
 Stream<Uint8List> _openFileChunks(File file, int chunkSize) async* {
