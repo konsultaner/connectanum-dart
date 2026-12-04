@@ -60,6 +60,9 @@ def admit():
     OUT.mkdir(parents=True, exist_ok=False)
     assert not git("status", "--porcelain")
     probe = git("rev-parse", "HEAD")
+    subprocess.run(
+        ["git", "merge-base", "--is-ancestor", CANDIDATE, probe], cwd=ROOT, check=True
+    )
     assert set(git("diff", "--name-only", CANDIDATE, probe).splitlines()) == PROBE_FILES
     assert set(git("diff", "--name-only", BASELINE, CANDIDATE).splitlines()) == CHANGES
     for path, digest in LOCKS.items():
