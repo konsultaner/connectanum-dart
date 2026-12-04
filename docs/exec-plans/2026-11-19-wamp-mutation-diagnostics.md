@@ -2314,3 +2314,17 @@ receipt. No original Core statement is deleted: all 781 map byte-for-byte and
 monotonically; the original FFI import offset remains one. Four unchanged-source
 records remain historical and unchanged. New quiet complete verification and
 complete hosted CI/mutation still precede handoff.
+
+### Private EPYC 7763 CPU investigation
+
+Source remains exactly `37ec7f4f` outside this private helper, workflow and note.
+Four hardware slots admit EPYC 7763 before numerical work. Nonmatching hosts
+produce admission receipts only. Every admitted host runs all 24 unchanged
+fragmentation workloads with a frozen AOT worker and original counter and
+2000-Mbit/s policies, once plain and once with separate software CPU sampling.
+All results, including failures, are retained; this is investigation evidence,
+not qualification. No result may waive a failing canonical campaign.
+
+The separate native binary decoder candidate does not address these Pub/Sub
+string-payload cases: lazy benchmark deliveries do not decode their arguments.
+Do not claim it as a native TLS repair.

@@ -1,0 +1,64 @@
+name: WAMP EPYC 7763 CPU investigation (unqualified)
+on:
+  push:
+    branches: [codex/profile-wamp-7763-20261203]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CI: true
+jobs:
+  profile:
+    name: CPU admission and profile (${{ matrix.slot }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Admit exact failing CPU before any numeric workload
+        id: cpu
+        shell: bash
+        run: |
+          mkdir -p out/wamp-7763-cpu
+          lscpu > out/wamp-7763-cpu/admission-hardware.txt
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          hardware = Path('out/wamp-7763-cpu/admission-hardware.txt').read_text()
+          admitted = 'AMD EPYC 7763' in hardware
+          receipt = dict(admitted=admitted, noMeasurementYet=True, source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip())
+          Path('out/wamp-7763-cpu/admission.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('admitted='+str(admitted).lower()+'\n')
+          print(json.dumps(receipt))
+          PY
+      - uses: dart-lang/setup-dart@v1
+        if: steps.cpu.outputs.admitted == 'true'
+        with:
+          sdk: 3.14.0
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.cpu.outputs.admitted == 'true'
+      - name: Bootstrap exact original source
+        if: steps.cpu.outputs.admitted == 'true'
+        run: bin/bootstrap
+      - name: Profile all 24 original workloads without changing their gates
+        if: steps.cpu.outputs.admitted == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y binutils
+          source bin/common.sh
+          build_native_ffi_test_release
+          cargo build --release --manifest-path native/bench/Cargo.toml --bin http_stream
+          python3 -u tool/wamp_7763_cpu_investigation.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: wamp-7763-cpu-${{ matrix.slot }}-unqualified
+          path: out/wamp-7763-cpu
+          if-no-files-found: error
