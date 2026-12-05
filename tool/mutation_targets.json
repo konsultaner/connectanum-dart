@@ -455,6 +455,7 @@
     ],
     "supportFiles": [
       "packages/connectanum_core/test/message_lazy_payload_regression_test.dart",
+      "packages/connectanum_core/test/serializer/cbor/flat_binary_arguments_test.dart",
       "packages/connectanum_core/test/serializer/cbor/serializer_indefinite_test.dart",
       "packages/connectanum_core/test/serializer/cbor/serializer_missing_messages_test.dart",
       "packages/connectanum_core/test/serializer/cbor/serializer_ppt_binary_test.dart",
@@ -507,6 +508,7 @@
     ],
     "supportFiles": [
       "packages/connectanum_core/test/message_lazy_payload_regression_test.dart",
+      "packages/connectanum_core/test/serializer/cbor/flat_binary_arguments_test.dart",
       "packages/connectanum_core/test/serializer/cbor/serializer_indefinite_test.dart",
       "packages/connectanum_core/test/serializer/cbor/serializer_missing_messages_test.dart",
       "packages/connectanum_core/test/serializer/cbor/serializer_ppt_binary_test.dart",
@@ -559,6 +561,7 @@
     ],
     "supportFiles": [
       "packages/connectanum_core/test/message_lazy_payload_regression_test.dart",
+      "packages/connectanum_core/test/serializer/cbor/flat_binary_arguments_test.dart",
       "packages/connectanum_core/test/serializer/cbor/serializer_indefinite_test.dart",
       "packages/connectanum_core/test/serializer/cbor/serializer_missing_messages_test.dart",
       "packages/connectanum_core/test/serializer/cbor/serializer_ppt_binary_test.dart",
@@ -614,6 +617,7 @@
     ],
     "supportFiles": [
       "packages/connectanum_core/test/message_lazy_payload_regression_test.dart",
+      "packages/connectanum_core/test/serializer/cbor/flat_binary_arguments_test.dart",
       "packages/connectanum_core/test/serializer/cbor/serializer_indefinite_test.dart",
       "packages/connectanum_core/test/serializer/cbor/serializer_missing_messages_test.dart",
       "packages/connectanum_core/test/serializer/cbor/serializer_ppt_binary_test.dart",
