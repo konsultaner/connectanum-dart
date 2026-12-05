@@ -1,0 +1,90 @@
+name: Flat Owned CBOR N2 ABBA
+on:
+  push:
+    branches: ['codex/probe-owned-cbor-flat-20261203']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04-arm
+    # Four rounds, each retaining the original 90-minute per-shard deadline.
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: hardware
+        name: Require original N2 hardware before any metrics
+        run: python3 .github/scripts/gateway_owned_cbor_flat_abba.py --admit-only
+      - if: steps.hardware.outputs.eligible == 'true'
+        uses: ./.github/actions/setup-ci
+        with:
+          rust: 'true'
+      - if: steps.hardware.outputs.eligible == 'true'
+        name: Build and verify the unchanged native runtime
+        run: |
+          set -euo pipefail
+          source bin/common.sh
+          dart_workspace_bootstrap
+          build_native_ffi_test_release
+          python3 tool/ci_native_artifact.py record --directory out/gateway-owned-cbor-flat-abba/native --library "$CONNECTANUM_NATIVE_LIB"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          manifest=json.loads(Path('out/gateway-owned-cbor-flat-abba/native/manifest.json').read_text())
+          assert manifest['librarySha256']=='fd93136647bfd107a1dd3f02efce9f52eb58437741d935aa42375cb0a87bd407'
+          assert manifest['cargoLockSha256']=='5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541'
+          assert len(manifest['sourceHashes'])==967
+          PY
+          echo "CONNECTANUM_NATIVE_LIB=$GITHUB_WORKSPACE/out/gateway-owned-cbor-flat-abba/native/libct_ffi.so" >> "$GITHUB_ENV"
+      - if: steps.hardware.outputs.eligible == 'true'
+        name: Prepare the original independent MQTT participants
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y mosquitto
+          version="$(mosquitto -h 2>&1 || true)"
+          [[ "$version" == *'mosquitto version 2.0.18'* ]]
+          python3 -m venv "$RUNNER_TEMP/gateway-python"
+          "$RUNNER_TEMP/gateway-python/bin/pip" install paho-mqtt==2.1.0 coverage==7.16.2
+      - if: steps.hardware.outputs.eligible == 'true'
+        name: Compare both complete original shards in fixed ABBA order
+        run: |
+          set -euo pipefail
+          cp .github/scripts/gateway_owned_cbor_flat_abba.py "$RUNNER_TEMP/gateway_owned_cbor_flat_abba.py"
+          "$RUNNER_TEMP/gateway-python/bin/python" "$RUNNER_TEMP/gateway_owned_cbor_flat_abba.py"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gateway-owned-cbor-flat-n2-abba
+          path: out/gateway-owned-cbor-flat-abba
+          if-no-files-found: error
+  complete:
+    if: always()
+    needs: compare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: gateway-owned-cbor-flat-n2-abba
+          path: out/abba
+      - name: Require complete N2 evidence and both passing candidate rounds
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path('out/abba')
+          admission=json.loads((root/'admission.json').read_text())
+          assert admission['eligible'] and admission['numericSelectionUsed'] is False, 'No original N2 hardware admitted; no numerical qualification'
+          receipt=json.loads((root/'receipt.json').read_text())
+          assert receipt['complete'] and receipt['candidateQualified']
+          assert [r['label'] for r in receipt['rounds']]==['A0','B1','B2','A3']
+          assert all(r['complete'] and r['sourceFrozen'] and r['headUnchanged'] and r['cleanAfter'] and r['nativeLibraryUnchanged'] for r in receipt['rounds'])
+          for r in receipt['rounds']:
+              assert [s['shard'] for s in r['shards']]==[7,11]
+              assert all(s['normalRows']==60 and s['retentionRows']==20 and s['results']==4 and s['summaryRecomputedExactly'] for s in r['shards'])
+              if r['label'] in ['B1','B2']:
+                  assert r['allNumericRulesPassed'] and all(s['allNumericRulesPassed'] for s in r['shards'])
+          print('Complete frozen A/B/B/A evidence retained; both candidate rounds pass all original rules.')
+          PY
