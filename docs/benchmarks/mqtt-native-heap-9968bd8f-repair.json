@@ -1,0 +1,633 @@
+{
+  "status": "qualified_frozen_runtime_all_original_ci_mutation_performance_memory_gates_pass",
+  "candidate": "9968bd8f5363d49a2d65efdd9d0128ce92ececab",
+  "base": "335fcc9f67712a1b82c9a809f8227bcbfac623f7",
+  "productionChanges": [
+    "Native MQTT receive bodies and encoded packets use existing heap-backed owner allocation.",
+    "The allocator uses existing ct_snapshot_bytes_allocate when available, with unchanged opaque owner/finalizer contract and cached capability detection.",
+    "Legacy calloc fallback and the existing 16KiB boundary remain; mapped CBOR copies and immutable snapshot semantics are preserved."
+  ],
+  "noNativeProductionRustAbiOrDependencyChanges": true,
+  "unchangedLimits": "all packet/frame/queue counts, workload counts, GC settings, timeouts, thresholds and mutation policies",
+  "regressionProof": "original native64KiB profile independently raw-recomputed: throughput0.60080694<0.75 andCPU6.41176471>4.0; CPU profile shows page-fault/TLB/release costs in both IO directions",
+  "validation": {
+    "preChangeFastTests": "pass on unchanged335fcc9f with clean source",
+    "nativeMqttWorkerTests": 2545,
+    "nativeSkippedTests": 0,
+    "analyzer": "43 existing info only",
+    "actualGc": "last packet subview survives runtime disposal then releases exactly one native owner; incoming/CBOR/snapshot witnesses also pass",
+    "nativeFailureCleanup": "both backing allocators and SDK-view failure release owners exactly once",
+    "externalAccounting": {
+      "retainedBuffers": 32,
+      "expectedBytes": 2097152,
+      "actualDeltaBytes": 2097552,
+      "checksum": 496,
+      "forcedCollections": false,
+      "purpose": "One-sided external-accounting coverage diagnostic; not an exact-delta or leak gate.",
+      "evaluation": "observed externalUsage delta >= rooted payload bytes",
+      "passesCoverageLowerBound": true,
+      "observedExcessBytes": 400,
+      "excessAttribution": "Not attributed to a particular object. Process-wide externalUsage can include other external allocations; no upper tolerance or byte-exact/leak claim is inferred.",
+      "nativeOwnerReleaseVerifiedSeparately": true
+    },
+    "localReview": "all three advisory concerns resolved against native source contract and real-library tests",
+    "hostedActualGcEvidence": {
+      "run": 47461287198,
+      "job": 145489091675,
+      "jobUrl": "https://github.com/konsultaner/connectanum-dart/actions/runs/47461287198/job/145489091675",
+      "jobName": "Dart VM Coverage",
+      "testFile": "packages/connectanum_router/test/mqtt/mqtt_native_router_integration_test.dart",
+      "testName": "native MQTT payload views survive actual GC after runtime disposal",
+      "hostedPassingLogTimestampUtc": "2026-12-05T02:27:11.7477194Z",
+      "probeFile": "packages/connectanum_router/test/support/mqtt_frame_gc_probe.dart",
+      "packetProbeFunction": "_packetView",
+      "assertions": "Packet subview data remains valid after runtime shutdown/disposal and four actual collections, exactly one live native owner while rooted, then zero live native owners after dropping the last subview. Wrapper requires MQTT_PACKET_OWNER_RELEASED with the current ffi-test library.",
+      "sameRunNativeBuildFeatures": [
+        "ffi-test"
+      ]
+    }
+  },
+  "freshHostedRuns": {
+    "ci": 47461287198,
+    "fullMutation": 47461291309,
+    "exactV3": 47461594329
+  },
+  "frozenVerify": {
+    "head": "9968bd8f5363d49a2d65efdd9d0128ce92ececab",
+    "fileCount": 3231,
+    "command": [
+      "bin/verify"
+    ],
+    "exitCode": 0,
+    "sourceFrozen": true,
+    "headUnchanged": true,
+    "cleanBefore": true,
+    "cleanAfter": true,
+    "passed": true
+  },
+  "scope": "Neither C2 V3 pass nor allocation-only Mac diagnostics qualify this changed runtime; all fresh original gates must pass.",
+  "qos0Qualification": {
+    "run": 47461287198,
+    "artifactPath": "native-64k-sustained/summary.json",
+    "summarySha256": "14744d6e9df5979efad61b97c115e1e647e1eff337e6b127e1f90b7f980d2b6f",
+    "all20ProfilesRecomputedFrom192MatchedRows": true,
+    "originalBudgetBytesUnchanged": true,
+    "target": {
+      "profile": "mqtt5-tcp-qos0-one-subscriber-65536B-window32",
+      "throughput_ratio": 0.9187556665976689,
+      "broker_cpu_ratio": 3.076923076923077,
+      "passed": true
+    }
+  },
+  "unchangedNativeComponentQualification": {
+    "qualifiedNativeRuntimeSource": "938448b9ddeed9edf689949e1577610b3e8823be",
+    "correctedOracleSource": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+    "currentDartRuntimeSource": "9968bd8f5363d49a2d65efdd9d0128ce92ececab",
+    "nativeComponents": [
+      {
+        "actualBuildSource": "9968bd8f5363d49a2d65efdd9d0128ce92ececab",
+        "actualLibrarySha256": "e7b1656dc901f9d77a86ae48fa6941d719658e0011f8ce902526f3dea246b1e0",
+        "architecture": "x86_64",
+        "nativeInputCount": 967,
+        "allNativeInputsMatchOracleQualifiedSource": true,
+        "libraryBytesMatchPreviouslyQualifiedComponent": true
+      },
+      {
+        "actualBuildSource": "9968bd8f5363d49a2d65efdd9d0128ce92ececab",
+        "actualLibrarySha256": "fd93136647bfd107a1dd3f02efce9f52eb58437741d935aa42375cb0a87bd407",
+        "architecture": "aarch64",
+        "nativeInputCount": 967,
+        "allNativeInputsMatchOracleQualifiedSource": true,
+        "libraryBytesMatchPreviouslyQualifiedComponent": true
+      }
+    ],
+    "unchangedNativeBenchmarksAndPolicies": true,
+    "scope": "Native WAMP 117 cases, profiles 102 cases and three mandatory kTLS cases retain actual measured938448 sources. This bridge does not qualify changed Dart MQTT/CBOR/gateway runtime; fresh full CI/Mutation and memory/CPU gates are separate."
+  },
+  "exactV3Evidence": {
+    "run": 47461594329,
+    "actualProbeSource": "b687a9937781747c40dc976d01add0b00ebb0e4a",
+    "runtimeSource": "9968bd8f5363d49a2d65efdd9d0128ce92ececab",
+    "completeHardwareEvidence": true,
+    "collectedHardwareSlots": 8,
+    "admittedSlots": 4,
+    "excludedBeforeMetrics": 4,
+    "allOriginalPoliciesAndControlsUnchanged": true,
+    "allAdmittedOriginalShardsPassIndependentRawAudit": true,
+    "aggregateWorkflowStatus": "success",
+    "admittedResults": [
+      {
+        "slot": "v3-mqtt-heap-slot-0",
+        "artifactId": 15907297555,
+        "artifactSha256": "sha256:23e53742479d1f9b02eac3e4796700adfbc0d4a0dd2f6b06a8487c22e86a7aad",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "normalRows": 60,
+        "retentionRows": 20,
+        "summaryRecomputedExactly": true,
+        "allRuntimeAndPolicyInputHashesVerified": 2538,
+        "actualNativeGraphAndLibraryMatchesFreshCI": true,
+        "actualDartLockSha256": "a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35",
+        "originalTargetBrokerMemory": {
+          "cpu_seconds_per_million_messages": 167.69999999999996,
+          "warm_rss_bytes": 55177216,
+          "peak_rss_bytes": 71700480,
+          "drained_rss_bytes": 48558080,
+          "retained_bytes": 0
+        },
+        "passed": true
+      },
+      {
+        "slot": "v3-mqtt-heap-slot-4",
+        "artifactId": 15909673507,
+        "artifactSha256": "sha256:89077bee7e09e0871cc3da22cc91049242423c8a1cd075a46ebea747635f0cb8",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "normalRows": 60,
+        "retentionRows": 20,
+        "summaryRecomputedExactly": true,
+        "allRuntimeAndPolicyInputHashesVerified": 2538,
+        "actualNativeGraphAndLibraryMatchesFreshCI": true,
+        "actualDartLockSha256": "a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35",
+        "originalTargetBrokerMemory": {
+          "cpu_seconds_per_million_messages": 169.2,
+          "warm_rss_bytes": 55865344,
+          "peak_rss_bytes": 77082624,
+          "drained_rss_bytes": 53690368,
+          "retained_bytes": 0
+        },
+        "passed": true
+      },
+      {
+        "slot": "v3-mqtt-heap-slot-6",
+        "artifactId": 15908998749,
+        "artifactSha256": "sha256:6de26376ce25f13e6545f16fee43c8f9f9d3ae3123be18f299131d4149dee5bb",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "normalRows": 60,
+        "retentionRows": 20,
+        "summaryRecomputedExactly": true,
+        "allRuntimeAndPolicyInputHashesVerified": 2538,
+        "actualNativeGraphAndLibraryMatchesFreshCI": true,
+        "actualDartLockSha256": "a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35",
+        "originalTargetBrokerMemory": {
+          "cpu_seconds_per_million_messages": 179.1,
+          "warm_rss_bytes": 52080640,
+          "peak_rss_bytes": 71659520,
+          "drained_rss_bytes": 48439296,
+          "retained_bytes": 0
+        },
+        "passed": true
+      },
+      {
+        "slot": "v3-mqtt-heap-slot-7",
+        "artifactId": 15907647957,
+        "artifactSha256": "sha256:18a556565c1c4876085e233401d5faf659f88a3a6eea87730cdfc725b0eaec0a",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "normalRows": 60,
+        "retentionRows": 20,
+        "summaryRecomputedExactly": true,
+        "allRuntimeAndPolicyInputHashesVerified": 2538,
+        "actualNativeGraphAndLibraryMatchesFreshCI": true,
+        "actualDartLockSha256": "a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35",
+        "originalTargetBrokerMemory": {
+          "cpu_seconds_per_million_messages": 157.60000000000002,
+          "warm_rss_bytes": 57008128,
+          "peak_rss_bytes": 81555456,
+          "drained_rss_bytes": 51707904,
+          "retained_bytes": 0
+        },
+        "passed": true
+      }
+    ],
+    "workflowSuccessfulJobs": 9,
+    "aggregateRecomputedExactly": true,
+    "aggregateArtifactId": 15910750695,
+    "aggregateArtifactSha256": "sha256:dde343c23258e400c8007778aee62d713f3bc3bd2e034afc0ba974e93ee12e17",
+    "maximumOriginalTargetBrokerPeakRssBytes": 81555456,
+    "unchangedOriginalTargetPeakCapBytes": 95420416,
+    "runtimeSourceEquivalence": {
+      "probeSource": "b687a9937781747c40dc976d01add0b00ebb0e4a",
+      "runtimeSource": "9968bd8f5363d49a2d65efdd9d0128ce92ececab",
+      "onlyTrackedSourceDifferences": [
+        ".github/workflows/v3-mqtt-heap-qualification.yml"
+      ],
+      "noRuntimeOrBenchmarkPolicyDifferences": true,
+      "independentlyVerifiedRuntimeAndPolicyPinsPerAdmittedHost": 2538,
+      "independentlyVerifiedNativePinsPerAdmittedHost": 967,
+      "allFourActualDartDependencyGraphsMatchCapturedFrozenRuntime": true,
+      "scope": "Probe adds only the hardware qualification workflow; all measured runtime code is byte-identical to9968bd8f. Actual probe/source/run identities are retained."
+    }
+  },
+  "originalN2CriticalProfiles": {
+    "run": 47461287198,
+    "actualSource": "9968bd8f5363d49a2d65efdd9d0128ce92ececab",
+    "bothCompleteOriginalShardsIndependentlyPass": true,
+    "allOriginalControlsPoliciesAndWorkloadsUnchanged": true,
+    "criticalProfiles": [
+      {
+        "shard": 7,
+        "artifactId": 15912701117,
+        "artifactSha256": "sha256:9318d55c38c698bcd7489c54131c0f82b4df75ff3edcd459a1ecdc0a5d9e08bd",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "normalRows": 60,
+        "retentionRows": 20,
+        "numericChecks": 156,
+        "summaryRecomputedExactly": true,
+        "summarySha256": "8a9a198d194c19d23b47fa9a878c883c91d088980897040dde698bb50166aca2",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "passed": true,
+        "profile": "wss-3.1.1-cbor-65536-4-16",
+        "direction": "wamp_to_mqtt",
+        "originalBrokerMemory": {
+          "cpu_seconds_per_million_messages": 294.50000000000006,
+          "warm_rss_bytes": 57348096,
+          "peak_rss_bytes": 72196096,
+          "drained_rss_bytes": 47443968,
+          "retained_bytes": 0
+        },
+        "originalLimitAxis": "peak_rss_bytes",
+        "unchangedOriginalLimitBytes": 95420416
+      },
+      {
+        "shard": 11,
+        "artifactId": 15911659661,
+        "artifactSha256": "sha256:c4babf58b848bee455e3cf841d5743f66c8fc2f9d3ad24a19499063fd4b439b5",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "normalRows": 60,
+        "retentionRows": 20,
+        "numericChecks": 156,
+        "summaryRecomputedExactly": true,
+        "summarySha256": "a49ff8ed3f5d00c6de05f61d185a3ad5a3944b5be02cd8d28e332b74baca13a4",
+        "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+        "passed": true,
+        "profile": "tls-3.1.1-json-65536-4-16",
+        "direction": "mqtt_to_wamp",
+        "originalBrokerMemory": {
+          "cpu_seconds_per_million_messages": 391.1,
+          "warm_rss_bytes": 56754176,
+          "peak_rss_bytes": 67026944,
+          "drained_rss_bytes": 51736576,
+          "retained_bytes": 0
+        },
+        "originalLimitAxis": "drained_rss_bytes",
+        "unchangedOriginalLimitBytes": 61865984
+      }
+    ],
+    "scope": "Completes original N2 hardware coverage of both previous RSS failures for9968bd8f. Remaining completeCI and fullMutation still required."
+  },
+  "canonicalGatewayQualification": {
+    "run": 47461287198,
+    "branchHead": "9968bd8f5363d49a2d65efdd9d0128ce92ececab",
+    "actualCheckout": "9968bd8f5363d49a2d65efdd9d0128ce92ececab",
+    "complete": true,
+    "allOriginalProfilesAndRulesPass": true,
+    "profiles": 32,
+    "overloadProfiles": 2,
+    "originalNumericChecks": 2148,
+    "allOriginalNumericAndWorkloadPoliciesUnchanged": true,
+    "everyRawRowAndSummaryIndependentlyRecomputed": true,
+    "rawRowCounts": {
+      "normalRows": 960,
+      "retentionRows": 320,
+      "overloadRows": 12,
+      "overloadRetentionRows": 12
+    },
+    "artifacts": [
+      {
+        "shard": 0,
+        "artifactId": 15911757791,
+        "artifactSha256": "sha256:df23ac63df62f117c819c8e708de346f650f9df2315b0625a4ebf3b006842527",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "cb6b022569fbfeeb5c8f06c0fec80fce2aa9a86013db193c01d7728b6e47dc6b",
+        "passed": true
+      },
+      {
+        "shard": 1,
+        "artifactId": 15910565172,
+        "artifactSha256": "sha256:7d880c33f05e94c4624b179b93316adf9865c842f4f8b750565834b6a6023182",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "5bd1b3842dbe6f481321f1d10a6b49dbecca8f10acc965f9512f98aad66d997d",
+        "passed": true
+      },
+      {
+        "shard": 2,
+        "artifactId": 15911099851,
+        "artifactSha256": "sha256:b823c4239fef5665cd064f9ec3ea0954a7f3d2b926d96d000b2eeaa802403300",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "b701b2cd2e33a1e28e842e25ffcdf0d3f6d6e83a04e0b554aa03de7673170d14",
+        "passed": true
+      },
+      {
+        "shard": 3,
+        "artifactId": 15912235912,
+        "artifactSha256": "sha256:40e3e93479daf1bedc6b6be46c7dbc25434ce1397d45c1fad4c5b475a33be012",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "a41ba432625ae3d80803671f9ee2483b0766f272bfde63692b1abcfd180be284",
+        "passed": true
+      },
+      {
+        "shard": 4,
+        "artifactId": 15910133526,
+        "artifactSha256": "sha256:203ef43eeac2e897c0456b61cf0dcd21847f6f5c8be40482cb2bf48b75cdffdf",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "3724b894fa91fdb10df4874f247e776b96f5c308a9a0162f31e764c1dddd9edd",
+        "passed": true
+      },
+      {
+        "shard": 5,
+        "artifactId": 15912150371,
+        "artifactSha256": "sha256:5cd14963bcc7d81583001955e77bb4fcbe736ecc5a1d7449f41143df9a806ad3",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "263d35948be57f3897fb4e0b9b81e5197a24542629da24144eb4778839850e31",
+        "passed": true
+      },
+      {
+        "shard": 6,
+        "artifactId": 15910909318,
+        "artifactSha256": "sha256:169d03ad3b5f99a167b4baff6c8255eb6e7fc3b347729d199899635da4256ecd",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "5671aca52e118fde012277d68ad8868c247d18f1da4cbae5034ad2a007ee0cdc",
+        "passed": true
+      },
+      {
+        "shard": 7,
+        "artifactId": 15912701117,
+        "artifactSha256": "sha256:9318d55c38c698bcd7489c54131c0f82b4df75ff3edcd459a1ecdc0a5d9e08bd",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "8a9a198d194c19d23b47fa9a878c883c91d088980897040dde698bb50166aca2",
+        "passed": true
+      },
+      {
+        "shard": 8,
+        "artifactId": 15911924876,
+        "artifactSha256": "sha256:5450f5e84aec08b4f3b21a0d208fd0ee00e9db98f08a80326dbaad07c2d32511",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "12de322f71d5bdb5bf94288b4441b7c5137bee7592dd9485f6cb75d5eb89dadf",
+        "passed": true
+      },
+      {
+        "shard": 9,
+        "artifactId": 15911377906,
+        "artifactSha256": "sha256:d94a5ebef8384df216df5fb1d50a0286379c8661765d44755f5146c53c85cc07",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "1c65df3d616a99ac1870336427f151a563d23491ad8b60475dfcc6e0cc84a3db",
+        "passed": true
+      },
+      {
+        "shard": 10,
+        "artifactId": 15909433998,
+        "artifactSha256": "sha256:befa133fa085f200caba6468a81fb9da27904a0044582044f06501f612639137",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "a6d32a441bbd5ee1dc051d3e8d5c05ec5246142667bbcd5f9bfb1e3bab1fd4b4",
+        "passed": true
+      },
+      {
+        "shard": 11,
+        "artifactId": 15911659661,
+        "artifactSha256": "sha256:c4babf58b848bee455e3cf841d5743f66c8fc2f9d3ad24a19499063fd4b439b5",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "a49ff8ed3f5d00c6de05f61d185a3ad5a3944b5be02cd8d28e332b74baca13a4",
+        "passed": true
+      },
+      {
+        "shard": 12,
+        "artifactId": 15912477689,
+        "artifactSha256": "sha256:70dfe77cf1b23e0111fc5b74e9129cde591786ca9573a5c7bc8869987f36d7b1",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "58e5d27bc764cfac13f6548f966cac4190394e488af05109234983b6359451ed",
+        "passed": true
+      },
+      {
+        "shard": 13,
+        "artifactId": 15911922478,
+        "artifactSha256": "sha256:7ca54d50fc63541ed733a3eab2c77b9ee80897e460cfb167de0c963f50dce8d7",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "summarySha256": "0af16f5147a6d02ff12955aab4ffd8353f2ae2956918cd687264a2db3095ad00",
+        "passed": true
+      },
+      {
+        "shard": 14,
+        "artifactId": 15910691022,
+        "artifactSha256": "sha256:8412e2ea080e850e230204cb42335f8992c9b339cd36da9e5846536961acda56",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "c7ce03fe8eed00426f27ee90a017ac4a2942c2949606844aa15526b966ee9df3",
+        "passed": true
+      },
+      {
+        "shard": 15,
+        "artifactId": 15910249049,
+        "artifactSha256": "sha256:0cefe957ecd903bcc1358463bc123db6230070751858bc374c78c0131bf4ffd7",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "summarySha256": "8bcb728cbf8582d727f2ad8936f76b3827d16cb0b6d508e4d427089ce59107f9",
+        "passed": true
+      }
+    ]
+  },
+  "freshCompleteCi": {
+    "run": 47461287198,
+    "actualSource": "9968bd8f5363d49a2d65efdd9d0128ce92ececab",
+    "status": "completed",
+    "conclusion": "success",
+    "successfulJobs": 55,
+    "failedOrCancelledJobs": 0,
+    "allOriginalGatewayRulesIndependentlyPass": true,
+    "allOriginalQos0RulesIndependentlyPass": true
+  },
+  "completeMutationQualification": {
+    "run": 47461291309,
+    "actualSource": "9968bd8f5363d49a2d65efdd9d0128ce92ececab",
+    "conclusion": "success",
+    "successfulJobs": 101,
+    "completeFinalReports": 12,
+    "completeNativeBatches": 24,
+    "dartCandidates": 5040,
+    "nativeCandidatesAcrossBothHosts": 916,
+    "allOriginalInventoriesSourceTestSupportAndToolPinsVerified": true,
+    "allOriginalRestoredBaselinesAndOutcomeLogsIndependentlyVerified": true,
+    "allNativeBatchPartitionsAndStrictAssertionEvidenceRecomputed": true,
+    "allOriginalThresholdsAndMixedAssertionPoliciesPreserved": true,
+    "sameNativeBinaryAcrossMcpAndCli": "e7b1656dc901f9d77a86ae48fa6941d719658e0011f8ce902526f3dea246b1e0",
+    "independentReportAuditSha256": "3ee6bf5614535ea7c02c1b2bc52be009696aa875b99dea07340c0859b4d6017a",
+    "independentNativeBatchAuditSha256": "bfd22fdb42871d735b80450e87605f8ec4a0ac6ea343daaebaa0977568f354c5",
+    "reports": [
+      {
+        "target": "mcp-cli-native",
+        "artifactId": 15915507817,
+        "sha256": "sha256:4510ba455e1ea5d9741357d569274027ea0edb2dc340c7d1af7beeec08f0e1b1",
+        "generated": 1162,
+        "counts": {
+          "killed": 794,
+          "compileError": 327,
+          "survived": 41
+        },
+        "assertionBackedScore": 95.08982035928143,
+        "threshold": 95
+      },
+      {
+        "target": "core-msgpack-web",
+        "artifactId": 15915507581,
+        "sha256": "sha256:bd667ca5896c913017b41300639b34dde362fe502f66e5bf01e59550fa75f6ce",
+        "generated": 204,
+        "counts": {
+          "killed": 182,
+          "survived": 13,
+          "compileError": 9
+        },
+        "assertionBackedScore": 95.28795811518324,
+        "threshold": 95
+      },
+      {
+        "target": "mcp",
+        "artifactId": 15915178289,
+        "sha256": "sha256:9429ab2356f44a3375a95c0d314c96332247262ec9495979f3dc4690d75c819c",
+        "generated": 2263,
+        "counts": {
+          "killed": 1611,
+          "compileError": 589,
+          "survived": 63
+        },
+        "assertionBackedScore": 96.23655913978494,
+        "threshold": 95
+      },
+      {
+        "target": "core-e2ee-web",
+        "artifactId": 15914872076,
+        "sha256": "sha256:773a283c02e5c2697dffa234b5093d9b1ae3f775196cfa4288d5dc72fff6ee77",
+        "generated": 313,
+        "counts": {
+          "killed": 245,
+          "compileError": 59,
+          "survived": 9
+        },
+        "assertionBackedScore": 96.45669291338582,
+        "threshold": 95
+      },
+      {
+        "target": "core-wamp",
+        "artifactId": 15914466122,
+        "sha256": "sha256:7a5be51cb6665345981b46b321db87cd6358b7fac4616c211f7b482c0b473438",
+        "generated": 366,
+        "counts": {
+          "killed": 273,
+          "compileError": 93
+        },
+        "score": 100.0,
+        "host": {
+          "system": "Darwin",
+          "machine": "x86_64"
+        },
+        "configuredTargetComplete": true,
+        "wholeComponentComplete": false,
+        "productionReadinessEstablished": false
+      },
+      {
+        "target": "core-rawsocket",
+        "artifactId": 15914367906,
+        "sha256": "sha256:20fd1d629396b8062edc24d2abe8e55375d689e115914beba93313a117d85fcf",
+        "generated": 92,
+        "counts": {
+          "compileError": 5,
+          "killed": 87
+        },
+        "score": 100.0,
+        "host": {
+          "system": "Darwin",
+          "machine": "x86_64"
+        },
+        "configuredTargetComplete": true,
+        "wholeComponentComplete": false,
+        "productionReadinessEstablished": false
+      },
+      {
+        "target": "core-wamp",
+        "artifactId": 15914333258,
+        "sha256": "sha256:551f5f6fca36ee4df8dcd6401e349be961e3f36c45de928a324f807ef672f821",
+        "generated": 366,
+        "counts": {
+          "killed": 273,
+          "compileError": 93
+        },
+        "score": 100.0,
+        "host": {
+          "system": "Linux",
+          "machine": "x86_64"
+        },
+        "configuredTargetComplete": true,
+        "wholeComponentComplete": false,
+        "productionReadinessEstablished": false
+      },
+      {
+        "target": "core-rawsocket",
+        "artifactId": 15913304917,
+        "sha256": "sha256:e3cd779f1861ff9eb53f9b9fe742024a44aef8c8744db2021ce6b12849a036cb",
+        "generated": 92,
+        "counts": {
+          "compileError": 5,
+          "killed": 87
+        },
+        "score": 100.0,
+        "host": {
+          "system": "Linux",
+          "machine": "x86_64"
+        },
+        "configuredTargetComplete": true,
+        "wholeComponentComplete": false,
+        "productionReadinessEstablished": false
+      },
+      {
+        "target": "core-base64-web",
+        "artifactId": 15910971061,
+        "sha256": "sha256:b163910a86f48266497db1fb33fce873944dfeada5399444f8eaee2243cef0cf",
+        "generated": 269,
+        "counts": {
+          "killed": 221,
+          "compileError": 3,
+          "survived": 45
+        },
+        "assertionBackedScore": 99.54954954954955,
+        "threshold": 95
+      },
+      {
+        "target": "core-lazy-web",
+        "artifactId": 15909749222,
+        "sha256": "sha256:c7f91afb4673fbee58b7dd1773366b2c2ae127a8c4048a8855a1669561695ac4",
+        "generated": 356,
+        "counts": {
+          "killed": 268,
+          "compileError": 68,
+          "survived": 20
+        },
+        "assertionBackedScore": 95.71428571428571,
+        "threshold": 95
+      },
+      {
+        "target": "core-msgpack-vm",
+        "artifactId": 15908214857,
+        "sha256": "sha256:8e3ec1e0b998fea9cb5cc0cf24985721161d7d9c3fe217a224947e66c67b15dc",
+        "generated": 204,
+        "counts": {
+          "killed": 183,
+          "survived": 12,
+          "compileError": 9
+        },
+        "assertionBackedScore": 95.81151832460733,
+        "threshold": 95
+      },
+      {
+        "target": "core-base64-vm",
+        "artifactId": 15907243774,
+        "sha256": "sha256:dd39c84c7d0fe51b5fdcdd19dc4c2e59d97f74e582d22abb874746f517f09d02",
+        "generated": 269,
+        "counts": {
+          "killed": 221,
+          "compileError": 3,
+          "survived": 45
+        },
+        "assertionBackedScore": 99.54954954954955,
+        "threshold": 95
+      }
+    ],
+    "scope": "All original configured targets qualify. Native reports do not certify every possible native statement or universal production readiness."
+  },
+  "publicationScope": "Qualified runtime9968bd8f; final publication changes only documentation/evidence. PR139 live checks validate the published integration; no merge is authorized."
+}

@@ -1,31 +1,161 @@
 # WAMP and Mutation Diagnostic Repair
 
-Status: active — diagnose native TLS/file throughput and finish CI qualification, 2026-12-03.
+Status: complete — implementation and frozen-source qualification; publication checks live on PR #139.
 Qualification audited: 2026-12-03.
 Started: 2026-11-19.
 Base: `0a3d96e663363e8d1830baeb127cf4e33c6bbf41` (`github/master`, merged PR #138).
 Branch: `codex/fix-wamp-mutation-diagnostics`.
 
-## Native WAMP mutation evidence blocker
+## Qualified runtime — native MQTT heap buffers
 
-Current full Mutation `47411950418` / `938448b9` has one failed Linux WAMP
-batch (`6/8`, job `145318746921`). Removing Event arm 36 in `bind_json_fields`
-correctly triggers failures, but the new large-payload test emits a custom
-`assert!` message without Rust's standard assertion marker: the mutant
-allocates 264340 bytes against the unchanged 16384-byte budget. The strict
-audit classifies this as non-assertion evidence; its batch contains 31 assertion
-kills, 13 compile errors and one evidence error. No classifier or score is
-relaxed. The original artifact and failure remain retained.
+Runtime `9968bd8f` completes the WAMP/Mutation diagnostic repair. Large MQTT
+receive bodies and encoded packets use the existing Rust heap owner instead of
+per-packet mappings. The native ABI, legacy allocator fallback, mapped CBOR
+copies, 16-KiB boundary, queue bounds and all numerical policies are unchanged.
+The preceding CBOR repair avoids repeated large managed byte-string copies while
+preserving complex-value fallback and independently writable decoded arguments.
 
-The exact single-mutant local reproduction confirms `error: 1` with all 81
-original WAMP tests. A variant-helper-only edit still fails at the preceding
-allocation assertion. The isolated repair now reuses the established
-`assert_condition!` and `unexpected_message` helpers, retaining the same byte
-budget, pointer/owner assertions, names and complete test inventory. The exact repaired reproduction now yields one clean assertion kill, all eight
-failure records are assertion-backed and the same 81 baseline/restored tests
-pass. All 456 Core tests and four integrations pass. The test-only fix is
-integrated locally; the full unchanged 366-candidate WAMP campaign and fresh
-final-source verification remain in progress.
+Frozen `bin/verify` passes on all 3231 captured inputs, with unchanged HEAD and
+a clean tree before/after, including real Chrome/Wasm. All 2545 focused native,
+MQTT and worker tests pass with zero skips. The actual-GC packet-subview witness
+also passes in hosted VM-coverage job `145489091675`; its wrapper verifies the
+last native owner is released after runtime disposal. External accounting covers
+all 2097152 rooted bytes without forced GC; its one-sided coverage observation
+is separate from the exact native-owner release assertions.
+
+Complete CI `47461287198` passes all 55 jobs. Full Mutation `47461291309`
+passes all 101 jobs. Independent final audits verify all 12 complete reports,
+all 24 native batches, 5040 Dart candidates and 916 configured native candidates
+across Linux and Intel macOS, with original inventories, thresholds, baselines,
+source/support/tool pins and strict assertion evidence. Native WAMP results on
+each host are 273 assertion kills plus 93 compile errors; RawSocket results are
+87 assertion kills plus five compile errors. Native scope remains the original
+configured inventories, not a universal whole-component readiness claim.
+
+Every original performance and memory gate passes independently recomputed raw
+samples: all 16 canonical gateway shards, 32 profiles, two overloads and 2148
+numerical rules, plus all 20 MQTT QoS0 profiles and 192 matched rows. The formerly
+failing native 64-KiB profile now achieves throughput 0.91875567 >= 0.75 and
+CPU ratio 3.07692308 <= 4.0. On original N2 hardware (`03a218dc…`), CBOR
+WAMP→MQTT peaks at 72196096 bytes against 95420416 and JSON MQTT→WAMP
+drains at 51736576 against 61865984. Exact-V3 run `47461594329` passes all
+nine jobs: four hosts admitted before metrics pass each complete original shard
+7, and four nonmatching hosts are excluded before metrics. The largest target
+peak is 81555456 against the unchanged 95420416 cap. The probe adds only one
+workflow; all 2538 runtime/policy pins, 967 native pins and exact dependencies
+match `9968bd8f` on every admitted host. No numerical retry selects a pass.
+
+Actual native WAMP-117, profile-102 and three mandatory kTLS measurements retain
+their qualified source `938448b9`. All 967 current native inputs and actual
+Linux/ARM library bytes match the corrected-oracle component qualification.
+This bridge concerns unchanged native components; it does not substitute for
+the fresh Dart/MQTT/gateway results above.
+
+All counterexamples remain retained: the original `05aac166` N2 RSS failures,
+`509f42d7` V3 failure and both failed N2 candidate rounds, and `2311e859` native
+64-KiB QoS0 failure. Its old CI finishes 52 successful and three failed jobs
+(including the consequence in Full Verify), although all 16 gateway shards pass.
+The separate C2 N2 A/B/B/A experiment `47455350804` passes all four complete
+rounds and both workflow jobs; its earlier baseline counterexamples remain.
+All measurements keep their actual sources. Superseded nonnumeric Mutation
+campaign artifacts are preserved. No budget, workload, deadline, GC setting,
+operator, equivalence proof or mutation classifier is relaxed.
+
+The complete receipt is `docs/benchmarks/mqtt-native-heap-9968bd8f-repair.json`;
+related failure and source-scoped qualification receipts remain alongside it.
+The publication contains this qualified runtime plus documentation/evidence.
+[PR #139 checks](https://github.com/konsultaner/connectanum-dart/pull/139/checks)
+are the live integration receipt for the published branch. This static checkpoint
+records the actual frozen-source qualification, not an outcome of future runs.
+`master` remains `0a3d96e6`; no merge of PR #139 is authorized or performed.
+
+## Historical measurement record
+
+The checkpoints below preserve earlier investigations and their actual source
+scope. Their then-current pending/failure statements are superseded by the
+current qualification above; none establishes acceptance of `9968bd8f`.
+
+## New hosted blocker — JSON gateway drained RSS
+
+Fresh CI `47428549575` fails ARM64 gateway shard 11 (job `145398473619`)
+on the original qualified N2 signature `03a218dc…`. All original samples,
+workload controls and gate calculations are independently verified. For
+`tls-3.1.1-json-65536-4-16` / MQTT→WAMP, normal broker drained RSS reaches
+76201984 bytes against the unchanged 61865984-byte cap. Its first three cycles
+drain at 37.3–40.8 MB, then the last two at 75.3–76.2 MB. Throughput, latency,
+peak RSS, integrity, zero drained queues/connections and separate collected-RSS
+retention checks pass. The retention result does not establish a normal-memory
+root cause. This is a genuine remaining budget failure, not infrastructure or
+a hardware mismatch; preserve it rather than selecting a passing retry.
+
+A second real failure is now independently confirmed in shard 7 (job
+`145398473577`), also on original-qualified N2 hardware: for
+`wss-3.1.1-cbor-65536-4-16` / WAMP→MQTT, broker peak RSS is 100012032 bytes
+against the unchanged 95420416-byte cap. All other rules and the separate
+retention phase pass. The earlier exact V3 pass retains its actual hardware
+and does not waive this N2 counterexample. Both failures remain preserved.
+`gateway-wss-cbor-05aac166-peak-rss-failure.json` records the second failure.
+
+The allocation path is under investigation in isolated worktree/branch
+`codex/fix-gateway-json-drain-20261203`, initially identical to `05aac166`.
+No candidate is integrated yet. Fresh full Mutation `47428534428` is still
+running without reported failures; it retains its actual source `05aac166`.
+`gateway-tls-json-05aac166-drained-rss-failure.json` records the failure.
+
+An isolated owned-storage candidate is committed as `509f42d7`. It connects
+the existing native MQTT allocator to large incoming decoder bodies and outgoing
+PUBLISH packets, preserving small managed packets, portable fallback, packet
+limits and all queue/batch bounds. All 61 focused codec/broker tests and 336
+proper package-root native/MQTT/worker tests pass, including Paho and actual GC,
+with zero skips in the latter run. No native Rust or benchmark policy changes.
+Frozen `bin/verify` passes on all 3230 captured inputs, with unchanged HEAD
+and a clean tree before/after. However, the candidate fails actual admitted V3
+qualification `47448703440`: WSS/CBOR WAMP→MQTT peaks at 105377792 bytes
+against the unchanged 95420416-byte cap. All four admissions and the complete
+original shard 7 samples are preserved and independently recomputed; other
+rules and separate retention checks pass. This candidate remains isolated and
+unintegrated. `gateway-owned-mqtt-509f42d7-v3-failure.json` records its failure.
+
+The N2 A/B/B/A comparison `47449563112` / `024e9edc` is still running on
+complete original shards 7 and 11. Its predecessor failed before any metrics
+because Ubuntu installs Mosquitto under `/usr/sbin`; the probe now resolves
+its existing executable through `PATH`. No workload or numerical policy changes.
+Even a passing N2 result cannot waive the V3 counterexample. A further isolated
+repair targets the three large managed copies inside the pinned CBOR decoder;
+it must preserve owned writable values and the complete complex-value fallback.
+Numerical qualification and final hosted checks remain mandatory.
+
+## Corrected WAMP assertion evidence — final hosted checks pending
+
+The test-only repair is pushed as `05aac166`. Full local WAMP mutation coverage
+passes on all 366 original candidates: 273 assertion-backed kills, 93 compile
+errors and no survivors, timeouts or evidence errors. All 81 original and
+restored baseline tests pass. Both previously failing mutants now produce clean
+assertion evidence. The 16384-byte allocation budget, test inventory, classifiers,
+operators, equivalences and deadlines are unchanged.
+
+The original full Mutation run `47411950418` / `938448b9` failed Linux WAMP
+batches 6/8 and 7/8: deleting Event arm 36 or replacing `json_u64` with `Ok(0)`
+reaches the large-payload test's custom panic message. Both original failed
+artifacts are retained. The corrected test uses the existing `assert_condition!`
+and `unexpected_message` helpers. A single-mutant reproduction first confirms
+the original evidence error, then the corrected assertion kill. The superseded
+run was cancelled only after this real repair and complete local qualification;
+its 46 available artifacts remain preserved.
+
+Frozen `bin/verify` on `05aac166` passes, 21:05:55–21:31:04 UTC: all 3229
+captured inputs and HEAD remain unchanged, clean before/after, including real
+Chrome/Dart2Wasm. The corrected same-run Linux and ARM native artifacts match
+the previously qualified runtime byte for byte (`e7b1656d…` / `fd931366…`),
+with all 967 native input hashes verified. All three captured local release
+libraries are also unchanged. Earlier WAMP/profile/kTLS/V3 measurements retain
+their actual source identities; they are not relabeled as this test commit.
+
+Fresh regular CI `47428549575` and the complete Mutation campaign `47428534428`
+are still running on `05aac166`. Publication `47428549720` and all three
+ObjectBox platforms (`47428549596`) pass. Complete hosted mutation reports and
+all native batches still require independent audit before the all-green handoff.
+`wamp-json-event-assertion-oracle-repair.json` records the repair and provenance.
 Production behavior and every numerical policy remain unchanged.
 
 ## Closing qualification on `938448b9`
@@ -55,8 +185,9 @@ The existing focused 7763 evidence remains a recorded performance limit; the
 canonical 9V74 pass does not claim uniform margin across hosted CPU classes.
 
 Publication, all three ObjectBox OS jobs, full WAMP diagnostics, WAMP profiles
-and kTLS are green on `938448b9`. Regular CI and the complete 101-check Mutation
-Diagnostics campaign remain active. Independent inventories retain all 5040
+and kTLS are green on `938448b9`. The regular CI and complete 101-check Mutation
+Diagnostics campaign on this older source were superseded by `05aac166` after
+the assertion-oracle repair described above. Independent inventories retain all 5040
 Dart candidates plus the complete native targets (RawSocket 92 / WAMP 366 per
 OS), original operators/equivalences, assertion-backed evidence and thresholds.
 Final handoff remains open until the remaining complete checks pass.
@@ -474,8 +605,8 @@ this repair. Preserve unrelated work on `codex/mutation-runner-speed`.
 - [x] Run focused validation, local companion review and complete `bin/verify`.
 - [x] Publish a reviewable branch/PR and run all diagnostic and regular workflows.
 - [x] Repair the h2 0.4.21 fixture precondition; retain the 100-strike cap.
-- [ ] Re-run frozen verification and qualify current hosted workflows.
-- [ ] Audit every final workflow/job, with no unresolved failed required work.
+- [x] Re-run frozen verification and qualify current hosted workflows.
+- [x] Audit every final source-qualification workflow/job; published integration checks are tracked live on PR #139.
 - [x] Repair new JSON tests' non-assertion failure paths without changing the classifier.
 - [x] Reproduce and repair MQTT complete-frame waits without changing runtime or deadlines.
 - [x] Qualify a fresh-current-source kernel fixture within the original MCP budgets.
