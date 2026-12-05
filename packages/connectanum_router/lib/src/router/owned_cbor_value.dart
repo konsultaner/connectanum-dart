@@ -1,7 +1,20 @@
 import 'dart:typed_data';
 
 import 'package:cbor/cbor.dart';
+import 'package:connectanum_core/cbor_serializer.dart' as cbor_serializer;
 import 'package:typed_data/typed_buffers.dart';
+
+/// Decodes owned CBOR values, copying flat binary arguments only once.
+Object? decodeOwnedCborValue(
+  Uint8List bytes, {
+  Uint8List Function(Uint8List bytes)? copyBinary,
+}) {
+  return cbor_serializer.tryDecodeFlatBinaryArguments(
+        bytes,
+        copyBinary: copyBinary ?? Uint8List.fromList,
+      ) ??
+      materializeOwnedCborValue(cbor.decode(bytes));
+}
 
 /// Materializes a freshly decoded CBOR tree whose byte buffers are exclusively
 /// owned by the caller. The caller must not reuse the CBOR tree afterwards.

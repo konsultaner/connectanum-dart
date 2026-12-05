@@ -2283,6 +2283,73 @@ bool _isDirectCborBinaryFragment(Uint8List bytes) {
   return bytes.isNotEmpty && bytes.first >> 5 == 2;
 }
 
+/// Decodes flat arguments containing definite byte strings without making the
+/// CBOR decoder copy each large byte string through intermediate buffers.
+///
+/// [copyBinary] must return independently owned, writable storage. It is called
+/// only after the whole flat array has been validated. Unsupported shapes return
+/// null so callers can decode the original document, preserving tags and shared
+/// references. No borrowed binary view escapes through the returned arguments.
+List<dynamic>? tryDecodeFlatBinaryArguments(
+  Uint8List bytes, {
+  required Uint8List Function(Uint8List bytes) copyBinary,
+}) {
+  final indefinite = bytes.isNotEmpty && bytes.first == 0x9f;
+  final header = _readCborArrayHeader(bytes, 0);
+  if (!indefinite && header == null) return null;
+  var offset = indefinite ? 1 : header!.nextOffset;
+  final arguments = <dynamic>[];
+  final binaryIndices = <int>[];
+  while (indefinite || arguments.length < header!.length) {
+    if (offset >= bytes.length) return null;
+    if (indefinite && bytes[offset] == 0xff) {
+      offset++;
+      break;
+    }
+    final lead = bytes[offset];
+    final major = lead >> 5;
+    // Keep containers, tags, indefinite strings and reserved values together in
+    // the original decoder. Scalar fragments cannot carry shared references.
+    if (major == 4 || major == 5 || major == 6 || (lead & 0x1f) >= 28) {
+      return null;
+    }
+    // Integer values and floating-point bit patterns may exceed the safe length
+    // range used by the container skipper. Their encoded width is fixed.
+    final next = major == 0 || major == 1 || major == 7
+        ? offset +
+              1 +
+              switch (lead & 0x1f) {
+                24 => 1,
+                25 => 2,
+                26 => 4,
+                27 => 8,
+                _ => 0,
+              }
+        : _skipCborValue(bytes, offset, 0);
+    if (next == null || next <= offset || next > bytes.length) return null;
+    final fragment = Uint8List.sublistView(bytes, offset, next);
+    if (major == 2) {
+      final binary = _definiteCborBinaryView(fragment);
+      if (binary == null) return null;
+      binaryIndices.add(arguments.length);
+      arguments.add(binary);
+    } else {
+      arguments.add(cbor.decode(fragment).toObject());
+    }
+    offset = next;
+  }
+  if (offset != bytes.length || binaryIndices.isEmpty) return null;
+  for (final index in binaryIndices) {
+    final source = arguments[index] as Uint8List;
+    final owned = copyBinary(source);
+    if (owned.length != source.length) {
+      throw ArgumentError('Owned CBOR byte copy has the wrong length');
+    }
+    arguments[index] = owned;
+  }
+  return arguments;
+}
+
 Uint8List? _definiteCborBinaryView(Uint8List bytes) {
   if (!_isDirectCborBinaryFragment(bytes)) {
     return null;

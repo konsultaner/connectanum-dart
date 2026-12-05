@@ -126,4 +126,89 @@ void main() {
     first[0] = 9;
     expect(second, [1, 2, 3]);
   });
+  test(
+    'flat native arguments use independent writable copies exactly once',
+    () {
+      final payload = Uint8List.fromList(List.generate(65536, (i) => i % 251));
+      final input = Uint8List.fromList(
+        cbor.encode(CborValue(['topic', payload])),
+      );
+      var copies = 0;
+      final first =
+          decodeOwnedCborValue(
+                input,
+                copyBinary: (view) {
+                  copies++;
+                  expect(view, payload);
+                  return Uint8List.fromList(view);
+                },
+              )
+              as List;
+      final second = decodeOwnedCborValue(input) as List;
+      expect(copies, 1);
+      input.fillRange(0, input.length, 0);
+      expect(first, ['topic', payload]);
+      (first.last as Uint8List)[0] = 252;
+      expect((second.last as Uint8List).first, 0);
+      expect(payload.first, 0);
+    },
+  );
+
+  test(
+    'complex documents keep whole-decoder semantics without binary copies',
+    () {
+      final documents = <List<int>>[
+        [0x82, 0x41, 7, 0x81, 0x41, 8],
+        [0x82, 0x41, 7, 0xa1, 0x61, 0x78, 0x41, 8],
+        [0x82, 0xd8, 0x1c, 0x81, 0x41, 7, 0xd8, 0x1d, 0],
+        [0x82, 0x41, 7, 0xd8, 0x2a, 0x41, 8],
+        [0x9f, 0x41, 7, 0x5f, 0x41, 8, 0xff, 0xff],
+        [0x82, 0x41, 7, 0x7f, 0x61, 0x78, 0xff],
+        [0xa1, 0x61, 0x78, 0x41, 8],
+        [0xf6],
+      ];
+      for (final document in documents) {
+        final expected = materializeOwnedCborValue(cbor.decode(document));
+        final input = Uint8List.fromList(document);
+        final actual = decodeOwnedCborValue(
+          input,
+          copyBinary: (_) => fail('Unsupported shape must decode as a whole'),
+        );
+        expect(actual, expected);
+        input.fillRange(0, input.length, 0);
+        expect(actual, expected);
+      }
+    },
+  );
+
+  test(
+    'truncated and invalid fragments preserve the original decoder outcome',
+    () {
+      for (final document in <List<int>>[
+        [0x81, 0x42, 7],
+        [0x81, 0x59, 0],
+        [0x82, 0x41, 7, 0x61, 0xff],
+      ]) {
+        Object? originalError;
+        Object? expected;
+        try {
+          expected = materializeOwnedCborValue(cbor.decode(document));
+        } catch (error) {
+          originalError = error;
+        }
+        if (originalError == null) {
+          expect(decodeOwnedCborValue(Uint8List.fromList(document)), expected);
+        } else {
+          expect(
+            () => decodeOwnedCborValue(Uint8List.fromList(document)),
+            throwsA(
+              predicate(
+                (error) => error.runtimeType == originalError.runtimeType,
+              ),
+            ),
+          );
+        }
+      }
+    },
+  );
 }

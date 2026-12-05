@@ -41,7 +41,7 @@ final class NativeByteSnapshot {
   final Uint8List bytes;
 }
 
-/// Snapshots mutable input once before routing it between internal isolates.
+/// Owns mutable copies and immutable snapshots for internal payload routing.
 final class NativeIsolateBytes {
   static final _known = Expando<bool>();
   static final _api = ffi.DynamicLibrary.process();
@@ -60,6 +60,15 @@ final class NativeIsolateBytes {
     final result = allocator._snapshot(bytes);
     _known[result] = true;
     return NativeByteSnapshot._(result);
+  }
+
+  /// Copies decoded binary arguments into independent, writable storage.
+  static Uint8List copyMutable(Uint8List source) {
+    final allocator = NativeMqttFrameBufferAllocator._snapshotAllocator;
+    if (source.length < 16 * 1024 || allocator == null) {
+      return Uint8List.fromList(source);
+    }
+    return allocator.allocate(source.length)..setAll(0, source);
   }
 
   static Uint8List materialize(NativeByteSnapshot snapshot) {

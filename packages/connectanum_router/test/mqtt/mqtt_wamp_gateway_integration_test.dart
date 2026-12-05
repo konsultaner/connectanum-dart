@@ -520,38 +520,46 @@ void main() {
     },
   );
 
-  test('explicit WAMP API sends MQTT once and emits one WAMP event', () async {
-    final h = await start();
-    await h.mqtt.subscribe('sensors/#');
-    final mqttEvents = <MqttPublish>[];
-    final done = Completer<void>();
-    final listener = h.mqtt.messages.listen((e) {
-      mqttEvents.add(e);
-      if (!done.isCompleted) done.complete();
-    });
-    addTearDown(listener.cancel);
-    final events = <wamp.Event>[];
-    final subscription = await h.session.subscribe(
-      MqttTopicUriMapper.toWampUri('sensors/a'),
+  for (final size in [4, 16383, 16384, 65536]) {
+    test(
+      'explicit WAMP API sends MQTT once and emits one WAMP event bytes=$size',
+      () async {
+        final h = await start();
+        await h.mqtt.subscribe('sensors/#');
+        final mqttEvents = <MqttPublish>[];
+        final done = Completer<void>();
+        final listener = h.mqtt.messages.listen((e) {
+          mqttEvents.add(e);
+          if (!done.isCompleted) done.complete();
+        });
+        addTearDown(listener.cancel);
+        final events = <wamp.Event>[];
+        final subscription = await h.session.subscribe(
+          MqttTopicUriMapper.toWampUri('sensors/a'),
+        );
+        subscription.onEvent(events.add);
+        final pattern = [0, 255, 0x10, 0];
+        final payload = Uint8List.fromList(
+          List.generate(size, (i) => pattern[i % pattern.length]),
+        );
+        final result = await h.session
+            .call(
+              MqttWampGateway.publishProcedure,
+              arguments: ['sensors/a', payload],
+            )
+            .first;
+        expect(result.arguments!.single, isA<int>());
+        await done.future.timeout(const Duration(seconds: 3));
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        expect(mqttEvents, hasLength(1));
+        expect(mqttEvents.single.payload, payload);
+        expect(events, hasLength(1));
+        expect(events.single.arguments, [payload]);
+        expect(events.single.details.custom['mqtt_origin'], 'wamp');
+        expect(h.gateway.metrics['wamp_publications'], 1);
+      },
     );
-    subscription.onEvent(events.add);
-    final payload = Uint8List.fromList([0, 255, 0x10, 0]);
-    final result = await h.session
-        .call(
-          MqttWampGateway.publishProcedure,
-          arguments: ['sensors/a', payload],
-        )
-        .first;
-    expect(result.arguments!.single, isA<int>());
-    await done.future.timeout(const Duration(seconds: 3));
-    await Future<void>.delayed(const Duration(milliseconds: 30));
-    expect(mqttEvents, hasLength(1));
-    expect(mqttEvents.single.payload, payload);
-    expect(events, hasLength(1));
-    expect(events.single.arguments, [payload]);
-    expect(events.single.details.custom['mqtt_origin'], 'wamp');
-    expect(h.gateway.metrics['wamp_publications'], 1);
-  });
+  }
 
   test(
     'WAMP arguments and CALL metadata cannot impersonate a privileged caller',

@@ -1603,7 +1603,10 @@ Uint8List? _extractTransferredWrappedPayloadBytes(
 }
 
 Object? _decodeCborPayloadFragment(Uint8List bytes) {
-  return materializeOwnedCborValue(cbor.decode(bytes));
+  return decodeOwnedCborValue(
+    bytes,
+    copyBinary: NativeIsolateBytes.copyMutable,
+  );
 }
 
 Object? _decodeJsonPayloadFragment(Uint8List bytes) {

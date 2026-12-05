@@ -41,6 +41,7 @@ void main() {
       )) {
         expect(result.stdout, contains('MQTT_INPUT_OWNER_RELEASED'));
         expect(result.stdout, contains('MQTT_SNAPSHOT_OWNER_RELEASED'));
+        expect(result.stdout, contains('CBOR_DECODED_OWNER_RELEASED'));
       }
     },
     timeout: const Timeout(Duration(seconds: 45)),

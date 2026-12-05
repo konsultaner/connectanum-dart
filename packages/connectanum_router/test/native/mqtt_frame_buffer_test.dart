@@ -163,4 +163,28 @@ void main() {
       if (!Platform.isWindows) directory.deleteSync(recursive: true);
     },
   );
+  test(
+    'mutable owned copies are independent of input and immutable snapshots',
+    () {
+      final library = ffi.DynamicLibrary.open(resolveOrBuildNativeLib()!);
+      NativeMqttFrameBufferAllocator.forLibrary(library);
+      for (final length in [0, 16383, 16384, 65536]) {
+        final expected = List.generate(length, (i) => i % 251);
+        final backing = Uint8List.fromList([0, ...expected, 0]);
+        final source = Uint8List.sublistView(
+          backing,
+          1,
+          length + 1,
+        ).asUnmodifiableView();
+        final copy = NativeIsolateBytes.copyMutable(source);
+        backing.fillRange(0, backing.length, 0);
+        expect(copy, expected);
+        if (length == 0) continue;
+        final snapshot = NativeIsolateBytes.transfer(copy)!;
+        copy.fillRange(0, copy.length, 252);
+        expect(NativeIsolateBytes.materialize(snapshot), expected);
+        expect(copy.every((byte) => byte == 252), isTrue);
+      }
+    },
+  );
 }
