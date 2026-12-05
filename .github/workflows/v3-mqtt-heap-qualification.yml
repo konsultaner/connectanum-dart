@@ -1,0 +1,128 @@
+name: V3 MQTT Heap Storage Qualification
+on:
+  push:
+    branches: ['codex/qualify-v3-mqtt-heap-20261203']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: V3 hardware admission ${{ matrix.slot }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: hardware
+        name: Select exact V3 signature before any measurement
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,platform,subprocess,sys
+          from pathlib import Path
+          sys.path.insert(0,'tool')
+          import run_mqtt_gateway_benchmark as gate
+          out=Path('out/selection');out.mkdir(parents=True)
+          cpu=Path('/proc/cpuinfo').read_text();signature=gate.cpu_signature_sha256(cpu)
+          expected='a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9'
+          budget=json.loads(Path('tool/mqtt_gateway_arm64_benchmark_budgets.json').read_text())
+          assert budget['hardware']['qualified_cpu_signatures_sha256']==[expected]
+          eligible=signature==expected
+          assert platform.machine()=='aarch64'
+          base='9968bd8f5363d49a2d65efdd9d0128ce92ececab'
+          paths=subprocess.check_output(['git','ls-files','-z']).decode().split('\0')
+          hashes={}
+          for name in paths:
+              if not name or name.startswith('docs/') or name=='.github/workflows/v3-mqtt-heap-qualification.yml':continue
+              actual=Path(name).read_bytes()
+              assert actual==subprocess.check_output(['git','show',base+':'+name]),name
+              hashes[name]=hashlib.sha256(actual).hexdigest()
+          (out/'source-hashes.json').write_text(json.dumps(hashes,sort_keys=True))
+          (out/'cpuinfo.txt').write_text(cpu)
+          (out/'hardware.json').write_text(json.dumps({'eligible':eligible,'cpuSignature':signature,'actualCommit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'equivalentRuntimeSource':base,'runtimeAndPolicyInputsMatch':True,'numericSelectionUsed':False}))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('eligible='+str(eligible).lower()+'\n')
+          print(json.dumps({'eligible':eligible,'cpuSignature':signature}))
+          PY
+      - if: steps.hardware.outputs.eligible == 'true'
+        uses: ./.github/actions/setup-ci
+        with:
+          rust: 'true'
+      - if: steps.hardware.outputs.eligible == 'true'
+        name: Build exact qualified native inputs
+        run: |
+          set -euo pipefail
+          source bin/common.sh
+          dart_workspace_bootstrap
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          assert hashlib.sha256(Path('pubspec.lock').read_bytes()).hexdigest()=='a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35'
+          PY
+          build_native_ffi_test_release
+          echo "CONNECTANUM_NATIVE_LIB=$CONNECTANUM_NATIVE_LIB" >> "$GITHUB_ENV"
+          python3 tool/ci_native_artifact.py record --directory out/native --library "$CONNECTANUM_NATIVE_LIB"
+          cp pubspec.lock out/selection/pubspec.lock
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          m=json.loads(Path('out/native/manifest.json').read_text())
+          assert m['librarySha256']=='fd93136647bfd107a1dd3f02efce9f52eb58437741d935aa42375cb0a87bd407'
+          assert m['cargoLockSha256']=='5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541'
+          assert len(m['sourceHashes'])==967
+          PY
+      - if: steps.hardware.outputs.eligible == 'true'
+        uses: ./.github/actions/profile-mqtt-gateway
+        with:
+          record_only: 'false'
+          shard: 7/16
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: v3-mqtt-heap-slot-${{ matrix.slot }}
+          path: out
+          if-no-files-found: error
+  complete:
+    if: always()
+    needs: probe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: v3-mqtt-heap-slot-*
+          path: out/slots
+      - name: Require actual V3 coverage and every selected result
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          slots=sorted(Path('out/slots').glob('v3-mqtt-heap-slot-*'))
+          assert len(slots)==8,'Every allocated hardware slot must be accounted for'
+          selected=[]
+          for slot in slots:
+              h=json.loads((slot/'selection/hardware.json').read_text())
+              assert h['runtimeAndPolicyInputsMatch'] and h['numericSelectionUsed'] is False
+              if not h['eligible']:continue
+              s=json.loads((slot/'mqtt-gateway/baseline/summary.json').read_text())
+              assert s['cpu_signature_sha256']==h['cpuSignature']
+              assert s['source_commit']==h['actualCommit'] and s['source_dirty'] is False
+              assert s['native_library_sha256']=='fd93136647bfd107a1dd3f02efce9f52eb58437741d935aa42375cb0a87bd407'
+              assert len(s['results'])==4
+              assert s['workload']==dict(matrix='release',shard='7/16',runs=5,messages=5000,warmup=200,warmup_seconds=1,drain_seconds=.5,load_timeout_seconds=300,overload_runs=3,overload_messages=2048,overload_stall_ms=20000)
+              assert len(s['profiles'])==2 and all(r['passed'] and all(r['checks'].values()) for r in s['results'])
+              target=[r for r in s['results'] if r['profile']=='wss-3.1.1-cbor-65536-4-16' and r['direction']=='wamp_to_mqtt']
+              assert len(target)==1
+              selected.append({'slot':slot.name,'source':h['actualCommit'],'cpuSignature':h['cpuSignature'],'brokerPeakRssBytes':target[0]['processes']['broker']['peak_rss_bytes']})
+          assert selected,'No V3 host admitted: no numeric qualification was obtained'
+          Path('out/qualification.json').write_text(json.dumps({'allSelectedV3SlotsPassed':True,'hardwareSlots':8,'selected':selected},indent=2))
+          print(json.dumps(selected))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: v3-mqtt-heap-complete
+          path: out/qualification.json
+          if-no-files-found: error
