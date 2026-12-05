@@ -62,17 +62,19 @@ void main() {
   test('legacy libraries support owned small and large MQTT frame bodies', () {
     final allocator = NativeMqttFrameBufferAllocator.forLibrary(legacy);
     expect(allocator.supportsMappedBytes, isFalse);
-    for (final length in [0, 16383, 16384, 65537]) {
-      final body = allocator.allocate(length);
-      expect(body, hasLength(length));
-      expect(body.every((byte) => byte == 0), isTrue);
-      if (length != 0) {
-        body[length - 1] = 251;
-        expect(Uint8List.sublistView(body, length - 1), [251]);
+    for (final allocate in [allocator.allocate, allocator.allocateHeap]) {
+      for (final length in [0, 16383, 16384, 65537]) {
+        final body = allocate(length);
+        expect(body, hasLength(length));
+        expect(body.every((byte) => byte == 0), isTrue);
+        if (length != 0) {
+          body[length - 1] = 251;
+          expect(Uint8List.sublistView(body, length - 1), [251]);
+        }
       }
+      expect(() => allocate(-1), throwsRangeError);
+      expect(() => allocate(0x80000000), throwsRangeError);
     }
-    expect(() => allocator.allocate(-1), throwsRangeError);
-    expect(() => allocator.allocate(0x80000000), throwsRangeError);
   });
 
   test('fresh native library provides zeroed, mutable mapped bodies', () {
@@ -85,13 +87,16 @@ void main() {
       NativeMqttFrameBufferAllocator.forLibrary(ffi.DynamicLibrary.open(path)),
       same(allocator),
     );
-    for (final length in [1, 16383, 16384, 65537, 1 << 20]) {
-      final body = allocator.allocate(length);
-      expect(body, hasLength(length));
-      expect(body.every((byte) => byte == 0), isTrue);
-      final tail = Uint8List.sublistView(body, length - 1);
-      tail[0] = 249;
-      expect(body.last, 249);
+    expect(library.providesSymbol('ct_snapshot_bytes_allocate'), isTrue);
+    for (final allocate in [allocator.allocate, allocator.allocateHeap]) {
+      for (final length in [1, 16383, 16384, 65537, 1 << 20]) {
+        final body = allocate(length);
+        expect(body, hasLength(length));
+        expect(body.every((byte) => byte == 0), isTrue);
+        final tail = Uint8List.sublistView(body, length - 1);
+        tail[0] = 249;
+        expect(body.last, 249);
+      }
     }
   });
 
@@ -136,25 +141,30 @@ void main() {
           .lookupFunction<ffi.UintPtr Function(), int Function()>(
             'fixture_released',
           );
-      expect(() => allocator.allocate(65536), throwsStateError);
-      expect(released(), 0);
-      mode(1);
-      expect(() => allocator.allocate(65536), throwsArgumentError);
-      expect(released(), 1);
-      mode(0);
-      expect(() => allocator.allocate(65536), throwsStateError);
-      expect(released(), 1);
+      for (final allocate in [allocator.allocate, allocator.allocateHeap]) {
+        final before = released();
+        mode(0);
+        expect(() => allocate(65536), throwsStateError);
+        expect(released(), before);
+        mode(1);
+        expect(() => allocate(65536), throwsArgumentError);
+        expect(released(), before + 1);
+        mode(0);
+        expect(() => allocate(65536), throwsStateError);
+        expect(released(), before + 1);
+      }
+      final beforeSnapshot = released();
       expect(
         () => NativeIsolateBytes.transfer(Uint8List(65536)),
         throwsStateError,
       );
-      expect(released(), 1);
+      expect(released(), beforeSnapshot);
       mode(1);
       expect(
         () => NativeIsolateBytes.transfer(Uint8List(65536)),
         throwsArgumentError,
       );
-      expect(released(), 2);
+      expect(released(), beforeSnapshot + 1);
       NativeMqttFrameBufferAllocator.forLibrary(
         ffi.DynamicLibrary.open(resolveOrBuildNativeLib()!),
       );

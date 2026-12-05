@@ -2899,14 +2899,16 @@ class NativeTransportRuntime
       _mqttReadBuffer!.asTypedList(length),
       allocateBody: NativeMqttFrameBufferAllocator.forLibrary(
         _library,
-      ).allocate,
+      ).allocateHeap,
     );
   }
 
   @override
   Uint8List allocateMqttPacket(int length) {
     if (length < 16 * 1024) return Uint8List(length);
-    return NativeMqttFrameBufferAllocator.forLibrary(_library).allocate(length);
+    return NativeMqttFrameBufferAllocator.forLibrary(
+      _library,
+    ).allocateHeap(length);
   }
 
   int _pollMqttChunkLength(int connectionId) {

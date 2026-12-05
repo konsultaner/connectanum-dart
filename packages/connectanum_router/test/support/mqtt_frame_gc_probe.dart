@@ -143,6 +143,22 @@ _RetainedPayload _decodedCborView() {
   return _RetainedPayload(view, WeakReference(view));
 }
 
+@pragma('vm:never-inline')
+_RetainedPayload _packetView(String library) {
+  final runtime = NativeTransportRuntime(libraryPath: library)..start();
+  try {
+    final bytes = runtime.allocateMqttPacket(100014);
+    for (var i = 0; i < bytes.length; i++) {
+      bytes[i] = i % 251;
+    }
+    final view = Uint8List.sublistView(bytes, 7, 100007);
+    return _RetainedPayload(view, WeakReference(view));
+  } finally {
+    runtime.shutdown();
+    runtime.dispose();
+  }
+}
+
 Future<void> main(List<String> arguments) async {
   final info = await Service.getInfo();
   final isolate = Service.getIsolateId(Isolate.current)!;
@@ -213,6 +229,20 @@ Future<void> main(List<String> arguments) async {
         throw StateError('Dropped decoded CBOR view retains its native owner');
       }
       stdout.writeln('CBOR_DECODED_OWNER_RELEASED');
+      final packet = _packetView(arguments.single);
+      for (var i = 0; i < 4; i++) {
+        await collect();
+        _verify(packet, offset: 7);
+        if (live() != 1) throw StateError('Packet view lost its native owner');
+      }
+      packet.bytes = null;
+      for (var i = 0; i < 8 && (!_released(packet) || live() != 0); i++) {
+        await collect();
+      }
+      if (!_released(packet) || live() != 0) {
+        throw StateError('Dropped packet view retains its native owner');
+      }
+      stdout.writeln('MQTT_PACKET_OWNER_RELEASED');
     }
     stdout.writeln('MQTT_FRAME_GC_OK');
   } finally {
