@@ -1061,6 +1061,9 @@ class RouterBinding {
   final Map<int, RouterListener> _listenerById = {};
   final Map<int, _ConnectionState> _connections = {};
   late final MqttQos0Broker _mqttBroker = MqttQos0Broker.native(
+    allocatePacket: runtime is NativeRuntimeWithMqttPacketAllocation
+        ? (runtime as NativeRuntimeWithMqttPacketAllocation).allocateMqttPacket
+        : null,
     onNativeClose: (connectionId, reason) => onEvent?.call({
       'source': 'binding',
       'type': 'mqtt_connection_closed',

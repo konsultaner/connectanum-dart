@@ -44,6 +44,11 @@ pub unsafe extern "C" fn ct_mapped_bytes_allocate(_: i32, out: *mut MappedBytes)
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn ct_snapshot_bytes_allocate(length: i32, out: *mut MappedBytes) -> i32 {
+    unsafe { ct_mapped_bytes_allocate(length, out) }
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn ct_mapped_bytes_finalizer(owner: *mut c_void) {
     drop(Box::from_raw(owner.cast::<u8>()));
     RELEASED.fetch_add(1, Ordering::SeqCst);

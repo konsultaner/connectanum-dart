@@ -236,11 +236,15 @@ abstract final class MqttPacketCodec {
     return MqttPublish(topic, reader.rest(), qos, frame.flags & 1 != 0);
   }
 
+  /// Encodes into independently owned storage supplied by [allocatePacket], or
+  /// managed storage by default. The allocator must return the exact requested
+  /// size; the encoded packet remains independent of [payload].
   static Uint8List encodePublish(
     MqttVersion version, {
     required String topic,
     required Uint8List payload,
     bool retain = false,
+    Uint8List Function(int length)? allocatePacket,
   }) {
     _validateTopic(topic);
     final topicBytes = utf8.encode(topic);
@@ -257,7 +261,10 @@ abstract final class MqttPacketCodec {
     if (packetSize > 1024 * 1024) {
       throw const MqttProtocolException('packet exceeds configured size limit');
     }
-    final result = Uint8List(packetSize);
+    final result = allocatePacket?.call(packetSize) ?? Uint8List(packetSize);
+    if (result.length != packetSize) {
+      throw StateError('MQTT packet allocator must return $packetSize bytes');
+    }
     result[0] = retain ? 0x31 : 0x30;
     result.setRange(1, 1 + lengthBytes.length, lengthBytes);
     var offset = 1 + lengthBytes.length;

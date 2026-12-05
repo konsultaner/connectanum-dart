@@ -1,0 +1,336 @@
+{
+  "beforeActualSource": "938448b9ddeed9edf689949e1577610b3e8823be",
+  "correctedTestCommit": "2489d0ebdd25f07510c15ed901b0377c070e5854",
+  "actualFailedWorkflow": 47411950418,
+  "actualFailedJob": 145318746921,
+  "originalAllocationBudgetBytes": 16384,
+  "mutantObservedAllocationBytes": 264340,
+  "originalWampBaselineTests": 81,
+  "mutant": {
+    "name": "ct_core/src/wamp.rs:1091:9: delete match arm 36 in bind_json_fields",
+    "package": "ct_core",
+    "file": "ct_core/src/wamp.rs",
+    "function": {
+      "function_name": "bind_json_fields",
+      "return_type": "-> Result<WampMessage, ParseError>",
+      "span": {
+        "start": {
+          "line": 924,
+          "column": 1
+        },
+        "end": {
+          "line": 1243,
+          "column": 2
+        }
+      }
+    },
+    "span": {
+      "start": {
+        "line": 1091,
+        "column": 9
+      },
+      "end": {
+        "line": 1108,
+        "column": 10
+      }
+    },
+    "replacement": "",
+    "genre": "MatchArm"
+  },
+  "before": {
+    "counts": {
+      "error": 1
+    },
+    "evidenceClean": false,
+    "failureEvidence": {
+      "diagnosticOnly": true,
+      "crashDetected": false,
+      "failures": [
+        {
+          "test": "wamp::json_text_tests::validated_text_keeps_large_payload_owned_without_a_frame_copy",
+          "kind": "nonAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::all_message_fields_survive_every_segment_boundary",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::all_payload_messages_preserve_absent_null_empty_and_populated_arguments",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::empty_non_array_and_invalid_code_messages_fail_closed",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::missing_and_wrong_required_fields_have_specific_errors",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::payload_shape_errors_identify_the_message_and_argument_slot",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::segmented_json_tests::every_json_payload_kind_preserves_split_metadata_and_wire_bytes",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::tests::parse_event_message",
+          "kind": "testAssertion"
+        }
+      ]
+    }
+  },
+  "after": {
+    "counts": {
+      "killed": 1
+    },
+    "evidenceClean": true,
+    "failureEvidence": {
+      "diagnosticOnly": true,
+      "crashDetected": false,
+      "failures": [
+        {
+          "test": "wamp::json_text_tests::validated_text_keeps_large_payload_owned_without_a_frame_copy",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::all_message_fields_survive_every_segment_boundary",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::all_payload_messages_preserve_absent_null_empty_and_populated_arguments",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::empty_non_array_and_invalid_code_messages_fail_closed",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::missing_and_wrong_required_fields_have_specific_errors",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::regression_tests::payload_shape_errors_identify_the_message_and_argument_slot",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::segmented_json_tests::every_json_payload_kind_preserves_split_metadata_and_wire_bytes",
+          "kind": "testAssertion"
+        },
+        {
+          "test": "wamp::tests::parse_event_message",
+          "kind": "testAssertion"
+        }
+      ]
+    }
+  },
+  "productionCodeChanged": false,
+  "classifierChanged": false,
+  "inventoryChanged": false,
+  "operatorEquivalencesChanged": false,
+  "deadlinesChanged": false,
+  "allNoCopyAndOwnershipAssertionsRetained": true,
+  "fullConfiguredLocalWampCampaignPending": false,
+  "fullConfiguredLocalWampCampaign": {
+    "actualCorrectedTestCommit": "2489d0ebdd25f07510c15ed901b0377c070e5854",
+    "sourceEquivalentMain": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+    "configuredCandidates": 366,
+    "counts": {
+      "killed": 273,
+      "compileError": 93
+    },
+    "evidenceClean": true,
+    "baselineTests": 81,
+    "bothOriginalEvidenceFailuresNowAssertionKills": [
+      {
+        "mutant": "ct_core/src/wamp.rs:1091:9: delete match arm 36 in bind_json_fields",
+        "status": "killed",
+        "assertionFailures": 8,
+        "allFailureKinds": "testAssertion",
+        "logSha256": "71533e14ddfc53143061d02357ecafbdf7f4e31e8cd92695633e088e839764fb"
+      },
+      {
+        "mutant": "ct_core/src/wamp.rs:2150:5: replace json_u64 -> Result<u64, ParseError> with Ok(0)",
+        "status": "killed",
+        "assertionFailures": 23,
+        "allFailureKinds": "testAssertion",
+        "logSha256": "85d64670fec567fd0ba7c68857691f86f0703e3bfb0b1c685fda3182a220a78a"
+      }
+    ],
+    "auditSha256": "328d6bb64108fb57ee8243768d7340b801160b4eb0c606709d280ff634477ea4"
+  },
+  "productionRuntimeIdentity": {
+    "qualifiedRuntimeSource": "938448b9ddeed9edf689949e1577610b3e8823be",
+    "correctedOracleSource": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+    "changedFiles": [
+      "docs/benchmarks/v3-owned-cbor-pinned-967-qualification.json",
+      "docs/benchmarks/wamp-json-event-assertion-oracle-repair.json",
+      "docs/benchmarks/wamp-native-tls-json-938448-qualification.json",
+      "docs/benchmarks/wamp-simd-utf8-7763-rejected.json",
+      "docs/benchmarks/wamp-tls-json-938448-profile-ktls-qualification.json",
+      "docs/exec-plans/2026-11-19-wamp-mutation-diagnostics.md",
+      "docs/project_state.md",
+      "native/transport/ct_core/src/wamp/json_text_tests.rs"
+    ],
+    "onlyNativeChangeIsCfgTestModule": true,
+    "productionCodeDependenciesPoliciesAndWorkloadsByteIdentical": true,
+    "nativeReleaseBinariesBefore": {
+      "native/transport/target/release/libct_ffi.dylib": "8738e583a89a4bf73bad2b5b72889c80ed13eb8a2be1cb572c4c246beb910ac6",
+      "native/transport/target/legacy-message-handles-test/release/libct_ffi.dylib": "703f461292d55063ca0ac6ddf033af68947a8c3e41087e26c6c9fb7f1b01db2a",
+      "native/transport/target/ffi-test/release/libct_ffi.dylib": "4e6e4d5a98286c242a7a6bc3ffe17671a400d4e0210d8eabbedaf69bed113115"
+    },
+    "binaryEqualityAfterVerificationPending": false,
+    "localReleaseBinaryHashesAfter": {
+      "native/transport/target/release/libct_ffi.dylib": "8738e583a89a4bf73bad2b5b72889c80ed13eb8a2be1cb572c4c246beb910ac6",
+      "native/transport/target/legacy-message-handles-test/release/libct_ffi.dylib": "703f461292d55063ca0ac6ddf033af68947a8c3e41087e26c6c9fb7f1b01db2a",
+      "native/transport/target/ffi-test/release/libct_ffi.dylib": "4e6e4d5a98286c242a7a6bc3ffe17671a400d4e0210d8eabbedaf69bed113115"
+    },
+    "allCapturedLocalReleaseBinariesByteIdentical": true,
+    "correctedSameRunLinuxNativeArtifact": {
+      "source": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+      "librarySha256": "e7b1656dc901f9d77a86ae48fa6941d719658e0011f8ce902526f3dea246b1e0",
+      "nativeSourceCount": 967,
+      "allCurrentSourcePinsVerified": true,
+      "byteIdenticalToQualifiedRuntime": true
+    },
+    "correctedSameRunArmNativeArtifact": {
+      "branchSource": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+      "actualCiMergeCommit": "141e906dd3d590a4518f6788339d6cddc93d94bc",
+      "artifactId": 15893256127,
+      "librarySha256": "fd93136647bfd107a1dd3f02efce9f52eb58437741d935aa42375cb0a87bd407",
+      "nativeSourceCount": 967,
+      "allCurrentSourcePinsVerified": true,
+      "byteIdenticalToExactV3QualifiedRuntime": true
+    }
+  },
+  "frozenVerification": {
+    "head": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+    "startedAtUtc": "2026-12-04T21:05:55.708066+00:00",
+    "command": [
+      "bin/verify"
+    ],
+    "fileCount": 3229,
+    "cleanBefore": true,
+    "completedAtUtc": "2026-12-04T21:31:04.277678+00:00",
+    "exitCode": 0,
+    "changedFiles": [],
+    "sourceFrozen": true,
+    "headUnchanged": true,
+    "cleanAfter": true,
+    "passed": true
+  },
+  "freshHostedChecks": {
+    "actualSource": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+    "ciRun": 47428549575,
+    "fullMutationRun": 47428534428,
+    "publicationRun": 47428549720,
+    "objectboxRun": 47428549596,
+    "fullCiAndMutationQualificationPending": true
+  },
+  "secondOriginalFailure": {
+    "job": 145318747120,
+    "mutant": "ct_core/src/wamp.rs:2150:5: replace json_u64 -> Result<u64, ParseError> with Ok(0)",
+    "sameNonAssertionAllocationFailure": true
+  },
+  "finalHostedMutationQualification": {
+    "actualSource": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+    "run": 47428534428,
+    "url": "https://github.com/konsultaner/connectanum-dart/actions/runs/47428534428",
+    "conclusion": "success",
+    "successfulChecks": 101,
+    "failedChecks": 0,
+    "strictFinalReportsAudited": 12,
+    "strictNativeBatchesAudited": 24,
+    "independentDartCandidates": 5040,
+    "independentNativeCandidatesAcrossTwoHosts": 916,
+    "allOriginalInventoriesOperatorsThresholdsAndAssertionEvidencePreserved": true,
+    "scope": "Confirms the original WAMP oracle and configured Mutation targets on actual 05aac166. Does not relabel this run as the later CBOR/MQTT memory candidate.",
+    "finalArtifacts": [
+      {
+        "artifact": "mutations-mcp-cli-native-complete",
+        "artifactId": 15905007815,
+        "digest": "sha256:dda6dfacad92f1731036f84843bdf41d41b91312d515ad5fff2e92f88a8b62e4",
+        "target": "mcp-cli-native",
+        "generated": 1162
+      },
+      {
+        "artifact": "mutations-core-e2ee-web-complete",
+        "artifactId": 15904932626,
+        "digest": "sha256:b5a542cf849c344ec586a1639fc74d97f84d59e1fdde4babbc18c7c3a5716647",
+        "target": "core-e2ee-web",
+        "generated": 313
+      },
+      {
+        "artifact": "mutations-core-msgpack-web-complete",
+        "artifactId": 15904683386,
+        "digest": "sha256:3bf24abc7d0753605ad25c675441a1904128fddf26a04bc26df2e02c2acacd93",
+        "target": "core-msgpack-web",
+        "generated": 204
+      },
+      {
+        "artifact": "mutations-core-wamp-ubuntu-latest-complete",
+        "artifactId": 15904560171,
+        "digest": "sha256:74de2607d0169f8a6d292e9f36789fff5975277c760423a966d7ea9490a7d0f0",
+        "target": "core-wamp",
+        "generated": 366
+      },
+      {
+        "artifact": "mutations-mcp-complete",
+        "artifactId": 15904364658,
+        "digest": "sha256:66a5a921378ba192c8656a3797c506626255054592057965393de4f4a13ab2d8",
+        "target": "mcp",
+        "generated": 2263
+      },
+      {
+        "artifact": "mutations-core-rawsocket-ubuntu-latest-complete",
+        "artifactId": 15903336792,
+        "digest": "sha256:f3c13aa0451354c82b4f97e5a24df3fde62ea5366363ac930859f60a01fbee17",
+        "target": "core-rawsocket",
+        "generated": 92
+      },
+      {
+        "artifact": "mutations-core-wamp-macos-15-intel-complete",
+        "artifactId": 15901766153,
+        "digest": "sha256:3a487372a69786388e0f34ca15e7bcd1730b5ac5c820ac4e53014b3e6b2744fc",
+        "target": "core-wamp",
+        "generated": 366
+      },
+      {
+        "artifact": "mutations-core-rawsocket-macos-15-intel-complete",
+        "artifactId": 15901642128,
+        "digest": "sha256:dc283b58ee8e038afae89d3e710515086e782b73c62036a47eac29ffebfb2a5e",
+        "target": "core-rawsocket",
+        "generated": 92
+      },
+      {
+        "artifact": "mutations-core-base64-web",
+        "artifactId": 15896281262,
+        "digest": "sha256:1511ef3c59ec7c883308ce3bc32e4067f0b0253b0b8b91a006cca0afc5b529dd",
+        "target": "core-base64-web",
+        "generated": 269
+      },
+      {
+        "artifact": "mutations-core-lazy-web",
+        "artifactId": 15896259788,
+        "digest": "sha256:e926d0972e9c413508874a71a8a44534eb9d37e14c83679bccb8541cc03636c8",
+        "target": "core-lazy-web",
+        "generated": 356
+      },
+      {
+        "artifact": "mutations-core-msgpack-vm",
+        "artifactId": 15895775630,
+        "digest": "sha256:6dad880ac4ab3224f98d2c5c32cdfb0874bb0c490dea228068073ccbca965987",
+        "target": "core-msgpack-vm",
+        "generated": 204
+      },
+      {
+        "artifact": "mutations-core-base64-vm",
+        "artifactId": 15893505426,
+        "digest": "sha256:ddd6e8334a26f53e162aed60075550e2e4bc92d08fb05c135bf4ecaf19fa8ecd",
+        "target": "core-base64-vm",
+        "generated": 269
+      }
+    ]
+  }
+}

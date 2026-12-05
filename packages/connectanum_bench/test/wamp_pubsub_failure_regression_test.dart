@@ -43,8 +43,15 @@ void main() {
             final run = fixture.run();
             await fixture.publisher.publishStarted.future;
             if (ackFirst) fixture.publisher.ack.complete();
-            fixture.subscribers[0].emit({'worker': 'invalid', 'iteration': 0});
-            fixture.subscribers[1].emit({'worker': 99, 'iteration': 0});
+            final invalid = fixture.subscribers[0].emit({
+              'worker': 'invalid',
+              'iteration': 0,
+            });
+            final foreign = fixture.subscribers[1].emit({
+              'worker': 99,
+              'iteration': 0,
+            });
+            expect(fixture.releasedPayloadIdentities, [foreign]);
             await Future<void>.delayed(Duration.zero);
             final settledOnUnrelated = run.isCompleted;
             final Object zero = switch (representation) {
@@ -52,10 +59,16 @@ void main() {
               'string' => '0',
               _ => 0,
             };
-            fixture.subscribers[0].emit({'worker': zero, 'iteration': zero});
+            final first = fixture.subscribers[0].emit({
+              'worker': zero,
+              'iteration': zero,
+            });
             await Future<void>.delayed(Duration.zero);
             final settledOnFirstPeer = run.isCompleted;
-            fixture.subscribers[1].emit({'worker': zero, 'iteration': zero});
+            final second = fixture.subscribers[1].emit({
+              'worker': zero,
+              'iteration': zero,
+            });
             await Future<void>.delayed(Duration.zero);
             final settledAfterPeers = run.isCompleted;
             if (!ackFirst) fixture.publisher.ack.complete();
@@ -66,6 +79,10 @@ void main() {
               unrelated: settledOnUnrelated,
               firstPeer: settledOnFirstPeer,
               allPeers: settledAfterPeers,
+              invalid: invalid,
+              foreign: foreign,
+              first: first,
+              second: second,
             );
           });
           expect(result.unhandled, isEmpty);
@@ -79,7 +96,17 @@ void main() {
           expect(samples.single.iteration, 0);
           expect(samples.single.requestBytes, 32);
           expect(samples.single.responseBytes, 64);
-          expect(result.fixture.releasedPayloads, 2);
+          expect(result.fixture.releasedPayloads, 3);
+          expect(result.fixture.releasedPayloadIdentities, [
+            result.foreign,
+            result.first,
+            result.second,
+          ]);
+          expect(
+            result.fixture.releasedPayloadIdentities,
+            isNot(contains(result.invalid)),
+          );
+          _expectUniqueReleases(result.fixture);
           expect(result.fixture.publisher.closeCount, 1);
           expect(result.fixture.publisher.publishedTopic, 'bench.events');
           expect(result.fixture.publisher.publishOptions!.acknowledge, isTrue);
@@ -207,6 +234,19 @@ void _expectCleaned(_Fixture fixture, {int expectedReleases = 0}) {
     expect(subscriber.cancelCount, 1);
   }
   expect(fixture.releasedPayloads, expectedReleases);
+  _expectUniqueReleases(fixture);
+}
+
+void _expectUniqueReleases(_Fixture fixture) {
+  for (final payload in fixture.releasedPayloadIdentities) {
+    expect(
+      fixture.releasedPayloadIdentities.where(
+        (other) => identical(other, payload),
+      ),
+      hasLength(1),
+      reason: 'release each delivery exactly once',
+    );
+  }
 }
 
 Future<T> _capture<T>(Future<T> Function(List<Object>) body) {
@@ -233,6 +273,7 @@ class _Fixture {
   StackTrace? stack;
   List<WampSample>? samples;
   var releasedPayloads = 0;
+  final releasedPayloadIdentities = <wamp.LazyMessagePayload>[];
 
   Completer<void> run() {
     final completed = Completer<void>();
@@ -240,7 +281,8 @@ class _Fixture {
     final runner = WampWorkloadRunner(
       sessionFactory: (_) async =>
           opened++ == 0 ? publisher : subscribers[opened - 2],
-      releaseMessagePayload: (_) {
+      releaseMessagePayload: (payload) {
+        releasedPayloadIdentities.add(payload);
         releasedPayloads += 1;
         return true;
       },
@@ -284,15 +326,15 @@ class _Session implements WampSession {
   String? publishedTopic;
   wamp.PublishOptions? publishOptions;
 
-  void emit(Map<String, Object?> metadata) {
-    _onEvent!(
-      wamp.Event(
-        2,
-        3,
-        wamp.EventDetails(),
-        argumentsKeywords: metadata,
-      ).toLazyEventPayload(),
-    );
+  wamp.LazyMessagePayload emit(Map<String, Object?> metadata) {
+    final event = wamp.Event(
+      2,
+      3,
+      wamp.EventDetails(),
+      argumentsKeywords: metadata,
+    ).toLazyEventPayload();
+    _onEvent!(event);
+    return event.payload;
   }
 
   @override

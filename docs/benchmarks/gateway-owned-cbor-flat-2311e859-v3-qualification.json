@@ -1,0 +1,312 @@
+{
+  "status": "complete_all_nine_workflow_checks_and_original_numeric_rules_passed",
+  "actualWorkflowRun": 47455516027,
+  "actualWorkflowSource": "7714d9b36b833c3a242c5846cc74c726bb6a8bba",
+  "actualRuntimeSource": "2311e859b9d89305073c971b391dd3626aa0dd98",
+  "registeredTestSourceRuntimeEquivalent": "335fcc9f67712a1b82c9a809f8227bcbfac623f7",
+  "runtimeEquivalenceProof": "only shared mutation test registration and four support-file lists differ; all production and benchmark-policy bytes are identical",
+  "slots": 8,
+  "eligibleSlots": 1,
+  "excludedBeforeMetrics": 7,
+  "numericSelectionUsed": false,
+  "normalRows": 60,
+  "retentionRows": 20,
+  "originalNumericChecks": 156,
+  "allRawSummariesRecomputedExactly": true,
+  "brokerPeakRssBytes": 71434240,
+  "originalBrokerPeakRssCapBytes": 95420416,
+  "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+  "dartLockSha256": "a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35",
+  "nativeLibrarySha256": "fd93136647bfd107a1dd3f02efce9f52eb58437741d935aa42375cb0a87bd407",
+  "allNativeInputHashesVerified": 967,
+  "allOriginalRulesPassed": true,
+  "previousFourSlotRequest": {
+    "run": 47455269261,
+    "allExcludedBeforeMetrics": true,
+    "numericSamples": 0,
+    "allFourAdmissionsPreserved": true
+  },
+  "sourceScope": "This numerically qualifies the actual 2311e859 runtime on exact V3 hardware. It does not claim C2 frozen verify passed; C2 failed the separate complete-test-registry contract, repaired by 335fcc9f. Final frozen verify, N2 qualification, complete CI and fresh Mutation remain open.",
+  "successfulWorkflowChecks": 9,
+  "failedWorkflowChecks": 0,
+  "allHardwareAdmissionsAndAggregateArtifactsPreserved": true,
+  "sameSourceCanonicalGatewayCi": {
+    "run": 47455754522,
+    "branchHead": "2311e859b9d89305073c971b391dd3626aa0dd98",
+    "actualCheckout": "e62cab0f6d262f1954e4f4ee6764193ec634f273",
+    "complete": true,
+    "allPassed": true,
+    "profiles": 32,
+    "overloadProfiles": 2,
+    "originalNumericChecks": 2148,
+    "allOriginalNumericAndWorkloadPoliciesUnchanged": true,
+    "allRawRowsAndSummariesIndependentlyRecomputed": true,
+    "artifacts": [
+      {
+        "shard": 0,
+        "artifactId": 15906977659,
+        "artifactSha256": "sha256:a39ce9a9d7feaa4390c9f8574aeffe0cd5730631cc5c897d91bbed6fa1c8fddc",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "passed": true
+      },
+      {
+        "shard": 1,
+        "artifactId": 15909765821,
+        "artifactSha256": "sha256:10dcedf9c639d385b1b5bf2f2d8e1e447eb74cbe7da6b80e7ea092c728815164",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "passed": true
+      },
+      {
+        "shard": 2,
+        "artifactId": 15907692616,
+        "artifactSha256": "sha256:a91ed88ffe4e7fa45ee2c0281b5dbb2e99ecf60a82867d6370e90838e9d9df48",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "passed": true
+      },
+      {
+        "shard": 3,
+        "artifactId": 15910040898,
+        "artifactSha256": "sha256:f38d70378f51d2855309ee564ef254c17855eb005219abb58d0c223598c03d3e",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "passed": true
+      },
+      {
+        "shard": 4,
+        "artifactId": 15908445854,
+        "artifactSha256": "sha256:29b9e9358f602d1bced8fbc261c30f2de50ca39cf9756d82846488cacb3736ec",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "passed": true
+      },
+      {
+        "shard": 5,
+        "artifactId": 15908755148,
+        "artifactSha256": "sha256:4d19c9c854ddae28c8d6b7fea995c4f443133b61a73e37281d56094b642776bb",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "passed": true
+      },
+      {
+        "shard": 6,
+        "artifactId": 15908693121,
+        "artifactSha256": "sha256:32a36e050e9c0557e1bba008670340daac7432a9729f25bb28a0ba72283bbf24",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "passed": true
+      },
+      {
+        "shard": 7,
+        "artifactId": 15909425496,
+        "artifactSha256": "sha256:d0c1f11a099660b5915d67f5e282f6e87d656774e0f64086c9e2bbf851a8482f",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "passed": true
+      },
+      {
+        "shard": 8,
+        "artifactId": 15909482583,
+        "artifactSha256": "sha256:d2999acf2b0311b9c53bf3d4ba3d51e8c3cbbaf6900d95839954bba17b3d7245",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "passed": true
+      },
+      {
+        "shard": 9,
+        "artifactId": 15907201625,
+        "artifactSha256": "sha256:97ad9d998e8290810e58f506d55a2358f0747256c1a1de92a7c6d515959877d0",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "passed": true
+      },
+      {
+        "shard": 10,
+        "artifactId": 15909841636,
+        "artifactSha256": "sha256:599520f876a451ba042984abc48f979ccb8593abb3afc4ee078bc23545ab8a7b",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "passed": true
+      },
+      {
+        "shard": 11,
+        "artifactId": 15908752944,
+        "artifactSha256": "sha256:76916cab90fbfde8d90e6a293f219f37ef9ec774191f45d8b357319f309a4451",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "passed": true
+      },
+      {
+        "shard": 12,
+        "artifactId": 15909645516,
+        "artifactSha256": "sha256:f50a1a7597e35bad288b71f69d4099ed69eb6a2e7806161d3d71478c22498139",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "passed": true
+      },
+      {
+        "shard": 13,
+        "artifactId": 15908540607,
+        "artifactSha256": "sha256:69d01bca72b85646a8478c8e9a7c63e2f37d1f1359d530e3e955572e24bb915e",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "passed": true
+      },
+      {
+        "shard": 14,
+        "artifactId": 15909210681,
+        "artifactSha256": "sha256:ba054fc66dade20f053120987bf8dfabe7dbd886ea0b636824f215c6690c3db3",
+        "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+        "passed": true
+      },
+      {
+        "shard": 15,
+        "artifactId": 15907694229,
+        "artifactSha256": "sha256:df52d0085c643502748848a1087123208b319ec59f1a6e970d6827b2d8b739e6",
+        "hardwareSignature": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+        "passed": true
+      }
+    ],
+    "scope": "Gateway-only pass at2311e859/e62 merge; known native MQTT64KiB QoS0 failure remains. Does not qualify later heap runtime."
+  },
+  "originalN2Abba": {
+    "run": 47455350804,
+    "actualProbeSource": "9e1d6f2c48ed2132ab6d41660935d69f0e9e3df6",
+    "actualCandidateSource": "2311e859b9d89305073c971b391dd3626aa0dd98",
+    "artifactId": 15911500211,
+    "artifactDigest": "sha256:d71f07e15d1da999179aff5ab3e1c2093388485f9e13d9d232bcd906e229579a",
+    "allFourRoundsIndependentlyRecomputed": true,
+    "bothCandidateRoundsPassed": true,
+    "allOriginalPoliciesAndControlsUnchanged": true,
+    "noNumericSelectionUsed": true,
+    "aggregateWorkflowStatus": "success",
+    "rounds": [
+      {
+        "label": "A0",
+        "actualSource": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+        "allNumericRulesPassed": true,
+        "allTrackedInputHashesVerified": 3228,
+        "normalRows": 120,
+        "retentionRows": 40,
+        "targets": [
+          {
+            "profile": "wss-3.1.1-cbor-65536-4-16",
+            "direction": "wamp_to_mqtt",
+            "originalBrokerMemory": {
+              "cpu_seconds_per_million_messages": 268.5,
+              "warm_rss_bytes": 80334848,
+              "peak_rss_bytes": 94035968,
+              "drained_rss_bytes": 64999424,
+              "retained_bytes": 17780736
+            },
+            "passed": true
+          },
+          {
+            "profile": "tls-3.1.1-json-65536-4-16",
+            "direction": "mqtt_to_wamp",
+            "originalBrokerMemory": {
+              "cpu_seconds_per_million_messages": 360.2,
+              "warm_rss_bytes": 44429312,
+              "peak_rss_bytes": 49328128,
+              "drained_rss_bytes": 43245568,
+              "retained_bytes": 0
+            },
+            "passed": true
+          }
+        ]
+      },
+      {
+        "label": "B1",
+        "actualSource": "2311e859b9d89305073c971b391dd3626aa0dd98",
+        "allNumericRulesPassed": true,
+        "allTrackedInputHashesVerified": 3230,
+        "normalRows": 120,
+        "retentionRows": 40,
+        "targets": [
+          {
+            "profile": "wss-3.1.1-cbor-65536-4-16",
+            "direction": "wamp_to_mqtt",
+            "originalBrokerMemory": {
+              "cpu_seconds_per_million_messages": 281.8,
+              "warm_rss_bytes": 55107584,
+              "peak_rss_bytes": 74588160,
+              "drained_rss_bytes": 57040896,
+              "retained_bytes": 0
+            },
+            "passed": true
+          },
+          {
+            "profile": "tls-3.1.1-json-65536-4-16",
+            "direction": "mqtt_to_wamp",
+            "originalBrokerMemory": {
+              "cpu_seconds_per_million_messages": 378.6,
+              "warm_rss_bytes": 48979968,
+              "peak_rss_bytes": 60084224,
+              "drained_rss_bytes": 49668096,
+              "retained_bytes": 0
+            },
+            "passed": true
+          }
+        ]
+      },
+      {
+        "label": "B2",
+        "actualSource": "2311e859b9d89305073c971b391dd3626aa0dd98",
+        "allNumericRulesPassed": true,
+        "allTrackedInputHashesVerified": 3230,
+        "normalRows": 120,
+        "retentionRows": 40,
+        "targets": [
+          {
+            "profile": "wss-3.1.1-cbor-65536-4-16",
+            "direction": "wamp_to_mqtt",
+            "originalBrokerMemory": {
+              "cpu_seconds_per_million_messages": 276.50000000000006,
+              "warm_rss_bytes": 60170240,
+              "peak_rss_bytes": 76996608,
+              "drained_rss_bytes": 56045568,
+              "retained_bytes": 0
+            },
+            "passed": true
+          },
+          {
+            "profile": "tls-3.1.1-json-65536-4-16",
+            "direction": "mqtt_to_wamp",
+            "originalBrokerMemory": {
+              "cpu_seconds_per_million_messages": 374.1,
+              "warm_rss_bytes": 49414144,
+              "peak_rss_bytes": 61018112,
+              "drained_rss_bytes": 50651136,
+              "retained_bytes": 1363968
+            },
+            "passed": true
+          }
+        ]
+      },
+      {
+        "label": "A3",
+        "actualSource": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+        "allNumericRulesPassed": true,
+        "allTrackedInputHashesVerified": 3228,
+        "normalRows": 120,
+        "retentionRows": 40,
+        "targets": [
+          {
+            "profile": "wss-3.1.1-cbor-65536-4-16",
+            "direction": "wamp_to_mqtt",
+            "originalBrokerMemory": {
+              "cpu_seconds_per_million_messages": 264.8,
+              "warm_rss_bytes": 82518016,
+              "peak_rss_bytes": 94003200,
+              "drained_rss_bytes": 65781760,
+              "retained_bytes": 19251200
+            },
+            "passed": true
+          },
+          {
+            "profile": "tls-3.1.1-json-65536-4-16",
+            "direction": "mqtt_to_wamp",
+            "originalBrokerMemory": {
+              "cpu_seconds_per_million_messages": 355.9,
+              "warm_rss_bytes": 43618304,
+              "peak_rss_bytes": 49082368,
+              "drained_rss_bytes": 40390656,
+              "retained_bytes": 0
+            },
+            "passed": true
+          }
+        ]
+      }
+    ],
+    "scope": "Candidate2311e859 qualifies original N2 memory cases; all A and B rounds pass this campaign. Earlier failed baseline measurements remain retained. Does not waive same-source QoS0 failure or qualify later heap runtime.",
+    "workflowSuccessfulJobs": 2
+  }
+}

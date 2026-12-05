@@ -1,0 +1,76 @@
+{
+  "run": 47389175658,
+  "actualPrivateWorkflowSource": "5d12e606904d4c59a87018a1c7ab7890ac9fe696",
+  "equivalentProductionRuntimeSource": "37ec7f4f7c3c2b8518dc170bcf332635fdeea0c5",
+  "hardwareSlots": 4,
+  "admittedSlots": [
+    {
+      "shard": 7,
+      "artifactId": 15870694463,
+      "artifactSha256": "sha256:34ff3841ba3d492d5e1b99ee09f877bceeffa729e18c35bac99e51e1cb6e3197",
+      "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+      "profiles": [
+        "tls-5-cbor-1024-4-1",
+        "wss-3.1.1-cbor-65536-4-16"
+      ],
+      "overloadProfiles": [],
+      "normalRows": 60,
+      "retentionRows": 20,
+      "overloadRows": 0,
+      "overloadRetentionRows": 0,
+      "numericChecks": 156,
+      "summaryRecomputedExactly": true,
+      "rawSha256": {
+        "tls-5-cbor-1024-4-1/mqtt_to_mqtt/raw.jsonl": "81ed47b250badfaf0dd6508cc3804516f7c1486b4c3d4f715fb39037dd751c20",
+        "tls-5-cbor-1024-4-1/wamp_to_wamp/raw.jsonl": "ae72ae22f6fd2db44900f164466e99d53f79d2850e964892ed5224100233f5a6",
+        "tls-5-cbor-1024-4-1/wamp_to_wamp_ack/raw.jsonl": "1fae5912d779fbc78da4d1f1639216b507fee3c899e0d5d2a41b6e6851de84b7",
+        "tls-5-cbor-1024-4-1/mqtt_to_wamp/raw.jsonl": "f77b6b724246a02f4f63ae496ab0516ee013826eb041a2f5952348ce59a12fc9",
+        "tls-5-cbor-1024-4-1/wamp_to_mqtt/raw.jsonl": "81c7a33ebb76c5813a08ffba150d17b9e60a0b76239e61b01650961b434339e5",
+        "tls-5-cbor-1024-4-1/mosquitto/raw.jsonl": "0a312038dbfe7feac292f9a5875cdfc5b0f0565fea52544d6775ab5560b73a25",
+        "wss-3.1.1-cbor-65536-4-16/mqtt_to_mqtt/raw.jsonl": "e149864a920b38ad9fc69251a6f48ea7ccba3352269083e5a99a51aa6470fd5d",
+        "wss-3.1.1-cbor-65536-4-16/wamp_to_wamp/raw.jsonl": "3dd4248553b9b95b1116b1d019436bf62a2c9f7b926acb4855aba45a9ad85cfd",
+        "wss-3.1.1-cbor-65536-4-16/wamp_to_wamp_ack/raw.jsonl": "68fd867b527323567e839c3dd74b022f8b1809e65c371c44d5a9014269c428a0",
+        "wss-3.1.1-cbor-65536-4-16/mqtt_to_wamp/raw.jsonl": "e50fcab7a217b3cc6506151b61770cfc3fd328b8e6fc410279af6f07b0050ec8",
+        "wss-3.1.1-cbor-65536-4-16/wamp_to_mqtt/raw.jsonl": "6ba77638b7b433e95af4c112b241339586460b397e3c2fd3486ac2d427348182",
+        "wss-3.1.1-cbor-65536-4-16/mosquitto/raw.jsonl": "158cb3724370b9861445ed7baecf55e72715cb533a93f40fff651b363ec2bc9d",
+        "retention/tls-5-cbor-1024-4-1/mqtt_to_wamp/raw.jsonl": "608e715e6cb2d81d7bd9ea81b14bbdf1e8aae66804f3bc61fe495d52054bd80f",
+        "retention/tls-5-cbor-1024-4-1/wamp_to_mqtt/raw.jsonl": "3308389f233b1b97e9937cf9257c936149a483a54878d1f3f7fc8d3cc8949fd8",
+        "retention/wss-3.1.1-cbor-65536-4-16/mqtt_to_wamp/raw.jsonl": "a4cf878d59658ec2449ec1e8252b57c8efae5e51882ca6f69c8c79fe180924eb",
+        "retention/wss-3.1.1-cbor-65536-4-16/wamp_to_mqtt/raw.jsonl": "c3dbf5b5085e1c35a7136ab52eb8a54fcb0ceea27a1876b321d3de817d3bb97a"
+      },
+      "summarySha256": "2ea6e302069160d5325bcb813decada5ccaf738e994a122ace8d8a6c860ad690",
+      "workerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+      "retentionWorkerSha256": "9ab6c65e349d0e8050f5f0237e7b161d4ca491f767fd59e6697510a26bf92375",
+      "failures": [],
+      "passed": true,
+      "slot": "v3-owned-cbor-slot-3",
+      "localWorkflowOnlyDifferenceFromActualQualifiedBase": [
+        ".github/workflows/objectbox-adapter.yml",
+        ".gitignore"
+      ],
+      "allRuntimeAndPolicyInputHashesVerified": 2534,
+      "actualNativeGraphAndLibraryMatchesFreshCI": true,
+      "dartDependencyGraphMatchesFrozenVerification": false,
+      "differentDartPackages": [
+        "cbor",
+        "cli_util",
+        "coverage",
+        "shelf_packages_handler",
+        "shelf_static",
+        "unorm_dart"
+      ],
+      "actualDartLockSha256": "0341c29a4e5ab2ae0254c5a45e5b58f3ce2561f8986400a1329f7c96c1f100ec",
+      "originalTargetBrokerMemory": {
+        "cpu_seconds_per_million_messages": 174.40000000000003,
+        "warm_rss_bytes": 78352384,
+        "peak_rss_bytes": 94236672,
+        "drained_rss_bytes": 69558272,
+        "retained_bytes": 29655040
+      }
+    }
+  ],
+  "noNumericSelectionUsed": true,
+  "allOriginalPoliciesAndControlsUnchanged": true,
+  "allSelectedV3SlotsPassed": true,
+  "qualifiesPinnedDartGraph": false
+}

@@ -1,0 +1,83 @@
+{
+  "status": "genuine_original_large_payload_qos0_numeric_failure",
+  "run": 47455754522,
+  "job": 145468661211,
+  "branchHead": "2311e859b9d89305073c971b391dd3626aa0dd98",
+  "actualCheckout": "e62cab0f6d262f1954e4f4ee6764193ec634f273",
+  "runtimeEquivalentTestRegistryCommit": "335fcc9f67712a1b82c9a809f8227bcbfac623f7",
+  "artifactId": 15905835637,
+  "artifactDigest": "sha256:76ea010e279f61e43a3dc5ab6b92b5f5f6bcb7ad61a44b96fa89839b8caac7bd",
+  "all20ProfilesRawRecomputed": true,
+  "matchedRows": 192,
+  "allOriginalBudgetBytesUnchanged": true,
+  "failedProfile": {
+    "profile": "mqtt5-tcp-qos0-one-subscriber-65536B-window32",
+    "rows": 10,
+    "passed": false,
+    "failedAxes": {
+      "throughput_ratio": {
+        "actual": 0.6008069405635067,
+        "unchangedLimit": 0.75
+      },
+      "broker_cpu_ratio": {
+        "actual": 6.411764705882353,
+        "unchangedLimit": 4.0
+      }
+    },
+    "rawSha256": "907d7050005c7bdc66348db2105e6899ed79a4d4eddd36a0f98fbb706d7b8300",
+    "summarySha256": "ad146e5dfbe9010e2af5f86211d1bde1a120aa3f9b669be5da918d7dd02326c4",
+    "originalBudgetFiles": [
+      "tool/mqtt_native_64k_sustained_benchmark_budget.json"
+    ]
+  },
+  "other19ProfilesPassed": true,
+  "brokerMode": "native-router",
+  "nativeLibrarySha256": "91702689f8c1c9fd19d5c1ce8a4fb4c91d6cef6e53aabb5f8100f57daeccd3d7",
+  "hardware": "Intel Xeon Platinum 8573C / x86_64 / 4 logical CPUs",
+  "diagnosticProfile": {
+    "artifact": "mqtt-native-profile",
+    "nativeHotspots": "page-fault and TLB/page-release work along receive decoder and output encoder",
+    "lostSamples": 0,
+    "samplerExitCode": -2,
+    "samplerSigintIsExpected": "profile_mqtt_native.py intentionally sends SIGINT after every checked load run completes; this is not early sampler failure",
+    "doesNotReplaceOriginalAcceptanceMeasurements": true
+  },
+  "candidate": "No C4 source change yet. Isolated candidate will use existing Rust heap-backed owner allocation for MQTT input/output buffers, keep mapped CBOR copies and legacy fallback, and must requalify all original performance and memory rules.",
+  "finalCiOutcome": {
+    "run": 47455754522,
+    "conclusion": "failure",
+    "jobCounts": {
+      "success": 52,
+      "failure": 3
+    },
+    "failures": [
+      {
+        "id": 145468661211,
+        "name": "MQTT QoS 0 interoperability and benchmark gate",
+        "conclusion": "failure",
+        "failedSteps": [
+          "Verify benchmark gate controls and matched delivery"
+        ]
+      },
+      {
+        "id": 145468661221,
+        "name": "Fast Checks",
+        "conclusion": "failure",
+        "failedSteps": [
+          "Format, analyze and verify tooling contracts"
+        ]
+      },
+      {
+        "id": 145505974323,
+        "name": "Full Verify",
+        "conclusion": "failure",
+        "failedSteps": [
+          "Require every validation lane to succeed"
+        ]
+      }
+    ],
+    "all16GatewayNumericShardsIndependentlyPass": true,
+    "aggregationFailureIsRetained": true,
+    "scope": "Registration failure fixed by335fcc9f; native MQTT64KiB performance repaired and separately measured on9968bd8f. This old failed run is not retried or relabeled."
+  }
+}

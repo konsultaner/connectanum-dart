@@ -1,0 +1,118 @@
+{
+  "qualifiedRuntimeHead": "150ba5e3bfc15c9f3c15cacbd2f5e04f8a8ae310",
+  "qualifiedRun": 47316856416,
+  "documentationHead": "2dbf98f294ad3d687823cc7ae0f761cd1242cf4f",
+  "documentationRun": 47341057294,
+  "documentationMergeTreeEqualsBranch": true,
+  "all965NativeSourceAndAllRecordedCompilerProfileFeatureInputsIdentical": true,
+  "lockWasIgnoredByGit": true,
+  "qualifiedCargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541",
+  "floatingCargoLockSha256": "ce1a7f487886d4c008be08b5fdc050011556658604e3594a84beb417f3ec47eb",
+  "qualifiedLibraries": {
+    "ci-native-ffi-test": "a790d64699e5b912dee4bc5b43dc787ab78d4d0917d2cc972aebcf2940b4f848",
+    "ci-gateway-native-arm64": "5557e814dc3359d8b649f010c3d5cf99a336b6762aa0e8e5f0efc735babd779c"
+  },
+  "floatingLibraries": {
+    "ci-native-ffi-test": "59d222b0a47a2e6bcbc158cf646f2b54146d69c1fbd4df566154c4080972ed34",
+    "ci-gateway-native-arm64": "48d9dd6b9ee66e61326c5be57414026a7a8089ac393125db3bc7c6b7260d0f74"
+  },
+  "packageCountBefore": 182,
+  "packageCountAfter": 182,
+  "changedPackages": [
+    {
+      "name": "cc",
+      "before": "1.12.0",
+      "after": "1.13.0",
+      "beforeChecksum": "95e45cf2980b2d467be49a9ed942c9179b701063a7ca3d037de7ee9bd67f8d66",
+      "afterChecksum": "53b4e5299ae8fd0d9e848f3efafd5b4feed729b8c731df9d62375cb1efdc3f4e"
+    },
+    {
+      "name": "find-msvc-tools",
+      "before": "0.1.16",
+      "after": "0.1.17",
+      "beforeChecksum": "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8",
+      "afterChecksum": "f35b0b9b788e7109a8eb0607f5c8a13495edee3ef8e246f60f0664a7cd25b277"
+    }
+  ],
+  "repair": "Track the exact Cargo.lock bytes from the already fully qualified build; no Cargo.toml, runtime source, compiler, mutant inventory, classifier or numeric/workload limit changes.",
+  "discovery": "Found by comparing actual build provenance before selecting any new numeric result.",
+  "pinnedWorkspaceCargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541",
+  "pinnedLockSourceArtifact": {
+    "id": 15832653735,
+    "run": 47316856416,
+    "name": "ci-native-ffi-test",
+    "zipSha256": "8af6b00236694b0f980aa7ba5ef3f87f86820207121b18934676412a7f398ed2"
+  },
+  "prechangeTestFast": {
+    "source": "2dbf98f294ad3d687823cc7ae0f761cd1242cf4f",
+    "command": [
+      "bin/test-fast"
+    ],
+    "exitCode": 0,
+    "logSha256": "4d57fef665861a81fe6828af47242da17d8f196c8fcce863bb20c766eed662e4"
+  },
+  "pinnedBuildVerification": {
+    "head": "c0ea796210ecb1aa3f86e2a4e59b6b0b2766b3ce",
+    "startedAtUtc": "2026-12-04T13:48:00.037559+00:00",
+    "command": [
+      "bin/verify"
+    ],
+    "fileCount": 3213,
+    "cleanBefore": true,
+    "completedAtUtc": "2026-12-04T14:11:49.766112+00:00",
+    "exitCode": 0,
+    "changedFiles": [],
+    "sourceFrozen": true,
+    "headUnchanged": true,
+    "cleanAfter": true,
+    "passed": true,
+    "realChromiumDart2WasmObserved": true,
+    "receiptSha256": "61f1692f28e9794f3a0becaf83e5cdadb1147f9baad0fc6b15a8e94ce9af5298",
+    "logSha256": "89a5850a1fe850705dbddc1c69ca79f5c80c2e9198cbc48630aa1c752ef617e5"
+  },
+  "normalizedNativeInputs": {
+    "pinnedSource": "c0ea796210ecb1aa3f86e2a4e59b6b0b2766b3ce",
+    "qualifiedRuntime": "150ba5e3bfc15c9f3c15cacbd2f5e04f8a8ae310",
+    "originalNativeSourceEntries": 965,
+    "currentTrackedNativeEntries": 966,
+    "onlyAdditionalTrackedNativeInput": "native/transport/Cargo.lock",
+    "additionalInputSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541",
+    "normalizedNativeSourceAndResolvedLockInputsExactlyMatchQualifiedBuild": true,
+    "meaning": "The resolved Cargo.lock was already captured as a separate actual build input; tracking adds the same bytes to sourceHashes as well. No old outcome is retagged."
+  },
+  "closingIntegrationChecks": [
+    "All 55 actual current CI jobs and all 58 PR checks must succeed.",
+    "Fresh actual x64/ARM manifests must bind the original 965 source entries plus this exact tracked lock, with the original compiler/profile/feature pins.",
+    "Fresh actual libraries and Cargo.lock must match the already-qualified digests; no floating or generic-launcher identity substitution."
+  ],
+  "actualPinnedCiNativeBuildVerification": {
+    "actualRun": 47352229819,
+    "actualHead": "2dcb90b15f609eed734f6cf759c6aa0354faf18f",
+    "qualifiedRun": 47316856416,
+    "records": {
+      "ci-native-ffi-test": {
+        "actualMerge": "87f4e4cf3882a4d242ecd57c1f5d9737f512e979",
+        "allOriginal965InputsAndExactResolvedLockMatch": true,
+        "currentTrackedNativeInputs": 966,
+        "compilerProfileFeatureAndActualLibraryLockDigestsExactlyMatchQualifiedBuild": true,
+        "librarySha256": "a790d64699e5b912dee4bc5b43dc787ab78d4d0917d2cc972aebcf2940b4f848",
+        "cargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541"
+      },
+      "ci-gateway-native-arm64": {
+        "actualMerge": "87f4e4cf3882a4d242ecd57c1f5d9737f512e979",
+        "allOriginal965InputsAndExactResolvedLockMatch": true,
+        "currentTrackedNativeInputs": 966,
+        "compilerProfileFeatureAndActualLibraryLockDigestsExactlyMatchQualifiedBuild": true,
+        "librarySha256": "5557e814dc3359d8b649f010c3d5cf99a336b6762aa0e8e5f0efc735babd779c",
+        "cargoLockSha256": "5371dede4aa23ae3a6962d9319f777b35ba10aabaa0c540afe54e9a82e6f3541"
+      }
+    },
+    "actualMergeTreeEqualsBranch": true,
+    "actualMergeCommit": "87f4e4cf3882a4d242ecd57c1f5d9737f512e979",
+    "actualMergeParents": [
+      "0a3d96e663363e8d1830baeb127cf4e33c6bbf41",
+      "2dcb90b15f609eed734f6cf759c6aa0354faf18f"
+    ],
+    "scope": "Build-only provenance verification. The contemporaneous overall workflow has a separate documentation lint failure; this does not claim workflow success."
+  }
+}

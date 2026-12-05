@@ -41,7 +41,7 @@ final class NativeByteSnapshot {
   final Uint8List bytes;
 }
 
-/// Snapshots mutable input once before routing it between internal isolates.
+/// Owns mutable copies and immutable snapshots for internal payload routing.
 final class NativeIsolateBytes {
   static final _known = Expando<bool>();
   static final _api = ffi.DynamicLibrary.process();
@@ -60,6 +60,15 @@ final class NativeIsolateBytes {
     final result = allocator._snapshot(bytes);
     _known[result] = true;
     return NativeByteSnapshot._(result);
+  }
+
+  /// Copies decoded binary arguments into independent, writable storage.
+  static Uint8List copyMutable(Uint8List source) {
+    final allocator = NativeMqttFrameBufferAllocator._snapshotAllocator;
+    if (source.length < 16 * 1024 || allocator == null) {
+      return Uint8List.fromList(source);
+    }
+    return allocator.allocate(source.length)..setAll(0, source);
   }
 
   static Uint8List materialize(NativeByteSnapshot snapshot) {
@@ -96,6 +105,9 @@ final class NativeMqttFrameBufferAllocator {
   late final bool supportsMappedBytes =
       _library.providesSymbol('ct_mapped_bytes_allocate') &&
       _library.providesSymbol('ct_mapped_bytes_finalizer');
+  late final bool _supportsHeapBytes =
+      supportsMappedBytes &&
+      _library.providesSymbol('ct_snapshot_bytes_allocate');
   late final _allocate = _library
       .lookupFunction<_AllocateNative, _AllocateDart>(
         'ct_mapped_bytes_allocate',
@@ -145,9 +157,11 @@ final class NativeMqttFrameBufferAllocator {
     }
   }
 
+  /// Owns IO buffers in native heap storage so repeated frames can reuse pages.
   Uint8List allocateHeap(int length) {
     RangeError.checkValueInInterval(length, 0, 0x7fffffff, 'length');
     if (length < 16 * 1024) return Uint8List(length);
+    if (_supportsHeapBytes) return _allocateOwned(length, _allocateSnapshot);
     final bytes = calloc<ffi.Uint8>(length);
     try {
       return bytes.asTypedList(length, finalizer: calloc.nativeFree);
@@ -157,13 +171,12 @@ final class NativeMqttFrameBufferAllocator {
     }
   }
 
-  Uint8List allocate(int length) {
-    RangeError.checkValueInInterval(length, 0, 0x7fffffff, 'length');
-    if (length < 16 * 1024 || !supportsMappedBytes) return allocateHeap(length);
+  // Both native allocators share the opaque owner and its finalizer contract.
+  Uint8List _allocateOwned(int length, _AllocateDart allocate) {
     final out = calloc<_MappedBytes>();
     var transferred = false;
     try {
-      final result = _allocate(length, out);
+      final result = allocate(length, out);
       if (result < 0) {
         throw StateError('Failed to allocate MQTT frame body: $result');
       }
@@ -178,5 +191,11 @@ final class NativeMqttFrameBufferAllocator {
       if (!transferred && out.ref.owner != ffi.nullptr) _release(out.ref.owner);
       calloc.free(out);
     }
+  }
+
+  Uint8List allocate(int length) {
+    RangeError.checkValueInInterval(length, 0, 0x7fffffff, 'length');
+    if (length < 16 * 1024 || !supportsMappedBytes) return allocateHeap(length);
+    return _allocateOwned(length, _allocate);
   }
 }

@@ -203,6 +203,8 @@ impl DeframerVecBuffer {
 
 #[cfg(feature = "std")]
 impl DeframerVecBuffer {
+    const READ_SIZE: usize = 4096;
+
     /// Read some bytes from `rd`, and add them to the buffer.
     pub(crate) fn read(&mut self, rd: &mut dyn io::Read, in_handshake: bool) -> io::Result<usize> {
         if let Err(err) = self.prepare_read(in_handshake) {
@@ -213,9 +215,27 @@ impl DeframerVecBuffer {
         // we get a message with a length field out of range here,
         // we do a zero length read.  That looks like an EOF to
         // the next layer up, which is fine.
-        let new_bytes = rd.read(&mut self.buf[self.used..])?;
+        let new_bytes = match rd.read(&mut self.buf[self.used..]) {
+            Ok(count) => count,
+            Err(error) => {
+                self.shrink_idle_buffer();
+                return Err(error);
+            }
+        };
         self.used += new_bytes;
+        if new_bytes == 0 {
+            self.shrink_idle_buffer();
+        }
         Ok(new_bytes)
+    }
+
+    // A pending/closed reader marks an idle connection. Retain the same small
+    // idle buffer without reallocating between records on an active connection.
+    fn shrink_idle_buffer(&mut self) {
+        if self.used == 0 && self.buf.len() > Self::READ_SIZE {
+            self.buf.resize(Self::READ_SIZE, 0);
+            self.buf.shrink_to(Self::READ_SIZE);
+        }
     }
 
     /// Resize the internal `buf` if necessary for reading more bytes.
@@ -224,8 +244,6 @@ impl DeframerVecBuffer {
         /// restrict that to 64KB to limit potential for denial-of-
         /// service.
         const MAX_HANDSHAKE_SIZE: u32 = 0xffff;
-
-        const READ_SIZE: usize = 4096;
 
         // We allow a maximum of 64k of buffered data for handshake messages only. Enforce this
         // by varying the maximum allowed buffer size here based on whether a prefix of a
@@ -246,12 +264,22 @@ impl DeframerVecBuffer {
         // If we can and need to increase the buffer size to allow a 4k read, do so. After
         // dealing with a large handshake message (exceeding `OutboundOpaqueMessage::MAX_WIRE_SIZE`),
         // make sure to reduce the buffer size again (large messages should be rare).
-        // Also, reduce the buffer size if there are neither full nor partial messages in it,
-        // which usually means that the other side suspended sending data.
-        let need_capacity = Ord::min(allow_max, self.used + READ_SIZE);
+        // Active application records may reuse this bounded allocation. Idle reads
+        // shrink it in `read()` after the underlying reader reports no progress.
+        // Once the initial read contains a partial application-data record,
+        // reserve its bounded remainder instead of growing in repeated 4k steps.
+        // This is only an allocation hint: record validation and both existing
+        // buffer limits remain unchanged, including joined handshake messages.
+        let record_hint = match self.buf.get(..5) {
+            Some([23, 3, 3, high, low]) if !is_joining_hs && self.used >= Self::READ_SIZE => {
+                usize::from(u16::from_be_bytes([*high, *low])).saturating_add(5)
+            }
+            _ => 0,
+        };
+        let need_capacity = Ord::min(allow_max, Ord::max(self.used + Self::READ_SIZE, record_hint));
         if need_capacity > self.buf.len() {
             self.buf.resize(need_capacity, 0);
-        } else if self.used == 0 || self.buf.len() > allow_max {
+        } else if self.buf.len() > allow_max {
             self.buf.resize(need_capacity, 0);
             self.buf.shrink_to(need_capacity);
         }
@@ -302,5 +330,114 @@ impl<'a> DeframerSliceBuffer<'a> {
 
     pub(crate) fn filled_mut(&mut self) -> &mut [u8] {
         &mut self.buf[self.discard..]
+    }
+}
+
+#[cfg(all(test, feature = "std"))]
+mod active_record_buffer_tests {
+    use alloc::{string::ToString, vec};
+    use super::*;
+    use std::io::{Cursor, ErrorKind, Read};
+
+    fn record() -> Vec<u8> {
+        let mut wire = vec![23, 3, 3, 0x40, 0];
+        wire.resize(16_384 + 5, 0x61);
+        wire
+    }
+
+    fn warm() -> DeframerVecBuffer {
+        let wire = record();
+        let mut source = Cursor::new(&wire);
+        let mut buffer = DeframerVecBuffer::default();
+        assert_eq!(buffer.read(&mut source, false).unwrap(), 4096);
+        assert_eq!(buffer.read(&mut source, false).unwrap(), wire.len() - 4096);
+        assert_eq!(buffer.filled(), wire);
+        buffer.discard(wire.len());
+        buffer
+    }
+
+    struct Failure(ErrorKind);
+    impl Read for Failure {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            Err(self.0.into())
+        }
+    }
+
+    #[test]
+    fn active_large_record_reuses_its_bounded_read_buffer() {
+        let mut buffer = warm();
+        let wire = record();
+        let mut source = Cursor::new(&wire);
+        assert_eq!(buffer.read(&mut source, false).unwrap(), wire.len());
+        assert_eq!(buffer.filled(), wire);
+        assert!(buffer.buf.len() <= MAX_WIRE_SIZE);
+    }
+
+    #[test]
+    fn idle_errors_and_eof_restore_the_initial_read_size() {
+        for kind in [
+            ErrorKind::WouldBlock,
+            ErrorKind::Interrupted,
+            ErrorKind::ConnectionReset,
+        ] {
+            let mut buffer = warm();
+            assert_eq!(
+                buffer.read(&mut Failure(kind), false).unwrap_err().kind(),
+                kind
+            );
+            assert_eq!(buffer.buf.len(), 4096);
+            assert_eq!(buffer.buf.capacity(), 4096);
+            assert!(buffer.filled().is_empty());
+            assert_eq!(
+                buffer.read(&mut Cursor::new(record()), false).unwrap(),
+                4096
+            );
+        }
+        let mut buffer = warm();
+        assert_eq!(buffer.read(&mut io::empty(), false).unwrap(), 0);
+        assert_eq!(buffer.buf.len(), 4096);
+        assert_eq!(buffer.buf.capacity(), 4096);
+    }
+
+    #[test]
+    fn pending_record_bytes_survive_would_block() {
+        let wire = record();
+        let mut buffer = DeframerVecBuffer::default();
+        assert_eq!(
+            buffer.read(&mut Cursor::new(&wire[..4096]), false).unwrap(),
+            4096
+        );
+        assert_eq!(
+            buffer
+                .read(&mut Failure(ErrorKind::WouldBlock), false)
+                .unwrap_err()
+                .kind(),
+            ErrorKind::WouldBlock
+        );
+        assert_eq!(buffer.filled(), &wire[..4096]);
+        assert_eq!(
+            buffer.read(&mut Cursor::new(&wire[4096..]), false).unwrap(),
+            wire.len() - 4096
+        );
+        assert_eq!(buffer.filled(), wire);
+        assert!(buffer.buf.len() <= MAX_WIRE_SIZE);
+    }
+
+    #[test]
+    fn joined_handshake_and_normal_read_limits_stay_unchanged() {
+        let mut buffer = DeframerVecBuffer::default();
+        buffer.extend(&vec![0; 65_534]);
+        assert_eq!(buffer.read(&mut Cursor::new([0]), true).unwrap(), 1);
+        assert_eq!(buffer.buf.len(), 65_535);
+        assert_eq!(
+            buffer
+                .read(&mut Cursor::new([0]), true)
+                .unwrap_err()
+                .to_string(),
+            "message buffer full"
+        );
+        buffer.discard(65_535);
+        buffer.prepare_read(false).unwrap();
+        assert_eq!(buffer.buf.len(), 4096);
     }
 }

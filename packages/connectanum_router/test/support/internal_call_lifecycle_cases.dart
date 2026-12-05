@@ -88,6 +88,76 @@ void _internalCallLifecycleCases() {
     }
 
     test(
+      'owned CBOR arguments survive reply and internal session close',
+      () async {
+        final fixture = _internalCloseFixture();
+        final caller = await fixture.binding.createInternalSession(
+          realmUri: 'realm1',
+        );
+        final callee = await fixture.binding.createInternalSession(
+          realmUri: 'realm1',
+        );
+        addTearDown(caller.close);
+        addTearDown(callee.close);
+        final expected = List.generate(65536, (i) => i % 251);
+        final argumentsBytes = Uint8List.fromList(
+          cbor.cborEncode(cbor.CborValue([Uint8List.fromList(expected)])),
+        );
+        final keywordsBytes = Uint8List.fromList(
+          cbor.cborEncode(
+            cbor.CborValue({
+              'nested': {'bytes': Uint8List.fromList(expected)},
+            }),
+          ),
+        );
+        late Uint8List invokedBody;
+        late Uint8List invokedKeyword;
+        final registered = await callee.register('app.owned_cbor');
+        registered.onInvoke((invocation) {
+          invokedBody = invocation.arguments!.single as Uint8List;
+          invokedKeyword =
+              (invocation.argumentsKeywords!['nested'] as Map)['bytes']
+                  as Uint8List;
+          expect(invokedBody, expected);
+          expect(invokedKeyword, expected);
+          invokedBody[0] = 249;
+          invokedKeyword[1] = 248;
+          invocation.respondWith(
+            arguments: invocation.arguments,
+            argumentsKeywords: invocation.argumentsKeywords,
+          );
+        });
+        final result = await caller
+            .callLazyPayload(
+              'app.owned_cbor',
+              payload: LazyMessagePayload.encoded(
+                encoding: LazyPayloadEncoding.cbor,
+                argumentsBytes: argumentsBytes,
+                argumentsKeywordsBytes: keywordsBytes,
+              ),
+            )
+            .first
+            .timeout(const Duration(seconds: 5));
+        await caller.close();
+        await callee.close();
+        argumentsBytes.fillRange(0, argumentsBytes.length, 0);
+        keywordsBytes.fillRange(0, keywordsBytes.length, 0);
+        expect(invokedBody, [...expected]..[0] = 249);
+        expect(invokedKeyword, [...expected]..[1] = 248);
+        final returned = result.arguments!.single as Uint8List;
+        final returnedKeyword =
+            (result.argumentsKeywords!['nested'] as Map)['bytes'] as Uint8List;
+        expect(returned, invokedBody);
+        expect(returnedKeyword, invokedKeyword);
+        returned[2] = 247;
+        returnedKeyword[3] = 246;
+        expect(invokedBody[2], expected[2]);
+        expect(invokedKeyword[3], expected[3]);
+        expect(fixture.errors, isEmpty);
+      },
+    );
+
+    test(
       'typed FlatBuffers internal call preserves buffer and PPT metadata',
       () async {
         final fixture = _internalCloseFixture();

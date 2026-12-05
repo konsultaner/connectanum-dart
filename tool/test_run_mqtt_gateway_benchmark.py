@@ -749,5 +749,88 @@ class GatewayControlTest(unittest.TestCase):
                 runpy.run_path(str(gate.ROOT/'tool/run_mqtt_gateway_benchmark.py'),run_name='__main__')
 
 
+class QualifiedCpuRegistryTest(unittest.TestCase):
+    def test_checked_in_arm_policy_matches_qualified_hardware_evidence(self):
+        budget = json.loads((gate.ROOT / 'tool/mqtt_gateway_arm64_benchmark_budgets.json').read_text())
+        evidence = json.loads((gate.ROOT / 'docs/benchmarks/mqtt-gateway-arm64-v3-3764-qualification.json').read_text())
+        wanted = budget['hardware']
+        selected = gate.profiles('release')
+        self.assertEqual(len(selected), 32)
+        self.assertEqual(wanted['qualified_cpu_signatures_sha256'], [evidence['hardwareSignature']])
+        self.assertTrue(evidence['allOriginalNumericNormalControlRetentionAndConfiguredOverloadChecksPass'])
+        host = dict(architecture='aarch64', logical_cpus=4, cpu_model='aarch64')
+        for signature in [wanted['cpu_signature_sha256'], *wanted['qualified_cpu_signatures_sha256']]:
+            gate.check_hardware(budget, dict(host, cpu_signature_sha256=signature), selected)
+        with self.assertRaisesRegex(ValueError, 'CPU signature'):
+            gate.check_hardware(budget, dict(host, cpu_signature_sha256='0' * 64), selected)
+
+    def fixture(self):
+        selected = gate.profiles('release')
+        wanted = dict(architecture='aarch64', logical_cpus=4,
+                      profile_cpu_models={p['id']: 'test CPU' for p in selected},
+                      cpu_signature_sha256='a' * 64,
+                      qualified_cpu_signatures_sha256=['b' * 64])
+        host = dict(architecture='aarch64', logical_cpus=4,
+                    cpu_model='test CPU', cpu_signature_sha256='b' * 64)
+        return selected, wanted, host
+
+    def test_explicitly_qualified_primary_and_additional_hosts(self):
+        selected, wanted, host = self.fixture()
+        for signature in ['a' * 64, 'b' * 64]:
+            with self.subTest(signature=signature):
+                gate.check_hardware(json.loads(json.dumps(dict(hardware=wanted))),
+                                    dict(host, cpu_signature_sha256=signature), selected)
+        wanted['qualified_cpu_signatures_sha256'] = []
+        gate.check_hardware(dict(hardware=wanted),
+                            dict(host, cpu_signature_sha256='a' * 64), selected)
+        with self.assertRaises(ValueError):
+            gate.check_hardware(dict(hardware=wanted), host, selected)
+
+    def test_qualified_signature_preserves_all_other_host_checks(self):
+        selected, wanted, host = self.fixture()
+        for field, value in [('architecture', 'x86_64'), ('logical_cpus', 2),
+                             ('cpu_model', 'other CPU'),
+                             ('cpu_signature_sha256', 'c' * 64),
+                             ('cpu_signature_sha256', 'B' * 64),
+                             ('cpu_signature_sha256', None)]:
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                gate.check_hardware(dict(hardware=wanted),
+                                    dict(host, **{field: value}), selected)
+        bad = copy.deepcopy(wanted)
+        bad['profile_cpu_models'][selected[1]['id']] = 'second CPU'
+        gate.check_hardware(dict(hardware=bad), host, selected[:1])
+        with self.assertRaises(ValueError):
+            gate.check_hardware(dict(hardware=bad), host, selected[1:2])
+
+    def test_malformed_qualification_registry_fails_closed(self):
+        selected, wanted, host = self.fixture()
+        primary_host = dict(host, cpu_signature_sha256='a' * 64)
+        for registry in [None, {}, 'b' * 64, True, [None], [123], [[]], [{}],
+                         ['B' * 64], ['z' * 64], ['b' * 63], ['b' * 65],
+                         ['b' * 64, 'b' * 64], ['a' * 64]]:
+            with self.subTest(registry=registry), self.assertRaises(ValueError):
+                gate.check_hardware(
+                    dict(hardware=dict(wanted, qualified_cpu_signatures_sha256=registry)),
+                    primary_host, selected)
+        # A registry cannot substitute for an explicit valid primary identity,
+        # including the historically signature-optional x86_64 budget.
+        for arch in ['aarch64', 'x86_64']:
+            for primary in [None, 123, 'A' * 64]:
+                for registry in [[], ['b' * 64]]:
+                    for observed in ['a' * 64, 'b' * 64]:
+                        with self.subTest(arch=arch, primary=primary, registry=registry, observed=observed), self.assertRaises(ValueError):
+                            gate.check_hardware(
+                                dict(hardware=dict(wanted, architecture=arch,
+                                                   cpu_signature_sha256=primary,
+                                                   qualified_cpu_signatures_sha256=registry)),
+                                dict(host, architecture=arch, cpu_signature_sha256=observed), selected)
+        legacy = dict(wanted, architecture='x86_64')
+        legacy.pop('qualified_cpu_signatures_sha256')
+        legacy.pop('cpu_signature_sha256')
+        # Preserve the signature-optional x86_64 baseline without a registry.
+        gate.check_hardware(dict(hardware=legacy),
+                            dict(host, architecture='x86_64', cpu_signature_sha256=None), selected)
+
+
 if __name__ == '__main__':
     unittest.main()

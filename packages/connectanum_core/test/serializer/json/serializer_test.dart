@@ -40,6 +40,46 @@ import '../hello_wire_expectations.dart';
 
 void main() {
   var serializer = Serializer();
+  test(
+    'validated text bytes preserve eager text ownership and byte-path lazy semantics',
+    () {
+      final source = Uint8List.fromList(
+        List.generate(65537, (i) => (i * 37) & 255),
+      );
+      final wire = Uint8List.fromList(
+        utf8.encode(
+          serializer.serializeToString(Call(42, 'app.é', arguments: [source])),
+        ),
+      );
+      final text = serializer.deserializeFromTextBytes(wire) as Call;
+      final raw = serializer.deserialize(Uint8List.fromList(wire)) as Call;
+      expect(text.hasLazyArguments, isFalse);
+      expect(raw.hasLazyArguments, isTrue);
+      wire.fillRange(0, wire.length, 0xee);
+      expect(text.arguments!.single, source);
+      expect(raw.arguments!.single, source);
+      (text.arguments!.single as Uint8List)[0] ^= 255;
+      expect(raw.arguments!.single, source);
+      for (final input in [
+        '[48,42,{},"app.é",["unicode 💡"]]',
+        '[48,42,{},"app",[1,2],{"k":"v"}]',
+      ]) {
+        final expected = serializer.deserializeFromString(input) as Call;
+        final actual =
+            serializer.deserializeFromTextBytes(
+                  Uint8List.fromList(utf8.encode(input)),
+                )
+                as Call;
+        expect(actual.procedure, expected.procedure);
+        expect(actual.arguments, expected.arguments);
+        expect(actual.argumentsKeywords, expected.argumentsKeywords);
+      }
+      expect(
+        () => serializer.deserializeFromTextBytes(Uint8List.fromList([255])),
+        throwsFormatException,
+      );
+    },
+  );
   group('serialize', () {
     test('Hello', () {
       expect(
@@ -365,6 +405,50 @@ void main() {
       );
       expect(encodeCalls, 5);
       expect(replacementCalls, 0);
+    });
+    test('envelope encoder receives exact lengths and can decline', () {
+      var regularCalls = 0;
+      final envelopes = <(int, int)>[];
+      final accelerated = Serializer();
+      accelerated.installCanonicalBase64ByteEncoder(
+        (input) {
+          regularCalls++;
+          return Uint8List.fromList(ascii.encode(base64.encode(input)));
+        },
+        envelopeEncoder: (input, prefix, suffix) {
+          envelopes.add((prefix, suffix));
+          return null;
+        },
+      );
+      for (final name in ['a', 'app.binary', 'with.é.unicode']) {
+        final message = Call(42, name, arguments: [Uint8List(3)]);
+        final parts = accelerated.serializeFragments(message)!;
+        expect(envelopes.last, (parts.first.length, parts.last.length));
+        expect(
+          utf8.decode(parts.expand((p) => p).toList()),
+          serializer.serializeToString(message),
+        );
+      }
+      expect(regularCalls, 3);
+      expect(envelopes.length, 3);
+    });
+    test('explicit encoders prevent transport envelope installation', () {
+      var explicitCalls = 0;
+      final accelerated = Serializer(
+        canonicalBase64ByteEncoder: (bytes) {
+          explicitCalls++;
+          return Uint8List.fromList(ascii.encode(base64.encode(bytes)));
+        },
+      );
+      accelerated.installCanonicalBase64ByteEncoder(
+        (_) => throw StateError('replaced explicit encoder'),
+        envelopeEncoder: (_, _, _) =>
+            throw StateError('installed envelope over explicit encoder'),
+      );
+      accelerated.serializeFragments(
+        Call(42, 'app.binary', arguments: [Uint8List(3)]),
+      );
+      expect(explicitCalls, 1);
     });
     test('segmented JSON falls back when an encoder declines', () {
       var encodeCalls = 0;
@@ -1996,6 +2080,105 @@ void main() {
       expect(result.arguments!.single, orderedEquals(binary));
       expect(decodeCalls, 1);
     });
+    test(
+      'direct String decoder receives the original span and Unicode metadata',
+      () {
+        final binary = Uint8List.fromList(
+          List.generate(4097, (i) => (i * 17) & 255),
+        );
+        final encoded = base64.encode(binary);
+        late String wire;
+        var calls = 0;
+        final accelerated = Serializer(
+          canonicalBase64StringDecoder: (input, start, end) {
+            calls++;
+            expect(input, same(wire));
+            expect(input.substring(start, end), encoded);
+            return Uint8List.fromList(
+              base64.decode(input.substring(start, end)),
+            );
+          },
+        );
+        wire = '[50,77,{"progress":true,"trace_id":"é💡"},["\\u0000$encoded"]]';
+        final result = accelerated.deserializeFromString(wire) as Result;
+        expect(calls, 1);
+        expect(result.callRequestId, 77);
+        expect(result.details.progress, isTrue);
+        expect(result.details.custom, containsPair('trace_id', 'é💡'));
+        expect(result.arguments!.single, orderedEquals(binary));
+        expect(result.argumentsKeywords, isNull);
+      },
+    );
+
+    test('a declined String decoder preserves the generic JSON fallback', () {
+      final binary = Uint8List.fromList(List.generate(4097, (i) => i & 255));
+      final encoded = base64.encode(binary);
+      var calls = 0;
+      final accelerated = Serializer(
+        canonicalBase64ByteDecoder: (_, _, _) =>
+            fail('String path must use its own accelerator'),
+        canonicalBase64StringDecoder: (_, _, _) {
+          calls++;
+          return null;
+        },
+      );
+      final result =
+          accelerated.deserializeFromString('[50,78,{},["\\u0000$encoded"]]')
+              as Result;
+      expect(calls, 1);
+      expect(result.arguments!.single, orderedEquals(binary));
+    });
+
+    test(
+      'transport String acceleration preserves an explicit byte decoder',
+      () {
+        final binary = Uint8List.fromList(List.generate(4097, (i) => i & 255));
+        final encoded = base64.encode(binary);
+        var calls = 0;
+        final accelerated = Serializer(
+          canonicalBase64ByteDecoder: (input, start, end) {
+            calls++;
+            return Uint8List.fromList(
+              base64.decode(ascii.decode(input.sublist(start, end))),
+            );
+          },
+        );
+        accelerated.installCanonicalBase64ByteDecoder(
+          (_, _, _) => fail('Explicit byte decoder must remain installed'),
+          stringDecoder: (_, _, _) => fail(
+            'Native String decoder must not bypass the explicit byte decoder',
+          ),
+        );
+        final result =
+            accelerated.deserializeFromString('[50,79,{},["\\u0000$encoded"]]')
+                as Result;
+        expect(calls, 1);
+        expect(result.arguments!.single, orderedEquals(binary));
+      },
+    );
+
+    test('transport acceleration preserves an explicit String decoder', () {
+      final binary = Uint8List.fromList(List.generate(4097, (i) => i & 255));
+      final encoded = base64.encode(binary);
+      var calls = 0;
+      final accelerated = Serializer(
+        canonicalBase64StringDecoder: (input, start, end) {
+          calls++;
+          return Uint8List.fromList(base64.decode(input.substring(start, end)));
+        },
+      );
+      accelerated.installCanonicalBase64ByteDecoder(
+        (_, _, _) => fail('String message must retain its explicit decoder'),
+        stringDecoder: (_, _, _) =>
+            fail('Explicit String decoder must remain installed'),
+      );
+      final result =
+          accelerated.deserializeFromString('[50,80,{},["\\u0000$encoded"]]')
+              as Result;
+      expect(calls, 1);
+      expect(result.arguments!.single, orderedEquals(binary));
+    });
+
     test('large binary String path uses an installed canonical decoder', () {
       var decodeCalls = 0;
       late String encodedInput;
@@ -2085,6 +2268,311 @@ void main() {
         orderedEquals(binary),
       );
       expect(result.arguments!.single, orderedEquals(binary));
+    });
+  });
+
+  group('Lazy Event encoded fragments', () {
+    test(
+      'preserves raw JSON arguments, keywords and metadata without decoding',
+      () {
+        final args = Uint8List.fromList(utf8.encode(r' [ "\u0061", "水😀" ] '));
+        final kwargs = Uint8List.fromList(utf8.encode(' { "worker" : 1 } '));
+        final event = Event(17, 19, EventDetails(publisher: 23, topic: '水😀'))
+          ..setLazyPayload(
+            argumentsBytes: args,
+            argumentsDecoder: (_) => fail('arguments decoded'),
+            argumentsKeywordsBytes: kwargs,
+            argumentsKeywordsDecoder: (_) => fail('keywords decoded'),
+            encoding: LazyPayloadEncoding.json,
+          );
+        final serializer = Serializer();
+        final fragments = serializer.serializeLazyEventFragments(event);
+        expect(fragments, isNotNull);
+        expect(fragments, contains(same(args)));
+        expect(fragments, contains(same(kwargs)));
+        final bytes = fragments!.expand((p) => p).toList();
+        expect(json.decode(utf8.decode(bytes)), [
+          36,
+          17,
+          19,
+          {'publisher': 23, 'topic': '水😀'},
+          ['a', '水😀'],
+          {'worker': 1},
+        ]);
+        expect(event.hasLazyArguments, isTrue);
+        expect(event.hasLazyArgumentsKeywords, isTrue);
+        expect(serializer.serializeFragments(event), isNull);
+      },
+    );
+
+    test(
+      'combines encoded and materialized payload fields with implicit arguments',
+      () {
+        for (final fields in [
+          (true, false, false),
+          (false, true, false),
+          (false, true, true),
+        ]) {
+          final (encodedArgs, encodedKwargs, omitArgs) = fields;
+          final event =
+              Event(
+                1,
+                2,
+                EventDetails(),
+                arguments: encodedArgs || omitArgs ? null : ['materialized'],
+                argumentsKeywords: encodedKwargs ? null : {'materialized': 7},
+              )..setLazyPayload(
+                argumentsBytes: encodedArgs
+                    ? Uint8List.fromList(utf8.encode('["encoded"]'))
+                    : null,
+                argumentsDecoder: encodedArgs
+                    ? (_) => fail('arguments decoded')
+                    : null,
+                argumentsKeywordsBytes: encodedKwargs
+                    ? Uint8List.fromList(utf8.encode('{"encoded":8}'))
+                    : null,
+                argumentsKeywordsDecoder: encodedKwargs
+                    ? (_) => fail('keywords decoded')
+                    : null,
+                encoding: LazyPayloadEncoding.json,
+              );
+          final fragments = Serializer().serializeLazyEventFragments(event);
+          expect(fragments, isNotNull);
+          expect(
+            json.decode(utf8.decode(fragments!.expand((p) => p).toList())),
+            [
+              36,
+              1,
+              2,
+              {},
+              encodedArgs
+                  ? ['encoded']
+                  : omitArgs
+                  ? []
+                  : ['materialized'],
+              encodedKwargs ? {'encoded': 8} : {'materialized': 7},
+            ],
+          );
+        }
+      },
+    );
+
+    test('ineligible lazy Event leaves one-shot metadata untouched', () {
+      for (final mismatch in [false, true]) {
+        final oneShot = TransferableTypedData.fromList([
+          Uint8List.fromList([1, 2, 3]),
+        ]);
+        final event =
+            Event(
+              1,
+              2,
+              EventDetails(
+                pptScheme: mismatch ? null : 'mqtt',
+                custom: {'oneShot': oneShot},
+              ),
+            )..setLazyPayload(
+              argumentsBytes: Uint8List.fromList([0x81, 0x01]),
+              argumentsDecoder: (_) => fail('arguments decoded'),
+              encoding: mismatch
+                  ? LazyPayloadEncoding.cbor
+                  : LazyPayloadEncoding.json,
+            );
+        expect(Serializer().serializeLazyEventFragments(event), isNull);
+        expect(oneShot.materialize().asUint8List(), [1, 2, 3]);
+      }
+      expect(
+        Serializer().serializeLazyEventFragments(
+          Event(1, 2, EventDetails(), arguments: [1]),
+        ),
+        isNull,
+      );
+    }, testOn: 'vm');
+  });
+
+  group('Event byte fragments', () {
+    test(
+      'JSON Event fragment binary slices preserve wire bytes and ownership',
+      () {
+        final serializer = Serializer();
+        for (final length in [0, 1, 2, 3, 4, 16383, 16384, 65536]) {
+          for (final readOnly in [false, true]) {
+            final expectedBody = List<int>.generate(length, (i) => i % 251);
+            final backing = Uint8List(length + 13)
+              ..fillRange(0, length + 13, 253);
+            final body = Uint8List.sublistView(backing, 7, 7 + length)
+              ..setAll(0, expectedBody);
+            final event = Event(
+              17,
+              19,
+              EventDetails(
+                publisher: 23,
+                trustlevel: 4,
+                topic: 'topic/"水😀',
+                custom: {'mqtt_topic': 'sensors/\n水', 'accepted': true},
+              ),
+              arguments: [readOnly ? body.asUnmodifiableView() : body],
+            );
+            final expected = utf8.encode(serializer.serializeToString(event));
+            final fragments = serializer.serializeFragments(event);
+            expect(
+              fragments,
+              isNotNull,
+              reason: 'length=$length readOnly=$readOnly',
+            );
+            backing.fillRange(0, backing.length, 0);
+            final builder = BytesBuilder(copy: false);
+            for (final fragment in fragments!) {
+              builder.add(fragment);
+            }
+            final actual = builder.takeBytes();
+            expect(actual, orderedEquals(expected));
+            final decoded =
+                serializer.deserializeFromString(utf8.decode(actual)) as Event;
+            expect(decoded.subscriptionId, 17);
+            expect(decoded.publicationId, 19);
+            expect(decoded.details.publisher, 23);
+            expect(decoded.details.trustlevel, 4);
+            expect(decoded.details.topic, 'topic/"水😀');
+            expect(decoded.details.custom, {
+              'mqtt_topic': 'sensors/\n水',
+              'accepted': true,
+            });
+            expect(decoded.arguments!.single, isA<Uint8List>());
+            expect(decoded.arguments!.single, orderedEquals(expectedBody));
+          }
+        }
+      },
+    );
+
+    test(
+      'unsupported JSON Event fragments retain fallback',
+      () {
+        final serializer = Serializer();
+        final binary = Uint8List.fromList([0, 1, 254, 255]);
+        for (final event in [
+          Event(
+            1,
+            2,
+            EventDetails(),
+            arguments: [binary],
+            argumentsKeywords: {},
+          ),
+          Event(1, 2, EventDetails(), arguments: [binary, 7]),
+          Event(
+            1,
+            2,
+            EventDetails(),
+            arguments: [
+              <int>[1, 2, 3],
+            ],
+          ),
+          Event(
+            1,
+            2,
+            EventDetails(pptScheme: 'mqtt', pptSerializer: 'cbor'),
+            arguments: [binary],
+          ),
+          Event(1, 2, EventDetails())..setLazyPayload(
+            argumentsBytes: Uint8List.fromList([0x5b, 0x31, 0x5d]),
+            argumentsDecoder: (_) => fail('unexpected lazy materialization'),
+            encoding: LazyPayloadEncoding.json,
+          ),
+        ]) {
+          expect(serializer.serializeFragments(event), isNull);
+        }
+      },
+    );
+
+    test(
+      'unsupported JSON Event fragments leave one-shot metadata untouched',
+      () {
+        final serializer = Serializer();
+        final binary = Uint8List.fromList([0, 1, 254, 255]);
+        final plain = Event(
+          1,
+          2,
+          EventDetails(custom: {'binary_metadata': binary}),
+          arguments: [binary],
+          argumentsKeywords: {},
+        );
+        final transferred = Event(
+          1,
+          2,
+          EventDetails(
+            custom: {
+              'binary_metadata': TransferableTypedData.fromList([binary]),
+            },
+          ),
+          arguments: [binary],
+          argumentsKeywords: {},
+        );
+        final expected = serializer.serializeToString(plain);
+        expect(serializer.serializeFragments(transferred), isNull);
+        expect(serializer.serializeToString(transferred), expected);
+      },
+      testOn: 'vm',
+    );
+
+    test('JSON Event fragments honor the installed binary encoder', () {
+      final binary = Uint8List.fromList([0, 1, 254, 255]);
+      var calls = 0;
+      final serializer = Serializer(
+        canonicalBase64ByteEncoder: (input) {
+          calls++;
+          expect(input, orderedEquals(binary));
+          return Uint8List.fromList(ascii.encode(base64.encode(input)));
+        },
+      );
+      final event = Event(17, 19, EventDetails(), arguments: [binary]);
+      final fragments = serializer.serializeFragments(event);
+      expect(fragments, isNotNull);
+      expect(calls, 1);
+      expect(
+        utf8.decode(fragments!.expand((f) => f).toList()),
+        serializer.serializeToString(event),
+      );
+    });
+
+    test('JSON Event fragments preserve reserved envelope byte views', () {
+      final backing = Uint8List(65549);
+      final body = Uint8List.sublistView(backing, 7, 65543)
+        ..setAll(0, List.generate(65536, (i) => i % 251));
+      final event = Event(
+        17,
+        19,
+        EventDetails(topic: 'sensors/"水😀'),
+        arguments: [body.asUnmodifiableView()],
+      );
+      final serializer = Serializer();
+      final expected = serializer.serializeToString(event);
+      final reservations = <List<int>>[];
+      Uint8List? encodedBody;
+      serializer.installCanonicalBase64ByteEncoder(
+        (_) => fail('unexpected non-envelope encoder fallback'),
+        envelopeEncoder: (input, prefixLength, suffixLength) {
+          expect(input, orderedEquals(body));
+          reservations.add([prefixLength, suffixLength]);
+          final encoded = ascii.encode(base64.encode(input));
+          final storage = Uint8List(
+            prefixLength + encoded.length + suffixLength,
+          )..fillRange(0, prefixLength + encoded.length + suffixLength, 253);
+          encodedBody = Uint8List.sublistView(
+            storage,
+            prefixLength,
+            prefixLength + encoded.length,
+          )..setAll(0, encoded);
+          return encodedBody;
+        },
+      );
+      final fragments = serializer.serializeFragments(event)!;
+      expect(reservations, [
+        [fragments.first.length, fragments.last.length],
+      ]);
+      expect(fragments[1], same(encodedBody));
+      expect(
+        utf8.decode(fragments.expand((fragment) => fragment).toList()),
+        expected,
+      );
     });
   });
 }

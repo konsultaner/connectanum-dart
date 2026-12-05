@@ -2,7 +2,7 @@ use std::{io::Cursor, sync::Arc};
 
 use rustls::{
     client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier},
-    crypto::ring::default_provider,
+    crypto::ring::default_provider as ring_provider,
     pki_types::{CertificateDer, PrivateKeyDer, ServerName, UnixTime},
     server::{ClientHello, ResolvesServerCert, ResolvesServerCertUsingSni},
     sign::CertifiedKey,
@@ -16,6 +16,65 @@ use crate::{
     config::{ClientAuthMode, EndpointRuntimeConfig, TlsMode, TransportProtocol},
     ktls, Error,
 };
+
+fn default_provider() -> rustls::crypto::CryptoProvider {
+    let provider = provider_with_bulk_implementations(prefer_ring_tls13_gcm());
+    // Preserve the process's first explicit provider. Only implementations of
+    // existing suites vary; algorithm order and every other policy component stay.
+    let _ = provider.clone().install_default();
+    provider
+}
+
+fn prefer_ring_tls13_gcm() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        ring_gcm_for_x86_capabilities(
+            std::is_x86_feature_detected!("aes"),
+            std::is_x86_feature_detected!("pclmulqdq"),
+            std::is_x86_feature_detected!("avx2"),
+            std::is_x86_feature_detected!("avx512f"),
+        )
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        false
+    }
+}
+
+#[cfg(any(target_arch = "x86_64", test))]
+fn ring_gcm_for_x86_capabilities(aes: bool, pclmul: bool, avx2: bool, avx512f: bool) -> bool {
+    aes && pclmul && avx2 && !avx512f
+}
+
+fn provider_with_bulk_implementations(ring_tls13_gcm: bool) -> rustls::crypto::CryptoProvider {
+    let mut provider = ring_provider();
+    let accelerated = rustls::crypto::aws_lc_rs::default_provider();
+    provider.cipher_suites = provider
+        .cipher_suites
+        .iter()
+        .map(|original| {
+            // AES-NI/AVX2 hosts lack AWS-LC's AVX-512 GCM path. Keep Ring's
+            // measured faster TLS 1.3 GCM implementations on that capability set.
+            // TLS 1.2 and ChaCha, plus ARM/AVX-512 hosts, keep the existing mapping.
+            if ring_tls13_gcm
+                && matches!(
+                    original.suite(),
+                    rustls::CipherSuite::TLS13_AES_128_GCM_SHA256
+                        | rustls::CipherSuite::TLS13_AES_256_GCM_SHA384
+                )
+            {
+                return *original;
+            }
+            accelerated
+                .cipher_suites
+                .iter()
+                .find(|candidate| candidate.suite() == original.suite())
+                .copied()
+                .unwrap_or(*original)
+        })
+        .collect();
+    provider
+}
 
 #[derive(Debug)]
 struct ResolverWithDefault {
@@ -204,6 +263,8 @@ pub(crate) fn build_client_cert_verifier(
     endpoint: &EndpointRuntimeConfig,
     provider: &rustls::crypto::CryptoProvider,
 ) -> Result<Option<Arc<dyn rustls::server::danger::ClientCertVerifier>>, Error> {
+    // HTTP/3 calls this before its first implicit rustls builder as well.
+    let _ = default_provider();
     let Some(client_auth) = &endpoint.client_auth else {
         return Ok(None);
     };
@@ -335,6 +396,233 @@ mod tests {
         if let Err(Error::RouterConfigInvalid(message)) = result {
             assert!(message.contains("127.0.0.1:443"), "{message}");
             assert!(message.contains(expected), "{message}");
+        }
+    }
+
+    #[test]
+    fn ring_gcm_selection_requires_the_exact_legacy_x86_capability_set() {
+        for mask in 0u8..16 {
+            assert_eq!(
+                ring_gcm_for_x86_capabilities(
+                    mask & 1 != 0,
+                    mask & 2 != 0,
+                    mask & 4 != 0,
+                    mask & 8 != 0,
+                ),
+                mask == 7,
+                "unexpected GCM selection for capability mask {mask}",
+            );
+        }
+        #[cfg(not(target_arch = "x86_64"))]
+        assert!(!prefer_ring_tls13_gcm());
+    }
+
+    fn same_tls13_bulk_implementation(
+        actual: rustls::SupportedCipherSuite,
+        expected: rustls::SupportedCipherSuite,
+    ) -> bool {
+        match (actual.tls13(), expected.tls13()) {
+            (Some(actual), Some(expected)) => std::ptr::eq(actual, expected),
+            _ => false,
+        }
+    }
+
+    #[test]
+    fn legacy_gcm_changes_only_the_two_existing_tls13_aes_implementations() {
+        let regular = provider_with_bulk_implementations(false);
+        let legacy = provider_with_bulk_implementations(true);
+        let accelerated = rustls::crypto::aws_lc_rs::default_provider();
+        let original = ring_provider();
+        let mut changed = Vec::new();
+        for (before, after) in regular
+            .cipher_suites
+            .iter()
+            .zip(&legacy.cipher_suites)
+            .filter(|(suite, _)| suite.tls13().is_some())
+        {
+            assert_eq!(before.suite(), after.suite());
+            let expected = accelerated
+                .cipher_suites
+                .iter()
+                .find(|suite| suite.suite() == before.suite())
+                .unwrap();
+            assert!(same_tls13_bulk_implementation(*before, *expected));
+            if !same_tls13_bulk_implementation(*before, *after) {
+                changed.push(after.suite());
+                let ring = original
+                    .cipher_suites
+                    .iter()
+                    .find(|suite| suite.suite() == after.suite())
+                    .unwrap();
+                assert!(same_tls13_bulk_implementation(*after, *ring));
+            }
+        }
+        assert_eq!(changed.len(), 2);
+        assert!(changed.contains(&rustls::CipherSuite::TLS13_AES_128_GCM_SHA256));
+        assert!(changed.contains(&rustls::CipherSuite::TLS13_AES_256_GCM_SHA384));
+    }
+
+    #[test]
+    fn accelerated_provider_preserves_ring_algorithm_policy() {
+        let before = ring_provider();
+        for after in [
+            provider_with_bulk_implementations(false),
+            provider_with_bulk_implementations(true),
+            default_provider(),
+        ] {
+            assert_eq!(
+                before
+                    .cipher_suites
+                    .iter()
+                    .map(|suite| suite.suite())
+                    .collect::<Vec<_>>(),
+                after
+                    .cipher_suites
+                    .iter()
+                    .map(|suite| suite.suite())
+                    .collect::<Vec<_>>()
+            );
+            assert_eq!(before.kx_groups.len(), after.kx_groups.len());
+            for (expected, actual) in before.kx_groups.iter().zip(&after.kx_groups) {
+                assert!(std::ptr::eq(*expected, *actual));
+            }
+            assert!(std::ptr::eq(
+                before.signature_verification_algorithms.all,
+                after.signature_verification_algorithms.all
+            ));
+            assert!(std::ptr::eq(
+                before.signature_verification_algorithms.mapping,
+                after.signature_verification_algorithms.mapping
+            ));
+            assert!(std::ptr::eq(before.secure_random, after.secure_random));
+            assert!(std::ptr::eq(before.key_provider, after.key_provider));
+        }
+    }
+
+    #[test]
+    fn accelerated_records_interoperate_with_ring_for_each_tls13_cipher() {
+        use rustls::{ClientConnection, Connection, ServerConnection};
+        use std::io::{Read, Write};
+        fn deliver(source: &mut Connection, target: &mut Connection) {
+            let mut wire = Vec::new();
+            while source.wants_write() {
+                source.write_tls(&mut wire).unwrap();
+            }
+            let mut cursor = Cursor::new(wire);
+            while cursor.position() < cursor.get_ref().len() as u64 {
+                assert!(target.read_tls(&mut cursor).unwrap() > 0);
+                target.process_new_packets().unwrap();
+            }
+        }
+        let identity = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+        let cert = identity.cert.der().clone();
+        for ring_gcm in [false, true] {
+            for suite in ring_provider()
+                .cipher_suites
+                .into_iter()
+                .filter(|suite| suite.tls13().is_some())
+            {
+                for accelerated_server in [false, true] {
+                    let mut client_provider = if accelerated_server {
+                        ring_provider()
+                    } else {
+                        provider_with_bulk_implementations(ring_gcm)
+                    };
+                    let mut server_provider = if accelerated_server {
+                        provider_with_bulk_implementations(ring_gcm)
+                    } else {
+                        ring_provider()
+                    };
+                    client_provider
+                        .cipher_suites
+                        .retain(|candidate| candidate.suite() == suite.suite());
+                    server_provider
+                        .cipher_suites
+                        .retain(|candidate| candidate.suite() == suite.suite());
+                    let mut roots = RootCertStore::empty();
+                    roots.add(cert.clone()).unwrap();
+                    let mut client_config =
+                        RustlsClientConfig::builder_with_provider(Arc::new(client_provider))
+                            .with_protocol_versions(&[&rustls::version::TLS13])
+                            .unwrap()
+                            .with_root_certificates(roots)
+                            .with_no_client_auth();
+                    client_config.alpn_protocols = vec![b"h2".to_vec()];
+                    let key = rustls::pki_types::PrivatePkcs8KeyDer::from(
+                        identity.key_pair.serialize_der(),
+                    );
+                    let mut server_config =
+                        RustlsServerConfig::builder_with_provider(Arc::new(server_provider))
+                            .with_protocol_versions(&[&rustls::version::TLS13])
+                            .unwrap()
+                            .with_no_client_auth()
+                            .with_single_cert(vec![cert.clone()], key.into())
+                            .unwrap();
+                    server_config.alpn_protocols = vec![b"h2".to_vec()];
+                    let mut client = Connection::Client(
+                        ClientConnection::new(
+                            Arc::new(client_config),
+                            ServerName::try_from("localhost").unwrap(),
+                        )
+                        .unwrap(),
+                    );
+                    let mut server =
+                        Connection::Server(ServerConnection::new(Arc::new(server_config)).unwrap());
+                    for _ in 0..16 {
+                        deliver(&mut client, &mut server);
+                        deliver(&mut server, &mut client);
+                        if !client.is_handshaking()
+                            && !server.is_handshaking()
+                            && !client.wants_write()
+                            && !server.wants_write()
+                        {
+                            break;
+                        }
+                    }
+                    for peer in [&client, &server] {
+                        assert!(!peer.is_handshaking());
+                        assert_eq!(
+                            peer.negotiated_cipher_suite().unwrap().suite(),
+                            suite.suite()
+                        );
+                        assert_eq!(
+                            peer.protocol_version(),
+                            Some(rustls::ProtocolVersion::TLSv1_3)
+                        );
+                        assert_eq!(peer.alpn_protocol(), Some(b"h2".as_slice()));
+                        assert_eq!(
+                            peer.negotiated_key_exchange_group().unwrap().name(),
+                            ring_provider().kx_groups[0].name()
+                        );
+                    }
+                    for size in [1, 16383, 16384, 16385, 65537] {
+                        let bytes: Vec<u8> =
+                            (0..size).map(|index| (index * 37 + 11) as u8).collect();
+                        for chunk in bytes.chunks(16385) {
+                            client.writer().write_all(chunk).unwrap();
+                            deliver(&mut client, &mut server);
+                            let mut received = vec![0; chunk.len()];
+                            server.reader().read_exact(&mut received).unwrap();
+                            assert_eq!(received, chunk);
+                            server.writer().write_all(chunk).unwrap();
+                            deliver(&mut server, &mut client);
+                            client.reader().read_exact(&mut received).unwrap();
+                            assert_eq!(received, chunk);
+                        }
+                    }
+                    client
+                        .writer()
+                        .write_all(b"authenticated ciphertext")
+                        .unwrap();
+                    let mut wire = Vec::new();
+                    while client.wants_write() {
+                        client.write_tls(&mut wire).unwrap();
+                    }
+                    *wire.last_mut().unwrap() ^= 1;
+                    assert_eq!(server.read_tls(&mut Cursor::new(wire)).unwrap() > 0, true);
+                    assert!(server.process_new_packets().is_err());
+                }
+            }
         }
     }
 
@@ -503,7 +791,9 @@ mod tests {
             .expect("test endpoint tls certificate");
         let (cert_chain, key_der) = parse_identity(cert_entry, endpoint).expect("test identity");
 
-        RustlsServerConfig::builder()
+        RustlsServerConfig::builder_with_provider(Arc::new(default_provider()))
+            .with_safe_default_protocol_versions()
+            .unwrap()
             .with_no_client_auth()
             .with_single_cert(cert_chain, key_der)
             .expect("server config")

@@ -1,0 +1,211 @@
+{
+  "actualBranchSource": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+  "actualCiMerge": "141e906dd3d590a4518f6788339d6cddc93d94bc",
+  "run": 47428549575,
+  "failedJob": 145398473577,
+  "artifact": {
+    "id": 15898218628,
+    "name": "mqtt-wamp-gateway-7",
+    "digest": "sha256:842ad24d6bb87a9572c97b1c4a134f589dd882a006c7c334135669975d7ca7c0"
+  },
+  "qualifiedOriginalHardware": "03a218dc0d9f90ee217690880d00cdb172a76718f0b3cdc92ffeee6622601e3f",
+  "originalPeakRssCapBytes": 95420416,
+  "allOriginalRawRowsAndWorkloadControlsVerified": true,
+  "completeSummaryIndependentlyRecomputed": true,
+  "result": {
+    "profile": "wss-3.1.1-cbor-65536-4-16",
+    "direction": "wamp_to_mqtt",
+    "delivered_per_sec": 1790.8460189403456,
+    "payload_mib_per_sec": 111.9278761837716,
+    "p50_us": 20174,
+    "p95_us": 33010,
+    "p99_us": 34989,
+    "broker_cpu_seconds_per_million": 272.00000000000006,
+    "peak_rss_bytes": 100012032,
+    "drained_rss_bytes": 72036352,
+    "retained_growth_bytes": 3858432,
+    "rss_growth_bytes_per_cycle": 5324.8,
+    "processes": {
+      "subscriber-1": {
+        "cpu_seconds_per_million_messages": 1253.2,
+        "warm_rss_bytes": 19505152,
+        "peak_rss_bytes": 35000320,
+        "drained_rss_bytes": 29990912,
+        "retained_bytes": 10457088
+      },
+      "broker": {
+        "cpu_seconds_per_million_messages": 275.2,
+        "warm_rss_bytes": 75100160,
+        "peak_rss_bytes": 100012032,
+        "drained_rss_bytes": 72036352,
+        "retained_bytes": 24514560
+      },
+      "publisher": {
+        "cpu_seconds_per_million_messages": 289.2,
+        "warm_rss_bytes": 24461312,
+        "peak_rss_bytes": 35000320,
+        "drained_rss_bytes": 27086848,
+        "retained_bytes": 1744896
+      },
+      "subscriber-0": {
+        "cpu_seconds_per_million_messages": 1258.4,
+        "warm_rss_bytes": 19492864,
+        "peak_rss_bytes": 35000320,
+        "drained_rss_bytes": 30150656,
+        "retained_bytes": 10338304
+      },
+      "subscriber-2": {
+        "cpu_seconds_per_million_messages": 1252.0,
+        "warm_rss_bytes": 19464192,
+        "peak_rss_bytes": 35000320,
+        "drained_rss_bytes": 30105600,
+        "retained_bytes": 10366976
+      },
+      "subscriber-3": {
+        "cpu_seconds_per_million_messages": 1248.4,
+        "warm_rss_bytes": 19570688,
+        "peak_rss_bytes": 35000320,
+        "drained_rss_bytes": 29847552,
+        "retained_bytes": 10342400
+      }
+    },
+    "throughput_ratio": 1.0734970369557193,
+    "p95_over_control_sum": 0.6820388851009318,
+    "p99_over_control_sum": 0.6714965646950447,
+    "cpu_over_control_sum": 0.7534626038781164,
+    "max_rate_cv": 0.02962354890283183,
+    "max_p99_cv": 0.01578895952638469,
+    "max_cpu_cv": 0.03179878798958021,
+    "retention": {
+      "protocol": "bounded_nursery_v1",
+      "vm_options": "--new_gen_semi_max_size=8",
+      "processes": {
+        "publisher": {
+          "cpu_seconds_per_million_messages": 310.8,
+          "warm_rss_bytes": 22839296,
+          "peak_rss_bytes": 35131392,
+          "drained_rss_bytes": 23457792,
+          "retained_bytes": 1200128
+        },
+        "broker": {
+          "cpu_seconds_per_million_messages": 294.59999999999997,
+          "warm_rss_bytes": 30220288,
+          "peak_rss_bytes": 50782208,
+          "drained_rss_bytes": 28409856,
+          "retained_bytes": 0
+        },
+        "subscriber-0": {
+          "cpu_seconds_per_million_messages": 1235.6,
+          "warm_rss_bytes": 21340160,
+          "peak_rss_bytes": 35131392,
+          "drained_rss_bytes": 24997888,
+          "retained_bytes": 3657728
+        },
+        "subscriber-2": {
+          "cpu_seconds_per_million_messages": 1234.4,
+          "warm_rss_bytes": 21340160,
+          "peak_rss_bytes": 35131392,
+          "drained_rss_bytes": 25034752,
+          "retained_bytes": 3694592
+        },
+        "subscriber-1": {
+          "cpu_seconds_per_million_messages": 1233.6,
+          "warm_rss_bytes": 19288064,
+          "peak_rss_bytes": 35131392,
+          "drained_rss_bytes": 23515136,
+          "retained_bytes": 4272128
+        },
+        "subscriber-3": {
+          "cpu_seconds_per_million_messages": 1231.6,
+          "warm_rss_bytes": 20692992,
+          "peak_rss_bytes": 35131392,
+          "drained_rss_bytes": 24002560,
+          "retained_bytes": 3072000
+        }
+      },
+      "retained_growth_bytes": 3584000,
+      "rss_growth_bytes_per_cycle": 1030553.6
+    },
+    "checks": {
+      "rate_repeatability": true,
+      "p99_repeatability": true,
+      "cpu_repeatability": true,
+      "absolute_throughput": true,
+      "absolute_p95": true,
+      "absolute_p99": true,
+      "absolute_cpu": true,
+      "throughput": true,
+      "p95": true,
+      "p99": true,
+      "cpu": true,
+      "peak_rss": false,
+      "drained_rss": true,
+      "retained_growth": true,
+      "lifecycle_slope": true,
+      "subscriber-1_peak_rss_bytes": true,
+      "subscriber-1_drained_rss_bytes": true,
+      "subscriber-1_retained_bytes": true,
+      "subscriber-1_cpu_seconds_per_million_messages": true,
+      "broker_peak_rss_bytes": false,
+      "broker_drained_rss_bytes": true,
+      "broker_retained_bytes": true,
+      "broker_cpu_seconds_per_million_messages": true,
+      "publisher_peak_rss_bytes": true,
+      "publisher_drained_rss_bytes": true,
+      "publisher_retained_bytes": true,
+      "publisher_cpu_seconds_per_million_messages": true,
+      "subscriber-0_peak_rss_bytes": true,
+      "subscriber-0_drained_rss_bytes": true,
+      "subscriber-0_retained_bytes": true,
+      "subscriber-0_cpu_seconds_per_million_messages": true,
+      "subscriber-2_peak_rss_bytes": true,
+      "subscriber-2_drained_rss_bytes": true,
+      "subscriber-2_retained_bytes": true,
+      "subscriber-2_cpu_seconds_per_million_messages": true,
+      "subscriber-3_peak_rss_bytes": true,
+      "subscriber-3_drained_rss_bytes": true,
+      "subscriber-3_retained_bytes": true,
+      "subscriber-3_cpu_seconds_per_million_messages": true
+    },
+    "passed": false
+  },
+  "normalBrokerSamples": [
+    {
+      "run": 1,
+      "warm_rss_bytes": 43663360,
+      "peak_rss_bytes": 85925888,
+      "drained_rss_bytes": 68177920,
+      "cpu_seconds": 5.72
+    },
+    {
+      "run": 2,
+      "warm_rss_bytes": 73089024,
+      "peak_rss_bytes": 89083904,
+      "drained_rss_bytes": 72036352,
+      "cpu_seconds": 5.429999999999999
+    },
+    {
+      "run": 3,
+      "warm_rss_bytes": 80568320,
+      "peak_rss_bytes": 92688384,
+      "drained_rss_bytes": 69033984,
+      "cpu_seconds": 5.439999999999998
+    },
+    {
+      "run": 4,
+      "warm_rss_bytes": 75100160,
+      "peak_rss_bytes": 92688384,
+      "drained_rss_bytes": 69099520,
+      "cpu_seconds": 5.489999999999998
+    },
+    {
+      "run": 5,
+      "warm_rss_bytes": 85733376,
+      "peak_rss_bytes": 100012032,
+      "drained_rss_bytes": 69672960,
+      "cpu_seconds": 5.440000000000001
+    }
+  ],
+  "retentionPassDoesNotProveAbsenceOfNormalAllocationPressure": true,
+  "noUnchangedNumericalRetryPermitted": true
+}

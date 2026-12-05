@@ -4623,12 +4623,18 @@ fn spawn_mqtt_websocket_writer<W: AsyncWrite + Unpin + Send + 'static>(
     task.abort_handle()
 }
 
+fn websocket_frame_reader<R: AsyncRead>(reader: R) -> BufReader<R> {
+    // Keep frame headers and adjacent small fragments in one bounded read.
+    // BufReader bypasses its storage for large reads when its buffer is empty.
+    BufReader::with_capacity(16 * 1024, reader)
+}
+
 fn spawn_websocket_reader(
     handle: tokio::runtime::Handle,
     connection_id: ConnectionId,
     serializer: rawsocket::Serializer,
     endpoint_config: Arc<config::EndpointRuntimeConfig>,
-    mut reader: IoReadHalf,
+    reader: IoReadHalf,
     frame_tx: mpsc::Sender<wamp::ParsedMessage>,
     send_tx: mpsc::Sender<OutboundFrame>,
     pong_tx: Option<UnboundedSender<Bytes>>,
@@ -4636,6 +4642,7 @@ fn spawn_websocket_reader(
     expect_masked_frames: bool,
 ) -> AbortHandle {
     let task = handle.spawn(async move {
+        let mut reader = websocket_frame_reader(reader);
         let idle_timeout = endpoint_config.idle_timeout;
         let buffer_pool = Arc::new(WebSocketBufferPool::default());
         let mut accumulator = WebSocketMessageAccumulator::new(Arc::clone(&buffer_pool));
@@ -5033,6 +5040,7 @@ struct WebSocketBufferPool {
 }
 
 impl WebSocketBufferPool {
+    #[cfg(test)]
     fn acquire(self: &Arc<Self>, len: usize) -> PooledWebSocketBuffer {
         let mut buffer = self.take_buffer(len);
         buffer.resize(len, 0);
@@ -5313,18 +5321,29 @@ async fn read_websocket_frame_mode<R: AsyncRead + Unpin>(
     let mut payload = if len == 0 {
         None
     } else {
-        Some(buffer_pool.acquire(len as usize))
+        Some(buffer_pool.acquire_capacity(len as usize))
     };
     if len > 0 {
-        reader
-            .read_exact(
-                payload
-                    .as_mut()
-                    .expect("payload buffer exists for non-empty websocket frame")
-                    .as_mut_slice(),
-            )
-            .await
-            .map_err(WebSocketFrameError::io)?;
+        let buffer = &mut payload
+            .as_mut()
+            .expect("payload buffer exists for non-empty websocket frame")
+            .buffer;
+        // read_buf initializes only bytes supplied by AsyncRead. take bounds
+        // each read even when a recycled allocation has excess capacity, so a
+        // following frame stays unread. No partially filled payload is exposed.
+        let mut limited = reader.take(len);
+        while buffer.len() < len as usize {
+            let read = limited
+                .read_buf(buffer)
+                .await
+                .map_err(WebSocketFrameError::io)?;
+            if read == 0 {
+                return Err(WebSocketFrameError::io(io::Error::new(
+                    io::ErrorKind::UnexpectedEof,
+                    "early eof",
+                )));
+            }
+        }
         if masked {
             xor_websocket_mask(
                 payload
@@ -5983,26 +6002,26 @@ async fn handle_websocket_message(
     frame_tx: &mpsc::Sender<wamp::ParsedMessage>,
 ) -> Result<(), String> {
     let parsed = match data {
-        CompletedWebSocketMessage::Single(data) => {
-            let payload = match serializer {
-                rawsocket::Serializer::Json => {
-                    if std::str::from_utf8(data.as_ref()).is_err() {
-                        return Err("websocket text frame payload is not valid UTF-8".into());
-                    }
-                    data
-                }
-                _ => data,
-            };
-            wamp::parse_message(serializer, payload)
-        }
+        CompletedWebSocketMessage::Single(data) => match serializer {
+            rawsocket::Serializer::Json => {
+                let text = std::str::from_utf8(data.as_ref())
+                    .map_err(|_| "websocket text frame payload is not valid UTF-8".to_owned())?;
+                wamp::parse_json_text_message(&data, text)
+            }
+            _ => wamp::parse_message(serializer, data),
+        },
         CompletedWebSocketMessage::Segmented { segments, len } => match serializer {
             rawsocket::Serializer::Json => {
-                let payload =
-                    CompletedWebSocketMessage::Segmented { segments, len }.into_bytes(buffer_pool);
-                if std::str::from_utf8(payload.as_ref()).is_err() {
-                    return Err("websocket text frame payload is not valid UTF-8".into());
+                if let Some(parsed) = wamp::try_parse_segmented_json(&segments) {
+                    Ok(parsed)
+                } else {
+                    let payload = CompletedWebSocketMessage::Segmented { segments, len }
+                        .into_bytes(buffer_pool);
+                    let text = std::str::from_utf8(payload.as_ref()).map_err(|_| {
+                        "websocket text frame payload is not valid UTF-8".to_owned()
+                    })?;
+                    wamp::parse_json_text_message(&payload, text)
                 }
-                wamp::parse_message(serializer, payload)
             }
             _ => wamp::parse_message_segments(serializer, segments),
         },
@@ -7321,6 +7340,11 @@ mod rawsocket_writer_tests;
 mod websocket_writer_tests;
 
 #[cfg(test)]
+mod tls_record_read_tests;
+#[cfg(test)]
+mod websocket_read_buffer_tests;
+
+#[cfg(test)]
 mod websocket_client_handshake_tests;
 
 #[cfg(test)]
@@ -8252,6 +8276,19 @@ fn header_has_token(value: &str, needle: &str) -> bool {
         .any(|token| token.eq_ignore_ascii_case(needle))
 }
 
+fn is_graceful_http3_close(err: &h3::error::ConnectionError) -> bool {
+    // Apply the existing peer application-code-zero policy even when closure
+    // races HTTP/3 setup. Transport/local errors must not match by display text.
+    err.is_h3_no_error()
+        || matches!(
+            err,
+            h3::error::ConnectionError::Remote {
+                0: h3::quic::ConnectionErrorIncoming::ApplicationClose { error_code: 0, .. },
+                ..
+            }
+        )
+}
+
 async fn serve_http3_requests(
     listener_id: ListenerId,
     connection_id: ConnectionId,
@@ -8266,7 +8303,7 @@ async fn serve_http3_requests(
     {
         Ok(conn) => conn,
         Err(err) => {
-            if err.is_h3_no_error() {
+            if is_graceful_http3_close(&err) {
                 registry.finish_http_connection(
                     connection_id,
                     HttpConnectionCloseReason::Graceful,
@@ -8331,16 +8368,8 @@ async fn serve_http3_requests(
             },
             Ok(None) => break,
             Err(err) => {
-                let h3_no_error = err.is_h3_no_error();
+                let graceful_close = is_graceful_http3_close(&err);
                 let err_description = err.to_string();
-                let mut graceful_close = h3_no_error;
-                if !graceful_close {
-                    if let Some(code_segment) = err_description.rsplit(':').next() {
-                        if code_segment.trim().eq_ignore_ascii_case("0x0") {
-                            graceful_close = true;
-                        }
-                    }
-                }
                 let error_message = if graceful_close {
                     None
                 } else {

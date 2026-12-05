@@ -6,7 +6,9 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:cbor/cbor.dart' as cbor;
 import 'package:connectanum_core/mqtt.dart';
+import 'package:connectanum_router/src/router/owned_cbor_value.dart';
 import 'package:connectanum_router/src/native/runtime.dart';
 import 'package:connectanum_router/src/native/mqtt_frame_buffer.dart';
 
@@ -116,6 +118,47 @@ _RetainedPayload _snapshotView() {
   return _RetainedPayload(view, WeakReference(view));
 }
 
+@pragma('vm:never-inline')
+_RetainedPayload _decodedCborView() {
+  final payload = Uint8List.fromList(List.generate(100014, (i) => i % 251));
+  final input = Uint8List.fromList(
+    cbor.cbor.encode(
+      cbor.CborValue([
+        'topic',
+        payload,
+      ]),
+    ),
+  );
+  final arguments =
+      decodeOwnedCborValue(
+            input,
+            copyBinary: NativeIsolateBytes.copyMutable,
+          )
+          as List;
+  final owned = arguments.last as Uint8List;
+  owned[0] = 252; // Decoded arguments retain their writable storage contract.
+  final view = Uint8List.sublistView(owned, 7, 100007);
+  input.fillRange(0, input.length, 0);
+  payload.fillRange(0, payload.length, 0);
+  return _RetainedPayload(view, WeakReference(view));
+}
+
+@pragma('vm:never-inline')
+_RetainedPayload _packetView(String library) {
+  final runtime = NativeTransportRuntime(libraryPath: library)..start();
+  try {
+    final bytes = runtime.allocateMqttPacket(100014);
+    for (var i = 0; i < bytes.length; i++) {
+      bytes[i] = i % 251;
+    }
+    final view = Uint8List.sublistView(bytes, 7, 100007);
+    return _RetainedPayload(view, WeakReference(view));
+  } finally {
+    runtime.shutdown();
+    runtime.dispose();
+  }
+}
+
 Future<void> main(List<String> arguments) async {
   final info = await Service.getInfo();
   final isolate = Service.getIsolateId(Isolate.current)!;
@@ -172,6 +215,34 @@ Future<void> main(List<String> arguments) async {
         throw StateError('Dropped immutable snapshot retains its native owner');
       }
       stdout.writeln('MQTT_SNAPSHOT_OWNER_RELEASED');
+      final decoded = _decodedCborView();
+      for (var i = 0; i < 4; i++) {
+        await collect();
+        _verify(decoded, offset: 7);
+        if (live() != 1) throw StateError('Decoded CBOR view lost its owner');
+      }
+      decoded.bytes = null;
+      for (var i = 0; i < 8 && (!_released(decoded) || live() != 0); i++) {
+        await collect();
+      }
+      if (!_released(decoded) || live() != 0) {
+        throw StateError('Dropped decoded CBOR view retains its native owner');
+      }
+      stdout.writeln('CBOR_DECODED_OWNER_RELEASED');
+      final packet = _packetView(arguments.single);
+      for (var i = 0; i < 4; i++) {
+        await collect();
+        _verify(packet, offset: 7);
+        if (live() != 1) throw StateError('Packet view lost its native owner');
+      }
+      packet.bytes = null;
+      for (var i = 0; i < 8 && (!_released(packet) || live() != 0); i++) {
+        await collect();
+      }
+      if (!_released(packet) || live() != 0) {
+        throw StateError('Dropped packet view retains its native owner');
+      }
+      stdout.writeln('MQTT_PACKET_OWNER_RELEASED');
     }
     stdout.writeln('MQTT_FRAME_GC_OK');
   } finally {

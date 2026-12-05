@@ -766,7 +766,14 @@ def check_hardware(budget, environment, selected):
     if ((arch=='aarch64' and signature is None) or
             (signature is not None and (not isinstance(signature,str) or re.fullmatch('[0-9a-f]{64}',signature) is None))):
         raise ValueError('Invalid or missing baseline CPU signature')
-    if signature is not None and environment.get('cpu_signature_sha256')!=signature:
+    # Additional qualified hosts share every original profile budget.
+    qualified=wanted.get('qualified_cpu_signatures_sha256',[])
+    if (not isinstance(qualified,list) or
+            ('qualified_cpu_signatures_sha256' in wanted and signature is None) or
+            any(not isinstance(value,str) or re.fullmatch('[0-9a-f]{64}',value) is None for value in qualified) or
+            len(set(qualified))!=len(qualified) or signature in qualified):
+        raise ValueError('Invalid additional qualified CPU signatures')
+    if signature is not None and environment.get('cpu_signature_sha256') not in [signature,*qualified]:
         raise ValueError('Runner CPU signature differs from the baseline')
 
 

@@ -26,7 +26,6 @@ import 'dart:io'
         Socket,
         pid;
 
-import 'package:cbor/cbor.dart';
 import 'package:collection/collection.dart';
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:connectanum_core/connectanum_core.dart'
@@ -77,8 +76,7 @@ import 'package:connectanum_core/src/message/unsubscribed.dart'
     as unsubscribed_msg;
 import 'package:connectanum_core/src/message/yield.dart' as yield_msg;
 import 'package:connectanum_core/src/message/uri_pattern.dart' as uri_pattern;
-import 'package:connectanum_core/src/serializer/json/serializer.dart'
-    as json_serializer;
+import 'package:connectanum_core/json_serializer.dart' as json_serializer;
 import 'package:connectanum_core/src/serializer/cbor/serializer.dart'
     as cbor_serializer;
 import 'package:connectanum_core/src/serializer/msgpack/serializer.dart'
@@ -96,6 +94,7 @@ import 'config/http_route_transport_auth.dart';
 import '../native/runtime.dart';
 import '../native/mqtt_frame_buffer.dart';
 import 'isolate_support.dart';
+import 'owned_cbor_value.dart';
 import 'models/endpoint.dart';
 import 'models/router_config.dart';
 import 'models/router_listener.dart';

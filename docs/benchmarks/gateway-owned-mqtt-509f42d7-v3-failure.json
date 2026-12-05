@@ -1,0 +1,169 @@
+{
+  "status": "candidate_rejected_by_original_v3_peak_rss_gate",
+  "candidateCommit": "509f42d7610e0188b2d957e67f62a42b9ef269d9",
+  "actualProbeCommit": "99b4a518a46d7d402f23b8bdd68484a21a9a7fdc",
+  "workflowRun": 47448703440,
+  "workflowUrl": "https://github.com/konsultaner/connectanum-dart/actions/runs/47448703440",
+  "admittedJob": 145444661897,
+  "admissionBeforeMetrics": true,
+  "numericSelectionUsed": false,
+  "allFourHardwareAdmissionsPreserved": true,
+  "admittedSlots": 1,
+  "excludedSlots": 3,
+  "artifact": {
+    "id": 15902825184,
+    "digest": "sha256:fee1937d3f8d7af6db746e232b61e13482ea6c2ab84b26aa308a3b39798a612c"
+  },
+  "hardwareSignature": "a5b37f4c56129e12aa4cdd3185be47b1d04f6488210487086d874b3d3a76d5d9",
+  "nativeLibrarySha256": "fd93136647bfd107a1dd3f02efce9f52eb58437741d935aa42375cb0a87bd407",
+  "nativeInputHashesVerified": 967,
+  "dartLockSha256": "a4c83bb8a2fc13ab0310c00408aa34b8435ed71abd20e755a1b09decdd441b35",
+  "normalRows": 60,
+  "retentionRows": 20,
+  "originalNumericChecks": 156,
+  "summaryRecomputedExactly": true,
+  "failures": [
+    {
+      "profile": "wss-3.1.1-cbor-65536-4-16",
+      "direction": "wamp_to_mqtt",
+      "checks": [
+        "peak_rss",
+        "broker_peak_rss_bytes"
+      ]
+    }
+  ],
+  "target": {
+    "profile": "wss-3.1.1-cbor-65536-4-16",
+    "direction": "wamp_to_mqtt",
+    "metric": "broker_peak_rss_bytes",
+    "actualBytes": 105377792,
+    "unchangedCapBytes": 95420416
+  },
+  "allOtherOriginalRulesPassed": true,
+  "separateRetentionPhasePassed": true,
+  "interpretation": "No permanent leak is established. Passing functional tests and frozen verify do not qualify the original numerical gates. Candidate remains isolated and unintegrated.",
+  "frozenVerify": {
+    "head": "509f42d7610e0188b2d957e67f62a42b9ef269d9",
+    "startedAtUtc": "2026-12-04T23:29:38.151448+00:00",
+    "command": [
+      "bin/verify"
+    ],
+    "fileCount": 3230,
+    "cleanBefore": true,
+    "completedAtUtc": "2026-12-04T23:54:20.137703+00:00",
+    "exitCode": 0,
+    "changedFiles": [],
+    "sourceFrozen": true,
+    "headUnchanged": true,
+    "cleanAfter": true,
+    "passed": true
+  },
+  "ongoingN2Comparison": {
+    "run": 47449563112,
+    "commit": "024e9edc47728f7bfc74fb3c1065ac0d63ad70f4",
+    "status": "running_at_recording",
+    "allFourRoundsRequired": true,
+    "doesNotWaiveV3Failure": true
+  },
+  "finalOriginalN2Abba": {
+    "run": 47449563112,
+    "actualProbeSource": "024e9edc47728f7bfc74fb3c1065ac0d63ad70f4",
+    "actualCandidateSource": "509f42d7610e0188b2d957e67f62a42b9ef269d9",
+    "artifactId": 15909675781,
+    "artifactDigest": "sha256:46dfd441b784287df33f21ca58bc1927e9008b74cda3c5c421e6cd458909faa9",
+    "allFourRoundsIndependentlyRecomputed": true,
+    "bothCandidateRoundsPassed": false,
+    "allOriginalPoliciesAndControlsUnchanged": true,
+    "noNumericSelectionUsed": true,
+    "rounds": [
+      {
+        "label": "A0",
+        "actualSource": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+        "allNumericRulesPassed": true,
+        "allTrackedInputHashesVerified": 3228,
+        "normalRows": 120,
+        "retentionRows": 40,
+        "failures": []
+      },
+      {
+        "label": "B1",
+        "actualSource": "509f42d7610e0188b2d957e67f62a42b9ef269d9",
+        "allNumericRulesPassed": false,
+        "allTrackedInputHashesVerified": 3229,
+        "normalRows": 120,
+        "retentionRows": 40,
+        "failures": [
+          {
+            "shard": 7,
+            "profile": "wss-3.1.1-cbor-65536-4-16",
+            "direction": "wamp_to_mqtt",
+            "failedChecks": [
+              "peak_rss",
+              "broker_peak_rss_bytes"
+            ],
+            "originalBrokerMemory": {
+              "cpu_seconds_per_million_messages": 301.3000000000001,
+              "warm_rss_bytes": 86593536,
+              "peak_rss_bytes": 103829504,
+              "drained_rss_bytes": 81186816,
+              "retained_bytes": 32215040
+            }
+          }
+        ]
+      },
+      {
+        "label": "B2",
+        "actualSource": "509f42d7610e0188b2d957e67f62a42b9ef269d9",
+        "allNumericRulesPassed": false,
+        "allTrackedInputHashesVerified": 3229,
+        "normalRows": 120,
+        "retentionRows": 40,
+        "failures": [
+          {
+            "shard": 7,
+            "profile": "wss-3.1.1-cbor-65536-4-16",
+            "direction": "wamp_to_mqtt",
+            "failedChecks": [
+              "peak_rss",
+              "broker_peak_rss_bytes"
+            ],
+            "originalBrokerMemory": {
+              "cpu_seconds_per_million_messages": 308.4,
+              "warm_rss_bytes": 80007168,
+              "peak_rss_bytes": 102531072,
+              "drained_rss_bytes": 81768448,
+              "retained_bytes": 36220928
+            }
+          }
+        ]
+      },
+      {
+        "label": "A3",
+        "actualSource": "05aac1667b988cd4ca1c80db16cb10b609f1bd18",
+        "allNumericRulesPassed": false,
+        "allTrackedInputHashesVerified": 3228,
+        "normalRows": 120,
+        "retentionRows": 40,
+        "failures": [
+          {
+            "shard": 7,
+            "profile": "wss-3.1.1-cbor-65536-4-16",
+            "direction": "wamp_to_mqtt",
+            "failedChecks": [
+              "peak_rss",
+              "broker_peak_rss_bytes"
+            ],
+            "originalBrokerMemory": {
+              "cpu_seconds_per_million_messages": 274.8,
+              "warm_rss_bytes": 86749184,
+              "peak_rss_bytes": 98078720,
+              "drained_rss_bytes": 73101312,
+              "retained_bytes": 0
+            }
+          }
+        ]
+      }
+    ],
+    "decision": "Candidate remains rejected; neither B round passes. A3 baseline miss is retained."
+  }
+}

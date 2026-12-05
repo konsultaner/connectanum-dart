@@ -1334,7 +1334,10 @@ LazyMessagePayload? _lazyPayloadFromTransferredWithPpt(
   if (!_isTransferredLazyPayload(value)) {
     return null;
   }
-  final raw = (value as Map).cast<Object?, Object?>();
+  // Internal transfer carriers must become bytes before PPT extraction or wire
+  // serialization. Retain native byte ownership until the payload is released.
+  final raw = (_materializeTransferredValue(value) as Map)
+      .cast<Object?, Object?>();
   final encoding = _lazyPayloadEncodingFromName(
     raw[_transferredLazyPayloadEncodingKey] as String?,
   );
@@ -1600,7 +1603,10 @@ Uint8List? _extractTransferredWrappedPayloadBytes(
 }
 
 Object? _decodeCborPayloadFragment(Uint8List bytes) {
-  return _cborValueToDart(cbor.decode(bytes.toList()));
+  return decodeOwnedCborValue(
+    bytes,
+    copyBinary: NativeIsolateBytes.copyMutable,
+  );
 }
 
 Object? _decodeJsonPayloadFragment(Uint8List bytes) {
@@ -1638,37 +1644,6 @@ Object? _normalizeJsonBinaryPayload(Object? value) {
       );
     }
     return Map<Object?, Object?>.fromEntries(entries);
-  }
-  return value;
-}
-
-Object? _cborValueToDart(Object? value) {
-  if (value is CborBytes) {
-    return Uint8List.fromList(value.bytes);
-  }
-  if (value is CborList) {
-    return value.map(_cborValueToDart).toList(growable: false);
-  }
-  if (value is CborMap) {
-    final entries = <MapEntry<Object?, Object?>>[];
-    value.forEach((key, nestedValue) {
-      entries.add(
-        MapEntry<Object?, Object?>(
-          _cborValueToDart(key),
-          _cborValueToDart(nestedValue),
-        ),
-      );
-    });
-    final allStringKeys = entries.every((entry) => entry.key is String);
-    if (allStringKeys) {
-      return Map<String, Object?>.fromEntries(
-        entries.map((entry) => MapEntry(entry.key as String, entry.value)),
-      );
-    }
-    return Map<Object?, Object?>.fromEntries(entries);
-  }
-  if (value is CborValue) {
-    return value.toObject();
   }
   return value;
 }

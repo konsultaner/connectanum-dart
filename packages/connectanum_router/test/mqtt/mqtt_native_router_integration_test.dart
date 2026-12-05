@@ -41,6 +41,8 @@ void main() {
       )) {
         expect(result.stdout, contains('MQTT_INPUT_OWNER_RELEASED'));
         expect(result.stdout, contains('MQTT_SNAPSHOT_OWNER_RELEASED'));
+        expect(result.stdout, contains('CBOR_DECODED_OWNER_RELEASED'));
+        expect(result.stdout, contains('MQTT_PACKET_OWNER_RELEASED'));
       }
     },
     timeout: const Timeout(Duration(seconds: 45)),
@@ -94,9 +96,11 @@ void main() {
           return id == 0 ? null : id;
         });
         final decoder = MqttFrameDecoder();
-        final connect = await _pollUntil(
-          () => runtime.pollMqttFrames(id, decoder),
-        );
+        // A transport chunk may contain only part of the MQTT packet.
+        final connect = await _pollUntil(() {
+          final frames = runtime.pollMqttFrames(id, decoder);
+          return frames == null || frames.isEmpty ? null : frames;
+        });
         expect(connect.single.type, MqttPacketType.connect);
         expect(runtime.pollMqttFrames(id, decoder), isNull);
         peers.add((socket, id, decoder));
@@ -123,9 +127,10 @@ void main() {
         ),
       );
       await second.flush();
-      final other = (await _pollUntil(
-        () => runtime.pollMqttFrames(secondId, secondDecoder),
-      )).single;
+      final other = (await _pollUntil(() {
+        final frames = runtime.pollMqttFrames(secondId, secondDecoder);
+        return frames == null || frames.isEmpty ? null : frames;
+      })).single;
       first.add(packet.sublist(8));
       await first.flush();
       final frames = <MqttFrame>[];

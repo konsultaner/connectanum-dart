@@ -145,6 +145,13 @@ abstract interface class NativeRuntimeWithMqttFrames
   List<MqttFrame>? pollMqttFrames(int connectionId, MqttFrameDecoder decoder);
 }
 
+/// Supplies independently owned packet storage without growing the Dart heap
+/// for large native MQTT publications. Runtimes without this optional capability
+/// retain the managed packet encoder.
+abstract interface class NativeRuntimeWithMqttPacketAllocation {
+  Uint8List allocateMqttPacket(int length);
+}
+
 /// Creates and reloads listeners without replacing process-wide configuration.
 abstract class NativeRuntimeWithRouterConfiguration implements NativeRuntime {
   bool get supportsRouterConfiguration;
@@ -2352,6 +2359,7 @@ class NativeTransportRuntime
         NativeRuntimeWithHandles,
         NativeRuntimeWithMessageFragments,
         NativeRuntimeWithMqttFrames,
+        NativeRuntimeWithMqttPacketAllocation,
         NativeRuntimeWithConfiguredListeners,
         NativeRuntimeWithRouterConfiguration,
         NativeRuntimeWithInternalCallForwarding {
@@ -2887,7 +2895,20 @@ class NativeTransportRuntime
     if (length == 0) return null;
     // The final decoder copies input into owned bodies synchronously. It cannot
     // invoke caller code or retain this view while another poll reuses it.
-    return decoder.add(_mqttReadBuffer!.asTypedList(length));
+    return decoder.add(
+      _mqttReadBuffer!.asTypedList(length),
+      allocateBody: NativeMqttFrameBufferAllocator.forLibrary(
+        _library,
+      ).allocateHeap,
+    );
+  }
+
+  @override
+  Uint8List allocateMqttPacket(int length) {
+    if (length < 16 * 1024) return Uint8List(length);
+    return NativeMqttFrameBufferAllocator.forLibrary(
+      _library,
+    ).allocateHeap(length);
   }
 
   int _pollMqttChunkLength(int connectionId) {
@@ -4038,6 +4059,14 @@ class NativeTransportRuntime
       }
       return;
     }
+    if (_trySendOwnedMessage(
+      connectionId,
+      payload.length,
+      (destination) => destination.setAll(0, payload),
+      'Failed to send message',
+    )) {
+      return;
+    }
     final ptr = calloc<ffi.Uint8>(payload.length);
     try {
       ptr.asTypedList(payload.length).setAll(0, payload);
@@ -4058,6 +4087,15 @@ class NativeTransportRuntime
       sendMessage(connectionId, Uint8List(0));
       return;
     }
+    if (_trySendOwnedMessage(connectionId, length, (destination) {
+      var offset = 0;
+      for (final part in fragments) {
+        destination.setRange(offset, offset + part.length, part);
+        offset += part.length;
+      }
+    }, 'Failed to send message fragments')) {
+      return;
+    }
     final ptr = calloc<ffi.Uint8>(length);
     try {
       final destination = ptr.asTypedList(length);
@@ -4073,6 +4111,39 @@ class NativeTransportRuntime
       }
     } finally {
       calloc.free(ptr);
+    }
+  }
+
+  bool _trySendOwnedMessage(
+    int connectionId,
+    int length,
+    void Function(Uint8List destination) fill,
+    String context,
+  ) {
+    final allocate = _bindings.ctOutboundBufferAlloc;
+    final release = _bindings.ctOutboundBufferFree;
+    final send = _bindings.ctSendMessageOwned;
+    if (allocate == null || release == null || send == null) return false;
+    final pointer = allocate(length);
+    if (pointer == ffi.nullptr) {
+      throw NativeTransportException(
+        NativeTransportErrorCode.io,
+        'Failed to allocate native outbound message buffer',
+      );
+    }
+    var consumed = false;
+    try {
+      fill(pointer.asTypedList(length));
+      _dartToNativeCopiedBytesTotal += length;
+      // The ABI consumes the allocation on queue rejection as well as success.
+      consumed = true;
+      final result = send(connectionId, pointer, length);
+      if (result != NativeTransportErrorCode.success) {
+        _throwForError(result, context);
+      }
+      return true;
+    } finally {
+      if (!consumed) release(pointer, length);
     }
   }
 

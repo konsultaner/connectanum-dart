@@ -378,6 +378,23 @@ class WampWorkloadRunner {
             'args_bytes=${event.argumentsBytes?.length ?? 0} '
             'kwargs_bytes=${event.argumentsKeywordsBytes?.length ?? 0}',
           );
+          if (scenario.pptScheme == null && event.pptScheme == null) {
+            int? eventWorker;
+            try {
+              eventWorker = _asInt(event.argumentsKeywords?['worker']);
+            } catch (error, stackTrace) {
+              _releaseMessagePayload(event.payload);
+              eventBuffer.closeWithError(error, stackTrace);
+              return;
+            }
+            // All workers share the topic. This receiver will never consume a
+            // different worker's payload, but it must retain its own future or
+            // out-of-order iterations for nextWhere to match later.
+            if (eventWorker != null && eventWorker != workerId) {
+              _releaseMessagePayload(event.payload);
+              return;
+            }
+          }
           eventBuffer.add(event);
         });
         final onRevoke = subscription.onRevoke;
@@ -2049,11 +2066,9 @@ class WampWorkloadRunner {
     if (length <= 0) {
       return '';
     }
-    final buffer = StringBuffer();
-    for (var i = 0; i < length; i++) {
-      buffer.writeCharCode(65 + (i % 26));
-    }
-    return buffer.toString();
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    return (alphabet * ((length + alphabet.length - 1) ~/ alphabet.length))
+        .substring(0, length);
   }
 
   bool _isTypedPptBenchmark(WampScenario scenario) =>

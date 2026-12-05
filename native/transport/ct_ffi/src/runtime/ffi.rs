@@ -6,7 +6,8 @@ use std::io::Cursor;
 use std::os::raw::{c_char, c_int, c_uint, c_void};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
-use base64::{engine::general_purpose::STANDARD as Base64Engine, Engine as _};
+use super::canonical_base64::STANDARD as Base64Engine;
+use base64::Engine as _;
 #[allow(unused_imports)]
 use bytes::Buf;
 use bytes::Bytes;
@@ -5820,7 +5821,7 @@ pub extern "C" fn ct_test_http3_stream_request(
                 .map_err(|_| ERR_INVALID_ARGUMENT)?;
             let mut builder = http::Request::builder().method(http_method).uri(uri);
             for (name, value) in &headers {
-                builder = builder.header(name.as_str(), value.as_str());
+                builder = builder.header(name.as_str(), value.as_bytes());
             }
             let request = builder.body(()).map_err(|_| ERR_INVALID_ARGUMENT)?;
             let mut stream = send_request.send_request(request).await.map_err(|err| {
@@ -6000,6 +6001,16 @@ pub extern "C" fn ct_test_clear_messages() -> c_int {
     SUCCESS
 }
 
+#[cfg(feature = "ffi-test")]
+static TEST_BORROWED_WAMP_SEND_COPIED_BYTES: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(0);
+
+#[cfg(feature = "ffi-test")]
+#[no_mangle]
+pub extern "C" fn ct_test_borrowed_wamp_send_copied_bytes() -> u64 {
+    TEST_BORROWED_WAMP_SEND_COPIED_BYTES.load(Ordering::Relaxed)
+}
+
 #[no_mangle]
 pub extern "C" fn ct_send_message(
     connection_id: c_int,
@@ -6017,7 +6028,10 @@ pub extern "C" fn ct_send_message(
             return ERR_INVALID_ARGUMENT;
         }
         let slice = unsafe { std::slice::from_raw_parts(payload_ptr, payload_len as usize) };
-        Bytes::copy_from_slice(slice)
+        let payload = Bytes::copy_from_slice(slice);
+        #[cfg(feature = "ffi-test")]
+        TEST_BORROWED_WAMP_SEND_COPIED_BYTES.fetch_add(payload_len as u64, Ordering::Relaxed);
+        payload
     };
     match send_wamp_message(connection_id, payload) {
         Ok(()) => SUCCESS,
@@ -9049,6 +9063,78 @@ mod tests {
     }
 
     #[test]
+    fn segmented_json_exports_preserve_argument_ownership_and_lazy_wire() {
+        let _guard = test_guard();
+        let args = Bytes::from(format!("[\"{}\"]", "a".repeat(65_532)));
+        let expected_args = args.to_vec();
+        let args_pointer = args.as_ptr();
+        let segments = vec![
+            Bytes::from_static(b"[36,7,9,{},"),
+            args.clone(),
+            Bytes::from_static(b",{\"worker\":7}]"),
+        ];
+        let expected_wire = WampRawFrame::from_segments(segments.clone()).into_bytes();
+        let parsed = parse_message_segments(RawSocketSerializer::Json, segments).unwrap();
+        let handle = store_parsed_message_wide(parsed);
+        drop(args);
+        let mut args_view = CtMessageByteView {
+            ptr: ptr::null(),
+            len: 0,
+            owner: ptr::null_mut(),
+        };
+        let mut kwargs_view = CtMessageByteView {
+            ptr: ptr::null(),
+            len: 0,
+            owner: ptr::null_mut(),
+        };
+        let mut wire_view = CtMessageByteView {
+            ptr: ptr::null(),
+            len: 0,
+            owner: ptr::null_mut(),
+        };
+        assert_eq!(
+            ct_message_buffer_export_wide(handle, 1, &mut args_view),
+            SUCCESS
+        );
+        assert_eq!(args_view.ptr, args_pointer);
+        assert_eq!(
+            ct_message_buffer_export_wide(handle, 2, &mut kwargs_view),
+            SUCCESS
+        );
+        super::super::message_handles::with_message(handle as u64, |message| {
+            assert!(message.raw.is_segmented());
+            assert!(!message.raw.has_contiguous_cache());
+        })
+        .unwrap();
+        assert_eq!(
+            ct_message_buffer_export_wide(handle, 0, &mut wire_view),
+            SUCCESS
+        );
+        super::super::message_handles::with_message(handle as u64, |message| {
+            assert!(message.raw.has_contiguous_cache());
+        })
+        .unwrap();
+        ct_message_release_wide(handle);
+        unsafe {
+            assert_eq!(
+                slice::from_raw_parts(args_view.ptr, args_view.len),
+                expected_args
+            );
+            assert_eq!(
+                slice::from_raw_parts(kwargs_view.ptr, kwargs_view.len),
+                b"{\"worker\":7}"
+            );
+            assert_eq!(
+                slice::from_raw_parts(wire_view.ptr, wire_view.len),
+                expected_wire.as_ref()
+            );
+        }
+        ct_message_buffer_free(args_view.owner);
+        ct_message_buffer_free(kwargs_view.owner);
+        ct_message_buffer_free(wire_view.owner);
+    }
+
+    #[test]
     fn message_binary_argument_length_keeps_segmented_frame_unflattened() {
         let _guard = test_guard();
         let frame = Bytes::from_static(&[0x94, 50, 77, 0x80, 0x91, 0xc4, 3, 1, 2, 3]);
@@ -12061,3 +12147,6 @@ mod tests {
         );
     }
 }
+
+#[path = "vm_base64_encode.rs"]
+mod vm_base64_encode;

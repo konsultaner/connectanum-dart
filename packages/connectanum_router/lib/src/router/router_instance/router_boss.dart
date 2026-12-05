@@ -149,6 +149,9 @@ class _RouterBoss {
   final Map<int, _WebSocketSelection> _webSocketSelectionByConnection = {};
   final RouterStateStore _stateStore;
   late final MqttQos0Broker _mqttBroker = MqttQos0Broker.native(
+    allocatePacket: runtime is NativeRuntimeWithMqttPacketAllocation
+        ? (runtime as NativeRuntimeWithMqttPacketAllocation).allocateMqttPacket
+        : null,
     onNativeClose: (connectionId, reason) => onEvent?.call({
       'source': 'boss',
       'type': 'mqtt_connection_closed',
@@ -1902,6 +1905,7 @@ class _RouterBoss {
         ..['type'] = 'worker_session_opened'
         ..addAll(message.cast<String, Object?>());
     } else if (type == 'worker_send_batch') {
+      WorkerFrameBatch.materialize(message);
       for (final frame in message['messages'] as List) {
         _handleEvent({...frame as Map, 'type': 'worker_send'});
       }

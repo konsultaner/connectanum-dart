@@ -339,6 +339,60 @@ void main() {
         });
       }
 
+      test(
+        'large router sends snapshot bytes without a second native copy',
+        () async {
+          final copiedBytes = ffi.DynamicLibrary.open(libraryPath!)
+              .lookupFunction<ffi.Uint64 Function(), int Function()>(
+                'ct_test_borrowed_wamp_send_copied_bytes',
+              );
+          final socket = await Socket.connect(
+            '127.0.0.1',
+            runtime.getLocalPort(listener),
+          );
+          addTearDown(() async {
+            await _socketQueues.remove(socket)?.cancel(immediate: true);
+            _socketLeftovers.remove(socket);
+            socket.destroy();
+          });
+          await _performHandshake(socket);
+          final connection = await _pollConnectionUntil(runtime, listener);
+          final expected = Uint8List.fromList(
+            utf8.encode(
+              jsonEncode([
+                36,
+                17,
+                29,
+                <String, Object?>{},
+                ['a' * (4 * 1024 * 1024)],
+                {'iteration': 1},
+              ]),
+            ),
+          );
+          final before = copiedBytes();
+          final whole = Uint8List.fromList(expected);
+          runtime.sendMessage(connection, whole);
+          whole.fillRange(0, whole.length, 0);
+          expect(await _readFrame(socket), orderedEquals(expected));
+          final parts = [
+            expected.sublist(0, 17),
+            Uint8List(0),
+            expected.sublist(17),
+          ];
+          runtime.sendMessageFragments(connection, parts);
+          for (final part in parts) {
+            part.fillRange(0, part.length, 0);
+          }
+          expect(await _readFrame(socket), orderedEquals(expected));
+          expect(
+            copiedBytes() - before,
+            0,
+            reason:
+                'Router enqueue must take its native snapshot without copying it again',
+          );
+        },
+      );
+
       test('native fragments form one owned RawSocket frame', () async {
         final socket = await Socket.connect(
           '127.0.0.1',
