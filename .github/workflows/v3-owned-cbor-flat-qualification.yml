@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        slot: [0, 1, 2, 3]
+        slot: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -100,7 +100,7 @@ jobs:
           import json
           from pathlib import Path
           slots=sorted(Path('out/slots').glob('v3-owned-cbor-flat-slot-*'))
-          assert len(slots)==4,'Every allocated hardware slot must be accounted for'
+          assert len(slots)==8,'Every allocated hardware slot must be accounted for'
           selected=[]
           for slot in slots:
               h=json.loads((slot/'selection/hardware.json').read_text())
@@ -117,12 +117,12 @@ jobs:
               assert len(target)==1
               selected.append({'slot':slot.name,'source':h['actualCommit'],'cpuSignature':h['cpuSignature'],'brokerPeakRssBytes':target[0]['processes']['broker']['peak_rss_bytes']})
           assert selected,'No V3 host admitted: no numeric qualification was obtained'
-          Path('out/qualification.json').write_text(json.dumps({'allSelectedV3SlotsPassed':True,'hardwareSlots':4,'selected':selected},indent=2))
+          Path('out/qualification.json').write_text(json.dumps({'allSelectedV3SlotsPassed':True,'hardwareSlots':8,'selected':selected},indent=2))
           print(json.dumps(selected))
           PY
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: v3-owned-mqtt-complete
+          name: v3-owned-cbor-flat-complete
           path: out/qualification.json
           if-no-files-found: error
