@@ -3,8 +3,9 @@
 import json
 import os
 
-REQUIRED = frozenset(('fast', 'verification', 'wamp-app', 'flatbuffers-binding',
-                      'native-memory', 'mutation-gates', 'mcp-mutations', 'browser-coverage'))
+REQUIRED = frozenset(('fast', 'verification', 'native-verification', 'consumers', 'wamp-app',
+                      'flatbuffers-binding', 'native-memory', 'mutation-gates', 'native-mutation',
+                      'binding-mutations', 'mcp-mutations', 'browser-coverage'))
 
 
 def main():

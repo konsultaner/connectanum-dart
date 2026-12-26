@@ -1,11 +1,41 @@
 # Project State
 
-Last updated: 2026-11-17
+Last updated: 2026-12-26
 Current branch: `codex/mutation-runner-speed`
-Current milestone: make full native campaigns restart-resumable, then measure
-both gates without narrowing inventories, tests, deadlines or evidence rules.
+Current milestone: reduce end-to-end CI time below two minutes without losing
+coverage, mutation detections or benchmark fidelity. Restart-resumable native
+campaigns and measurement of both independent 95% gates remain pending.
 The regression/mutation coverage objective remains open. The active plan is
 `docs/exec-plans/2026-09-15-regression-mutation-coverage.md`.
+
+CI scheduling (2026-12-26): the protected verification job now joins separate
+native, consumer and VM coverage jobs. Only the native mutation group waits
+for the shared library. Router binding and MCP use complete inventory merges;
+all 34 mutation targets remain required. No test results are reused. The new
+deployment audit option measures a full first attempt including queue time.
+The 120-second target and coverage parity are **not verified**: collect
+successful hosted runs of the original and updated branch revisions, then
+compare their artifacts with `tool/compare_ci_evidence.py`. The 67:06 run
+in the active plan is from another revision, not this branch's baseline.
+
+Hosted measurement (2026-12-26): unchanged run
+[51932878056](https://github.com/konsultaner/connectanum-dart/actions/runs/51932878056)
+failed Linux process inspection. The isolated candidate branch is
+`codex/ci-mutation-throughput`. The process-inspection-only revision
+[46e1feb3](https://github.com/konsultaner/connectanum-dart/actions/runs/51933519300)
+passed Fast Checks but failed native parallel fixtures and the WampApp
+Flutter WASM startup deadline. Neither run certifies parity. The new
+launcher compiles only package:test, not the tested code. All mutation
+classifications, case inventories and both coverage gates remain required.
+
+Local validation (2026-12-26): `bin/verify` passed, including 1,642 benchmark
+tests, 4,958 main router tests plus isolated suites, all package smokes and
+4,751 core / 2,829 client Chrome cases (20 native-only skips, no retries).
+The pre-change `bin/test-fast` timed out on a 90-second Cargo fixture; that
+suite passed in verification without changing the timeout. All 20 CI
+execution contracts passed again after tightening the artifact comparison.
+Log: `/tmp/connectanum-ci-check.jo961CH5/verify.log`, SHA-256
+`1e42b7dba4274b599b8e63e2b657eb3641415e2f1da26b32f98c971e26d6a51e`.
 
 Dart 3.14 toolchain follow-up (2026-11-17): the pre-change `bin/test-fast`
 passes on Dart 3.13.1. The standalone local SDK, `.tool-versions`, every direct

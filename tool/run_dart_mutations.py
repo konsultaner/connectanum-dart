@@ -18,10 +18,12 @@ import subprocess
 import sys
 import tempfile
 import time
+from urllib.parse import unquote, urlsplit
 
 
 PROCESS_OWNER_VARIABLE = 'CONNECTANUM_MUTATION_COMMAND_OWNER'
 MAC_OWNERSHIP_ATTEMPTS = 5
+LINUX_OWNERSHIP_ATTEMPTS = 5
 
 
 def mac_environment_has_owner(raw, owner):
@@ -56,18 +58,22 @@ def linux_start_ticks(pid):
 def process_has_owner(pid, token):
     owner = f'{PROCESS_OWNER_VARIABLE}={token}'.encode()
     if sys.platform == 'linux':
-        try:
-            return owner in Path(f'/proc/{pid}/environ').read_bytes().split(b'\0')
-        except PermissionError:
-            # Hosted runners can have protected same-UID services. A command
-            # token created in this process cannot have been inherited earlier.
+        for attempt in range(LINUX_OWNERSHIP_ATTEMPTS):
             try:
-                started = linux_start_ticks('self')
-            except OSError as error:
-                raise ValueError('Cannot establish Linux runner start time') from error
-            if linux_start_ticks(pid) < started:
-                return False
-            raise
+                return owner in Path(f'/proc/{pid}/environ').read_bytes().split(b'\0')
+            except PermissionError:
+                # Only a strictly older process provably predates our token.
+                try:
+                    started = linux_start_ticks('self')
+                except OSError as error:
+                    raise ValueError('Cannot establish Linux runner start time') from error
+                if linux_start_ticks(pid) < started:
+                    return False
+                # Concurrent exec/exit can temporarily deny a procfs read.
+                # Never turn a persistent denial into a negative ownership check.
+                if attempt == LINUX_OWNERSHIP_ATTEMPTS - 1:
+                    raise
+                time.sleep(.01)
     if sys.platform != 'darwin':
         raise OSError('Mutation process ownership requires Linux or macOS')
     # A process map can change repeatedly during parallel Cargo teardown. Use
@@ -302,11 +308,11 @@ def run(command, cwd, timeout, *, cancel_event=None):
                 time.sleep(min(0.02, max(0, cleanup_deadline - time.monotonic())))
                 members = remaining()
         except (OSError, subprocess.SubprocessError, ValueError) as error:
-            inspection_error = str(error)
+            inspection_error = error
         try:
             cleanup()
         except (OSError, subprocess.SubprocessError, ValueError) as error:
-            inspection_error = inspection_error or str(error)
+            inspection_error = inspection_error or error
         if members or inspection_error is not None:
             output += '\n' + json.dumps({
                 'type': 'connectanumInfrastructureError',
@@ -314,7 +320,9 @@ def run(command, cwd, timeout, *, cancel_event=None):
                            if inspection_error is not None else
                            'Test command left descendants alive after exit'),
                 'processes': members,
-                'inspectionError': inspection_error,
+                'inspectionError': str(inspection_error) if inspection_error is not None else None,
+                'inspectionType': type(inspection_error).__name__ if inspection_error is not None else None,
+                'inspectionErrno': getattr(inspection_error, 'errno', None),
             }) + '\n'
         return process.returncode, output
 
@@ -397,8 +405,9 @@ def classify(returncode, output):
     if not done or any(e.get('skipped') for e in completed):
         return 'error'
     # Compiler/load errors and infrastructure crashes are not assertion kills.
+    real_ids = {e['testID'] for e in real}
     if any(e.get('result') in ('error', 'failure') for e in completed
-           if e.get('testID') not in {r['testID'] for r in real}):
+           if e.get('testID') not in real_ids):
         load_errors = [e.get('error', '') for e in events if e.get('type') == 'error']
         compiler_messages = [e.get('message', '') for e in events if e.get('type') == 'print']
         if (any(re.search(r'\.dart:\d+:\d+:\s+Error:', message) for message in load_errors + compiler_messages)
@@ -415,9 +424,8 @@ def classify(returncode, output):
             return 'timeout'
         # Flutter can report a crashed tester as a completed error without an
         # error event. There is no observed test failure to credit in that case.
-        if any(e.get('result') == 'error' and not any(
-                item.get('type') == 'error' and item.get('testID') == e.get('testID')
-                for item in events) for e in real):
+        error_ids = {item.get('testID') for item in events if item.get('type') == 'error'}
+        if any(e.get('result') == 'error' and e.get('testID') not in error_ids for e in real):
             return 'error'
         if any(e.get('result') in ('error', 'failure') for e in real):
             return 'killed'
@@ -445,11 +453,14 @@ def kill_evidence(status, output):
               and not re.search(r'\((?:setUpAll|tearDownAll)\)$',
                                 tests[event['testID']]['name'])}
     assertions = errors = unknown = 0
-    diagnostics = list(flutter_failure_diagnostics(events))
+    failures_by_id = collections.defaultdict(list)
+    for event in events:
+        if event.get('type') == 'error':
+            failures_by_id[event.get('testID')].append(event)
+    for event in flutter_failure_diagnostics(events):
+        failures_by_id[event['testID']].append(event)
     for identifier in failed:
-        failures = [event for event in events
-                    if event.get('type') == 'error' and event.get('testID') == identifier]
-        failures.extend(event for event in diagnostics if event['testID'] == identifier)
+        failures = failures_by_id[identifier]
         if not failures:
             unknown += 1
         for event in failures:
@@ -487,6 +498,80 @@ def run_test_commands(commands, cwd, timeout):
         if status != 'survived':
             return code, '\n'.join(logs), status
     return 0, '\n'.join(logs), 'survived'
+
+
+def check_launcher_control(baseline, candidate):
+    """Compare completed cases, including duplicates, not volatile IDs or timings."""
+    def inventory(log):
+        events = machine_events(log)
+        starts = [e for e in events if e.get('type') == 'start']
+        if (len(starts) != 1 or sum(e.get('type') == 'done' for e in events) != 1
+                or classify(0, log) != 'survived'):
+            raise ValueError('Incomplete launcher control')
+        suites, tests, results = {}, {}, collections.Counter()
+        for event in events:
+            if event.get('type') == 'suite':
+                suite = event['suite']
+                suites[suite['id']] = (suite['platform'], suite['path'])
+            elif event.get('type') == 'testStart':
+                test = event['test']
+                tests[test['id']] = (*suites[test['suiteID']], test['name'])
+            elif event.get('type') == 'testDone':
+                results[tests.pop(event['testID']), event['result'],
+                        bool(event.get('skipped')), bool(event.get('hidden'))] += 1
+        if tests or not results:
+            raise ValueError('Missing completed tests in launcher control')
+        return starts[0]['runnerVersion'], starts[0]['protocolVersion'], results
+
+    if inventory(baseline) != inventory(candidate):
+        raise ValueError('Test launcher changed the clean suite')
+
+
+class TestLauncher:
+    """Only snapshot package:test's CLI. Each invocation still loads the tests afresh."""
+    def __init__(self, work):
+        self.config = work / '.dart_tool/package_config.json'
+        self.snapshot = work / '.dart_tool/mutation-test-cli.jit'
+        self.hashes = None
+
+    def fingerprints(self):
+        return {key: hashlib.sha256(path.read_bytes()).hexdigest() for key, path in (
+            ('snapshotSha256', self.snapshot), ('packageConfigSha256', self.config))}
+
+    def verify(self):
+        if self.hashes != self.fingerprints():
+            raise ValueError('Mutation test launcher or package resolution changed')
+
+    def prepare(self, command, cwd, timeout, baseline, output, name):
+        if command[:2] != ['dart', 'test']:
+            raise ValueError('Only Dart test commands can use the precompiled launcher')
+        packages = '--packages=' + str(self.config)
+        warm = ['dart', '--enable-asserts', packages, str(self.snapshot), *command[2:]]
+        evidence = {}
+        if self.hashes is None:
+            config = json.loads(self.config.read_text())
+            entry, = [urlsplit(item['rootUri']) for item in config['packages'] if item['name'] == 'test']
+            if entry.scheme != 'file' or entry.netloc or not entry.path.startswith('/'):
+                raise ValueError('Expected a local package:test dependency')
+            script = Path(unquote(entry.path)) / 'bin/test.dart'
+            train = ['dart', 'compile', 'jit-snapshot', '--enable-asserts', packages,
+                     '-o', str(self.snapshot), str(script), *command[2:]]
+            code, log = run(train, cwd, timeout)
+            (output / f'{name}-launcher-training.log').write_text(log)
+            if code != 0:
+                raise RuntimeError(f'{name}: failed to compile the test launcher')
+            check_launcher_control(baseline, log)
+            evidence['trainingSha256'] = hashlib.sha256(log.encode()).hexdigest()
+            self.hashes = self.fingerprints()
+        self.verify()
+        code, control, status = run_test_commands([warm], cwd, timeout)
+        (output / f'{name}-launcher-control.log').write_text(control)
+        if code != 0 or status != 'survived':
+            raise RuntimeError(f'{name}: precompiled test launcher failed its control')
+        check_launcher_control(baseline, control)
+        self.verify()
+        return warm, {**self.hashes, **evidence, 'command': warm,
+                      'controlSha256': hashlib.sha256(control.encode()).hexdigest()}
 
 
 def apply_mutation(source, mutation):
@@ -737,6 +822,8 @@ def main():
     parser.add_argument('--timeout', type=float, default=45)
     parser.add_argument('--shard-index', type=int)
     parser.add_argument('--shard-count', type=int)
+    parser.add_argument('--precompile-test-cli', action='store_true',
+                        help='Compile only the workspace package:test launcher, not tests or inputs')
     parser.add_argument('--threshold', type=float, default=95,
                         help='minimum adjusted assertion-based mutation score (default: 95)')
     mode = parser.add_mutually_exclusive_group()
@@ -765,6 +852,11 @@ def main():
     unknown = set(selected) - config.keys()
     if unknown:
         parser.error(f'Unknown targets: {sorted(unknown)}')
+    if args.precompile_test_cli and any(
+            target.get('requiresNativeLibrary') or target.get('testRunner', 'dart') != 'dart'
+            or target.get('isolateTestFiles') or target.get('testRoot') in APPLICATION_ROOTS
+            for target in (config[name] for name in selected)):
+        parser.error('Precompilation requires non-native workspace Dart targets')
     if sharded and (len(selected) != 1 or config[selected[0]].get('requiresNativeLibrary')
                     or config[selected[0]].get('testRunner', 'dart') != 'dart'):
         parser.error('Sharding requires one non-native Dart target')
@@ -788,11 +880,14 @@ def main():
     if sharded:
         report['shard'] = {'index': args.shard_index, 'count': args.shard_count}
         report['shardComplete'] = False
+    if args.precompile_test_cli:
+        report['precompileTestCli'] = True
     report_path = args.output / 'mutation-report.json'
 
-    def save():
+    def save(*, checkpoint=False):
         temporary_report = report_path.with_suffix('.tmp')
-        temporary_report.write_text(json.dumps(report, indent=2) + '\n')
+        # Use the fast encoder for per-mutant checkpoints; retain every field.
+        temporary_report.write_text(json.dumps(report, indent=None if checkpoint else 2) + '\n')
         temporary_report.replace(report_path)
 
     save()
@@ -803,6 +898,7 @@ def main():
         code, output = run(['dart', 'pub', 'get', '--offline'], work, 120)
         if code != 0:
             raise RuntimeError('Isolated dependency resolution failed: ' + output[-2000:])
+        launcher = TestLauncher(work) if args.precompile_test_cli else None
         for name in selected:
             target = config[name]
             engine, platform, compiler = execution_configuration(target)
@@ -940,6 +1036,11 @@ def main():
             if result['baseline'] != 'survived':
                 save()
                 raise RuntimeError(f'{name}: unmutated baseline did not pass ({result["baseline"]})')
+            mutation_commands = commands
+            if launcher:
+                warm, result['launcher'] = launcher.prepare(
+                    command, test_cwd, args.timeout, output, args.output, name)
+                mutation_commands = [warm]
             save()
             for index, mutation in enumerate([] if args.baseline_only else mutations):
                 path = work / mutation['file']
@@ -949,7 +1050,7 @@ def main():
                 mutated = apply_mutation(source, mutation)
                 try:
                     path.write_text(mutated)
-                    code, output, status = run_test_commands(commands, test_cwd, args.timeout)
+                    code, output, status = run_test_commands(mutation_commands, test_cwd, args.timeout)
                     mutation_unchanged = path.is_file() and path.read_text() == mutated
                     if not mutation_unchanged:
                         status = 'error'
@@ -978,9 +1079,11 @@ def main():
                 result['outcomes'].append(outcome)
                 (args.output / log_name).write_text(output)
                 result.update(summarize(result['outcomes']))
-                save()
+                save(checkpoint=True)
                 print(f'{name} {index + 1}/{len(mutations)} {status}: '
                       f'{mutation["file"]}:{mutation["line"]} {mutation["operator"]}', flush=True)
+            if launcher:
+                launcher.verify()
             code, output, status = run_test_commands(commands, test_cwd, args.timeout)
             result['restoredBaseline'] = status
             result['restoredBaselineExitCode'] = code

@@ -53,6 +53,19 @@ def assertion(line=50, message='assertion `left == right` failed'):
     return f"thread 'tests::expected' (123) panicked at core/src/lib.rs:{line}:5:\n{message}\n"
 
 
+class CollectorDiagnosticsTests(unittest.TestCase):
+    def test_infrastructure_details_never_print_argv_or_environment(self):
+        error = {'type': 'connectanumInfrastructureError', 'reason': 'secret',
+                 'inspectionType': 'PermissionError', 'inspectionErrno': 13,
+                 'inspectionError': 'secret', 'processes': [{'executable': 'secret'}]}
+        log = 'secret\n' + json.dumps(error)
+        self.assertEqual(collector.failure_details(0, log),
+                         'exit=0, remaining=1, inspection=PermissionError, errno=13')
+        self.assertEqual(collector.failure_details(None, 'secret'), 'exit=None')
+        error.update(inspectionType='secret', inspectionErrno='secret')
+        self.assertNotIn('secret', collector.failure_details(2, json.dumps(error)))
+
+
 class NativeMutationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

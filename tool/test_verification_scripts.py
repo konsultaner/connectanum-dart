@@ -370,10 +370,29 @@ test -s native/transport/Cargo.lock
             'client-message-binding-vm': 90, 'router-message-binding-vm': 90}
         for target, minutes in minimum.items():
             self.assertGreaterEqual(budgets[target], minutes)
-        shards = workflow.split('\n  mcp-shards:', 1)[1].split('\n  mcp-mutations:', 1)[0]
-        self.assertIn('shard: [0, 1, 2, 3, 4, 5]', shards)
-        self.assertIn('--shard-count 6', shards)
-        self.assertNotIn('--threshold', shards)
+        for prefix, target, count, label in (
+                ('mcp', 'mcp-library', 10, 'MCP'),
+                ('binding', 'router-message-binding-vm', 3, 'Router Binding')):
+            with self.subTest(target=target):
+                shards = workflow.split(f'\n  {prefix}-shards:', 1)[1].split(
+                    f'\n  {prefix}-mutations:', 1)[0]
+                gate = workflow.split(f'\n  {prefix}-mutations:', 1)[1].split('\n\n', 1)[0]
+                self.assertIn(f'shard: {list(range(count))}', shards)
+                self.assertIn(f'name: {label} Mutation Shard ' + '${{ matrix.shard }}', shards)
+                self.assertIn('fail-fast: false', shards)
+                self.assertIn('timeout-minutes: 90', shards)
+                self.assertIn(f'bin/test-mutations --target {target} --shard-index "${{{{ matrix.shard }}}}"', shards)
+                self.assertIn(f'needs: {prefix}-shards', gate)
+                self.assertIn(f'needs.{prefix}-shards.result', gate)
+                self.assertIn('test "$SHARD_RESULT" = success', gate)
+                self.assertIn(f'pattern: mutations-{prefix}-shard-*', gate)
+                self.assertIn(f'name: mutations-{prefix}-shard-${{{{ matrix.shard }}}}', shards)
+                self.assertIn(f'tool/merge_dart_mutation_shards.py --input out/{prefix}-shards', gate)
+                for block in (shards, gate):
+                    self.assertIn(f'--shard-count {count}', block)
+                    self.assertIn('if-no-files-found: error', block)
+                    self.assertNotIn('--threshold', block)
+                    self.assertNotIn('continue-on-error', block)
 
     def assert_mutation_targets(self, targets):
         groups = json.loads((REPO_ROOT / 'tool/ci_mutation_groups.json').read_text())
@@ -882,20 +901,20 @@ fi
 
     def test_hosted_regression_jobs_run_real_llvm_fixture(self) -> None:
         workflow = (REPO_ROOT / '.github/workflows/dart.yml').read_text()
-        job = workflow.split('\n  verification:', 1)[1].split('\n  mutation-gates:', 1)[0]
+        job = workflow.split('\n  native-verification:', 1)[1].split('\n  consumers:', 1)[0]
         self.assertIn("native-tools: 'true'", job)
         self.assertIn("CONNECTANUM_TEST_LLVM_COVERAGE: '1'", job)
-        self.assertIn('run: bin/verify', job)
+        self.assertIn('run: bin/test-all --ci-lane native', job)
         action = (REPO_ROOT / '.github/actions/setup-ci/action.yml').read_text()
         self.assertIn('cargo install cargo-llvm-cov --locked --version 0.9.1', action)
         self.assertIn('components: rustfmt, clippy, llvm-tools-preview', action)
 
     def test_hosted_regression_jobs_run_real_native_mutation_fixture(self) -> None:
         workflow = (REPO_ROOT / '.github/workflows/dart.yml').read_text()
-        job = workflow.split('\n  verification:', 1)[1].split('\n  mutation-gates:', 1)[0]
+        job = workflow.split('\n  native-verification:', 1)[1].split('\n  consumers:', 1)[0]
         self.assertIn("native-tools: 'true'", job)
         self.assertIn("CONNECTANUM_TEST_LLVM_COVERAGE: '1'", job)
-        self.assertIn('run: bin/verify', job)
+        self.assertIn('run: bin/test-all --ci-lane native', job)
         action = (REPO_ROOT / '.github/actions/setup-ci/action.yml').read_text()
         self.assertIn('cargo install cargo-mutants --locked --version 27.1.0', action)
         self.assertIn('components: rustfmt, clippy, llvm-tools-preview', action)

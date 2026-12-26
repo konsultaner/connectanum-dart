@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import shutil
 import sys
@@ -17,6 +18,24 @@ TARGET_PROVENANCE = ('sources', 'tests', 'generated', 'selected', 'platform', 't
                      'mutationLineRanges', 'testName', 'equivalenceReasons', 'testCommands')
 
 
+def check_launcher(directory, name, target):
+    launcher = target.get('launcher', {})
+    command = launcher.get('command', [])
+    if (len(command) < 4 or command[:2] != ['dart', '--enable-asserts']
+            or not command[2].startswith('--packages=') or not command[3].endswith('.jit')
+            or [['dart', 'test', *command[4:]]] != target['testCommands']
+            or any(not re.fullmatch('[a-f0-9]{64}', launcher.get(key, ''))
+                   for key in ('snapshotSha256', 'packageConfigSha256'))):
+        raise ValueError('Missing or incompatible Dart launcher')
+    baseline = (directory / f'{name}-baseline.log').read_text()
+    for phase in ('training', 'control'):
+        log = directory / f'{name}-launcher-{phase}.log'
+        if hashlib.sha256(log.read_bytes()).hexdigest() != launcher.get(phase + 'Sha256'):
+            raise ValueError('Invalid launcher control digest')
+        runner.check_launcher_control(baseline, log.read_text())
+    return launcher
+
+
 def merge(paths, expected, count):
     if len(paths) != count or count < 1 or len(expected['scope']) != 1:
         raise ValueError('Expected exactly one report per shard and one target')
@@ -27,10 +46,11 @@ def merge(paths, expected, count):
         raise ValueError('Duplicate full-inventory mutation IDs')
     outcomes = {}
     baseline_evidence = []
+    launchers = []
     seen = set()
     for path in paths:
         report = json.loads(path.read_text(), object_pairs_hook=runner.unique_json_object)
-        if any(report.get(key) != expected.get(key) for key in PROVENANCE):
+        if any(report.get(key) != expected.get(key) for key in (*PROVENANCE, 'precompileTestCli')):
             raise ValueError('Shard provenance differs from independently generated inventory')
         shard = report.get('shard', {})
         index = shard.get('index')
@@ -42,6 +62,10 @@ def merge(paths, expected, count):
             raise ValueError('Missing, duplicate, incomplete or incompatible shard')
         seen.add(index)
         target = report['targets'][name]
+        if expected.get('precompileTestCli'):
+            launchers.append({**check_launcher(path.parent, name, target), 'shard': index})
+        elif 'launcher' in target:
+            raise ValueError('Unexpected precompiled launcher')
         reference = expected['targets'][name]
         if (any(target.get(key) != reference.get(key) for key in TARGET_PROVENANCE)
                 or target.get('inventory') != inventory):
@@ -93,6 +117,8 @@ def merge(paths, expected, count):
         raise ValueError('Full mutation inventory was not completed')
     target = {**expected['targets'][name], 'outcomes': [outcomes[key] for key in sorted(outcomes)]}
     target.update(runner.summarize(target['outcomes']))
+    if launchers:
+        target['shardLaunchers'] = launchers
     target.update(baseline='survived', baselineExitCode=0, restoredBaseline='survived',
                   restoredBaselineExitCode=0, shardBaselineEvidence=baseline_evidence)
     target['gatePassed'] = runner.passes_assertion_gate(target, expected['gate']['threshold'])
@@ -107,11 +133,13 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--target', required=True)
     parser.add_argument('--shard-count', type=int, required=True)
+    parser.add_argument('--precompile-test-cli', action='store_true')
     args = parser.parse_args()
     paths = sorted(args.input.rglob('mutation-report.json'))
     args.output.mkdir(parents=True, exist_ok=False)
     inventory_dir = args.output / 'independent-inventory'
     subprocess.run([sys.executable, str(runner.ROOT / 'tool/run_dart_mutations.py'),
+                    *(['--precompile-test-cli'] if args.precompile_test_cli else []),
                     '--target', args.target, '--list', '--output', str(inventory_dir)], check=True)
     expected = json.loads((inventory_dir / 'mutation-report.json').read_text())
     report = merge(paths, expected, args.shard_count)
@@ -120,6 +148,10 @@ def main():
         shard = json.loads(path.read_text())
         target = shard['targets'][args.target]
         index = shard['shard']['index']
+        if args.precompile_test_cli:
+            for phase in ('training', 'control'):
+                shutil.copy2(path.parent / f'{args.target}-launcher-{phase}.log',
+                             args.output / f'{args.target}-shard-{index}-launcher-{phase}.log')
         for outcome in target['outcomes']:
             shutil.copy2(path.parent / outcome['log'], args.output / outcome['log'])
         for phase, label in (('baseline', 'baseline'), ('restoredBaseline', 'restored-baseline')):

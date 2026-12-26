@@ -33,6 +33,54 @@ def write_reporter_fixture_dependencies(work):
 
 
 class MutationRunnerTests(unittest.TestCase):
+    def test_precompiled_control_requires_identical_complete_suite(self):
+        def control(name='one', platform='vm', hidden=False, skipped=False, version='1'):
+            return events(
+                {'type': 'start', 'runnerVersion': version, 'protocolVersion': '0.1.1'},
+                {'type': 'suite', 'suite': {'id': 7, 'platform': platform, 'path': 'a.dart'}},
+                {'type': 'testStart', 'test': {'id': 3, 'suiteID': 7, 'name': name}},
+                {'type': 'testDone', 'testID': 3, 'result': 'success', 'hidden': hidden,
+                 'skipped': skipped}, {'type': 'done', 'success': True})
+        baseline = control()
+        runner.check_launcher_control(baseline, baseline)
+        for invalid in (control('two'), control(platform='chrome'), control(hidden=True),
+                        control(skipped=True), control(version='2'), baseline + '\n' + baseline,
+                        'not json', baseline.replace('a.dart', 'b.dart')):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                runner.check_launcher_control(baseline, invalid)
+
+    def test_real_precompiled_launcher_reads_each_changed_source_and_restoration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            write_reporter_fixture_dependencies(work)
+            source = work / 'value.dart'
+            source.write_text('bool enabled() => true;')
+            (work / 'value_test.dart').write_text(
+                "import 'package:test/test.dart';\nimport 'value.dart';\n"
+                "void main() { test('truth', () { assert(enabled(), 'CLI checked assertion'); "
+                "expect(enabled(), isTrue); }); }")
+            code, log = run(['dart', 'pub', 'get', '--offline'], work, 120)
+            self.assertEqual(code, 0, log)
+            cmd = runner.test_command({}, ['value_test.dart'], 5)
+            code, baseline, status = runner.run_test_commands([cmd], work, 45)
+            self.assertEqual((code, status), (0, 'survived'), baseline)
+            launcher = runner.TestLauncher(work)
+            warm, evidence = launcher.prepare(cmd, work, 45, baseline, work, 'fixture')
+            self.assertEqual(warm[4:], cmd[2:])
+            self.assertIn('--enable-asserts', warm)
+            self.assertEqual(evidence['snapshotSha256'],
+                             runner.hashlib.sha256(launcher.snapshot.read_bytes()).hexdigest())
+            for value, expected in [('false', 'killed'), ('broken', 'compileError'), ('true', 'survived')]:
+                source.write_text(f'bool enabled() => {value};')
+                for command in (warm, cmd):
+                    code, log, status = runner.run_test_commands([command], work, 45)
+                    self.assertEqual(status, expected, log)
+                    if value == 'false':
+                        self.assertIn('CLI checked assertion', log)
+            launcher.snapshot.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'changed'):
+                launcher.verify()
+
     def test_mutation_line_ranges_select_a_source_matched_slice(self):
         mutations = [
             {'file': 'lib/source.dart', 'line': 10},
@@ -266,6 +314,40 @@ class MutationRunnerTests(unittest.TestCase):
                               'log': 'linked.log'}]}}}))
             with self.assertRaisesRegex(ValueError, 'escapes report directory'):
                 evidence_audit.audit(source)
+
+    def test_many_failures_do_not_rescan_the_report_for_each_test(self):
+        # Count event lookups rather than imposing a host-dependent timing limit.
+        lookups = 0
+
+        class Event(dict):
+            def get(self, *args):
+                nonlocal lookups
+                lookups += 1
+                return super().get(*args)
+
+            def __getitem__(self, key):
+                nonlocal lookups
+                lookups += 1
+                return super().__getitem__(key)
+
+        stream = [Event(type='start')]
+        for index in range(160):
+            stream.extend([
+                Event(type='testStart', test={'id': index, 'name': f'test {index}'}),
+                Event(type='error', testID=index, isFailure=index % 2 == 0, error='mismatch'),
+                Event(type='testDone', testID=index, result='failure' if index % 2 == 0 else 'error'),
+            ])
+        stream.append(Event(type='done', success=False))
+        with patch.object(runner, 'machine_events', return_value=stream):
+            self.assertEqual(classify(1, ''), 'killed')
+            self.assertEqual(runner.kill_evidence('killed', ''), {
+                'cause': 'mixed', 'assertionFailures': 80, 'testErrors': 80,
+                'unclassifiedFailures': 0})
+            self.assertLess(lookups, 40 * len(stream))
+            stream[-3]['error'] = 'TimeoutException: final deadline'
+            self.assertEqual(classify(1, ''), 'timeout')
+            del stream[-3]
+            self.assertEqual(classify(1, ''), 'error')
 
     def test_kill_evidence_distinguishes_assertions_errors_and_missing_events(self):
         for flags, cause in (([True], 'assertion'), ([False], 'testError'),
@@ -971,6 +1053,22 @@ class MutationRunnerTests(unittest.TestCase):
                 patch.object(Path, 'read_bytes', return_value=b'CONNECTANUM_MUTATION_COMMAND_OWNER=token\0'), \
                 patch.object(Path, 'read_text', side_effect=AssertionError('unexpected stat')):
             self.assertTrue(runner.process_has_owner(123, 'token'))
+
+    def test_linux_concurrent_exec_requires_positive_ownership_or_disappearance(self):
+        owner = b'CONNECTANUM_MUTATION_COMMAND_OWNER=token\0'
+        with patch.object(runner.sys, 'platform', 'linux'), \
+                patch.object(runner, 'linux_start_ticks', return_value=100), \
+                patch.object(runner.time, 'sleep'):
+            for value, expected in ((owner, True), (b'OTHER=yes\0', False)):
+                with patch.object(Path, 'read_bytes', side_effect=[PermissionError(), value]):
+                    self.assertIs(runner.process_has_owner(123, 'token'), expected)
+            with patch.object(Path, 'read_bytes', side_effect=[PermissionError(), FileNotFoundError()]):
+                with self.assertRaises(FileNotFoundError):
+                    runner.process_has_owner(123, 'token')
+            with patch.object(Path, 'read_bytes', side_effect=PermissionError()) as read:
+                with self.assertRaises(PermissionError):
+                    runner.process_has_owner(123, 'token')
+                self.assertEqual(read.call_count, 5)
 
     def test_linux_cleanup_pins_identity_before_reading_ownership(self):
         order = []

@@ -35,6 +35,67 @@ Those modes exit non-zero when the latest `CI` run is missing `Fast Checks` or
 or when the hosted logs contain high-signal warning, deprecation, skipped-test,
 rawsocket reset, or connection-noise patterns.
 
+To check the separate **under two minutes** objective on an exact pushed
+checkout, use:
+
+```sh
+bin/audit-github-deployment-chain --branch "$(git branch --show-current)" \
+  --require-ci-under-two-minutes --require-clean-latest-ci-logs
+```
+
+The timing option requires a clean CI job inventory and a first attempt.
+It measures GitHub's `createdAt` to `updatedAt` for the completed run, including
+queueing, uploads and final aggregation. Later metadata updates can overstate
+the interval. A rerun, a nonpositive interval or a duration of 120 seconds or
+more cannot certify the objective. This is an audit, not a workflow timeout.
+Compare coverage summaries and mutation artifacts with the baseline separately;
+passing an unchanged floor does not by itself establish equal coverage.
+
+For CI-only changes, use fresh directories and the full checkout SHAs of two
+independently verified green CI runs with identical tested sources. Do not mix
+attempts or use an unrelated branch as a baseline:
+
+```sh
+gh run download "$BEFORE_RUN" -D "$BEFORE_DIR"
+gh run download "$AFTER_RUN" -D "$AFTER_DIR"
+python3 tool/compare_ci_evidence.py \
+  --before "$BEFORE_DIR" --before-sha "$BEFORE_SHA" \
+  --after "$AFTER_DIR" --after-sha "$AFTER_SHA"
+```
+
+The comparison requires the same measured source lines in five LCOV reports
+and checks previously covered lines individually. It compares all 34 scored
+mutation targets by ID and rejects changes to test/source fingerprints, viable
+denominators or equivalences, including a lost assertion kill masked by a new
+kill elsewhere. It compares reports, not the authenticity of downloads or
+the benchmark results; it does not replace the per-run raw evidence checks.
+
+When optimizing the runner itself, append `--verify-runner-change` to that
+comparison. Both full commits must be present locally. The comparator pins
+each runner digest to its commit, rejects changes to tested inputs and
+rechecks the per-mutant raw log digests, classifications, completed test
+names (including duplicates) and assertion failures. Keep both artifact
+trees intact, including per-shard control logs. A failed or partial reference
+cannot certify no loss.
+
+For workspace-only non-native Dart groups, `--precompile-test-cli` creates
+a private JIT snapshot of the resolved package:test command once per job.
+It does not snapshot the tests, mutated sources or results. Every mutant
+still runs in a new process with the same test arguments and deadline.
+Normal `dart test` runs before and after each target. An additional clean
+control must match the canonical case inventory, platform, reporter version
+and outcomes before any mutant runs. A failed control aborts the job.
+Native, standalone and Flutter targets use the original launcher.
+
+The protected `Full Verify` joins Rust/native tooling, VM coverage and package
+consumers on separate runners. All three validate the same-run ffi-test artifact.
+The benchmark suite and its child coverage stay inside the VM job; library
+and packaging coverage still come from the same raw results. Only the native
+mutation group needs that binary. Router binding and MCP use separate complete
+inventory merges (three and ten partitions respectively). An absent shard,
+failed job, mismatched source or corrupt outcome prevents success. No test
+result is cached. The standalone benchmark and release workflows are unchanged.
+
 Use log-scan mode without failing the audit when manually triaging a run:
 
 ```sh

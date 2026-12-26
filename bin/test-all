@@ -4,11 +4,22 @@ set -euo pipefail
 
 source "$(dirname "$0")/common.sh"
 
+# Only the protected CI fan-out may select a portion of the canonical run.
+lane=all
+if (( $# )); then
+  if [[ "${CONNECTANUM_CI_VERIFY:-0}" != 1 || $# != 2 || "$1" != --ci-lane ]]; then
+    printf 'Expected no arguments, or --ci-lane native|coverage|consumers in CI.\n' >&2
+    exit 2
+  fi
+  case "$2" in
+    native|coverage|consumers) lane="$2" ;;
+    *) printf 'Unknown CI verification lane: %s\n' "$2" >&2; exit 2 ;;
+  esac
+fi
+
 cd_repo_root
 dart_workspace_bootstrap
 cargo_workspace_check
-"$ROOT_DIR/bin/test-native-coverage-tools"
-"$ROOT_DIR/bin/test-native-mutation-tools"
 
 run_client_vm_tests() {
   dart test packages/connectanum_client/test/client_test.dart
@@ -191,7 +202,13 @@ run_client_browser_websocket_test() {
   )
 }
 
-if native_runtime_supported; then
+run_native_tests() {
+  "$ROOT_DIR/bin/test-native-coverage-tools"
+  "$ROOT_DIR/bin/test-native-mutation-tools"
+  if ! native_runtime_supported; then
+    printf 'Native Rust runtime tests require Linux or macOS; skipping them on %s.\n' "$(uname -s)"
+    return 0
+  fi
   python3 tool/check_rustls_source.py
   python3 tool/test_check_rustls_source.py
   cargo_with_retry test \
@@ -212,8 +229,13 @@ if native_runtime_supported; then
     --features ffi-test \
     -- --test-threads=1
   cargo_with_retry test --manifest-path native/bench/Cargo.toml
-else
-  printf 'Native Rust runtime tests require Linux or macOS; skipping them on %s.\n' "$(uname -s)"
+}
+
+if [[ "$lane" == all || "$lane" == native ]]; then
+  run_native_tests
+  if [[ "$lane" == native ]]; then
+    exit 0
+  fi
 fi
 
 build_native_ffi_test_release
@@ -221,10 +243,12 @@ build_native_ffi_test_release
 if [[ "${CONNECTANUM_CI_VERIFY:-0}" != "1" ]]; then
   "$ROOT_DIR/bin/test-tooling"
 fi
-if [[ "${CONNECTANUM_CI_VERIFY:-0}" == "1" ]]; then
+if [[ "$lane" == coverage ]]; then
+  exec "$ROOT_DIR/bin/test-coverage"
+elif [[ "$lane" == all && "${CONNECTANUM_CI_VERIFY:-0}" == "1" ]]; then
   # These are the complete VM suites, retaining every isolated runtime process.
   "$ROOT_DIR/bin/test-coverage"
-else
+elif [[ "$lane" == all ]]; then
   dart test packages/connectanum_core/test
   dart test packages/connectanum_mcp/test
   dart test packages/connectanum/test

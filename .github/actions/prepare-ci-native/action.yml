@@ -1,0 +1,12 @@
+name: Prepare the shared ffi-test library
+description: Validate the current run's source, toolchain, lock and library before reuse
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: ci-native-ffi-test
+        path: out/ci-native
+    - name: Validate shared native identity
+      shell: bash
+      run: python3 tool/ci_native_artifact.py prepare --directory out/ci-native

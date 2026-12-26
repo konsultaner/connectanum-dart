@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import patch
 
 import ci_native_artifact
+import compare_ci_evidence as compare
 import merge_dart_mutation_shards as merger
 
 import run_dart_mutations as runner
@@ -112,21 +113,24 @@ class RequiredGateTests(unittest.TestCase):
             capture_output=True, text=True, timeout=10)
 
     def test_required_gate_accepts_only_complete_success(self):
-        names = ('fast', 'verification', 'wamp-app', 'flatbuffers-binding', 'native-memory',
-                 'mutation-gates', 'mcp-mutations', 'browser-coverage')
+        names = ('fast', 'verification', 'native-verification', 'consumers', 'wamp-app',
+                 'flatbuffers-binding', 'native-memory', 'mutation-gates', 'native-mutation',
+                 'binding-mutations', 'mcp-mutations', 'browser-coverage')
         needs = {name: {'result': 'success'} for name in names}
         self.assertEqual(self.execute(needs).returncode, 0)
-        for status in ('failure', 'skipped', 'cancelled', 'pending', None):
-            broken = copy.deepcopy(needs)
-            broken['verification']['result'] = status
-            with self.subTest(status=status):
-                self.assertNotEqual(self.execute(broken).returncode, 0)
-        for broken in ({}, {k: v for k, v in needs.items() if k != 'mcp-mutations'}):
-            self.assertNotEqual(self.execute(broken).returncode, 0)
+        for name in names:
+            for status in ('failure', 'skipped', 'cancelled', 'pending', None):
+                broken = copy.deepcopy(needs)
+                broken[name]['result'] = status
+                with self.subTest(name=name, status=status):
+                    self.assertNotEqual(self.execute(broken).returncode, 0)
+            self.assertNotEqual(self.execute({k: v for k, v in needs.items() if k != name}).returncode, 0)
+        self.assertNotEqual(self.execute({**needs, 'extra': {'result': 'success'}}).returncode, 0)
+        self.assertNotEqual(self.execute({}).returncode, 0)
 
 
 class AggregateTests(unittest.TestCase):
-    def fixture(self, root, survivor=None):
+    def fixture(self, root, survivor=None, count=6):
         inventory = ShardingTests().inventory(20)
         passed = '\n'.join(json.dumps(e) for e in (
             {'type': 'testStart', 'test': {'id': 1, 'name': 'contract'}},
@@ -139,6 +143,10 @@ class AggregateTests(unittest.TestCase):
             {'type': 'done', 'success': False}))
         digest = lambda text: runner.hashlib.sha256(text.encode()).hexdigest()
         target = {'sources': ['fixture'], 'tests': ['contract'], 'generated': 20,
+                  'platform': 'vm', 'testRunner': 'dart', 'compiler': None,
+                  'sourceHashes': {'fixture': digest('source')},
+                  'testHashes': {'contract': digest('test')}, 'supportHashes': {},
+                  'resolvedTests': ['contract'], 'testCommands': [['dart', 'test', 'contract']],
                   'selected': 20, 'inventory': inventory, 'equivalenceReasons': {}}
         expected = {'schemaVersion': 1, 'scope': ['fixture'], 'commit': 'same-commit',
                     'executionTimeoutSeconds': 45, 'targets': {'fixture': target},
@@ -146,10 +154,10 @@ class AggregateTests(unittest.TestCase):
                     'gate': {'metric': 'adjustedAssertionScoreLowerBound', 'threshold': 95,
                              'passed': None}}
         paths = []
-        for index in range(6):
+        for index in range(count):
             directory = root / str(index)
             directory.mkdir()
-            assigned = runner.partition_mutations(inventory, index, 6)
+            assigned = runner.partition_mutations(inventory, index, count)
             outcomes = []
             for mutation in assigned:
                 identifier = runner.mutation_id(mutation)
@@ -169,11 +177,66 @@ class AggregateTests(unittest.TestCase):
                                name + 'LogSha256': digest(passed)})
                 (directory / f'fixture-{label}.log').write_text(passed)
             report = {**expected, 'targets': {'fixture': result},
-                      'shard': {'index': index, 'count': 6}, 'shardComplete': True}
+                      'shard': {'index': index, 'count': count}, 'shardComplete': True}
             path = directory / 'mutation-report.json'
             path.write_text(json.dumps(report))
             paths.append(path)
         return paths, expected
+
+    def test_hosted_shard_counts_preserve_every_outcome_and_score(self):
+        inventory = ShardingTests().inventory(20)
+        survivor = runner.mutation_id(inventory[0])
+        reference = None
+        for count in (1, 6, 3, 10):
+            with self.subTest(count=count), tempfile.TemporaryDirectory() as temp:
+                paths, expected = self.fixture(Path(temp), survivor, count)
+                report = merger.merge(paths, expected, count)
+                target = report['targets']['fixture']
+                self.assertEqual(len(target['shardBaselineEvidence']), 2 * count)
+                self.assertEqual(len(target['outcomes']), len(inventory))
+                self.assertTrue(report['gate']['passed'])
+                self.assertEqual(target['adjustedAssertionScoreLowerBound'], 95)
+                if reference is None:
+                    reference = target['outcomes']
+                self.assertEqual(target['outcomes'], reference)
+                with self.assertRaises(ValueError):
+                    merger.merge(paths[:-1], expected, count)
+
+    def test_precompiled_shards_require_the_same_mode_and_verified_controls(self):
+        with tempfile.TemporaryDirectory() as temp:
+            paths, expected = self.fixture(Path(temp), count=2)
+            expected['precompileTestCli'] = True
+            with self.assertRaises(ValueError):
+                merger.merge(paths, expected, 2)
+            for path in paths:
+                report = json.loads(path.read_text())
+                report['precompileTestCli'] = True
+                target = report['targets']['fixture']
+                log = '\n'.join(json.dumps(item) for item in [
+                    {'type': 'start', 'runnerVersion': '1', 'protocolVersion': '0.1.1'},
+                    {'type': 'suite', 'suite': {'platform': 'vm', 'path': 'a', 'id': 0}},
+                    {'type': 'testStart', 'test': {'id': 1, 'name': 'case', 'suiteID': 0}},
+                    {'type': 'testDone', 'testID': 1, 'result': 'success'},
+                    {'type': 'done', 'success': True}])
+                for label in ('baseline', 'launcher-control', 'launcher-training'):
+                    (path.parent / f'fixture-{label}.log').write_text(log)
+                digest = runner.hashlib.sha256(log.encode()).hexdigest()
+                target['baselineLogSha256'] = digest
+                target['launcher'] = {'controlSha256': digest, 'trainingSha256': digest,
+                    'snapshotSha256': 'a' * 64, 'packageConfigSha256': 'b' * 64,
+                    'command': ['dart', '--enable-asserts', '--packages=/cfg', '/tmp/app.jit', 'contract']}
+                path.write_text(json.dumps(report))
+            merged = merger.merge(paths, expected, 2)
+            self.assertEqual(len(merged['targets']['fixture']['shardLaunchers']), 2)
+            target['launcher']['command'].append('--name=only-one')
+            path.write_text(json.dumps(report))
+            with self.assertRaises(ValueError):
+                merger.merge(paths, expected, 2)
+            target['launcher']['command'].pop()
+            path.write_text(json.dumps(report))
+            (path.parent / 'fixture-launcher-control.log').write_text('tampered')
+            with self.assertRaises(ValueError):
+                merger.merge(paths, expected, 2)
 
     def test_complete_union_uses_global_score_not_per_shard_floor(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -218,8 +281,135 @@ class AggregateTests(unittest.TestCase):
             with self.assertRaises(ValueError): merger.merge(paths, expected, 6)
 
 
+class EvidenceComparisonTests(unittest.TestCase):
+    def test_equal_kills_must_not_hide_a_dropped_case_or_changed_raw_log(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            def result(name, cases):
+                events = [{'type': 'start', 'runnerVersion': '1', 'protocolVersion': '0.1.1'},
+                          {'type': 'suite', 'suite': {'id': 0, 'path': 'a', 'platform': 'vm'}}]
+                for index, case in enumerate(cases):
+                    events.append({'type': 'testStart', 'test': {
+                        'name': case, 'id': index, 'suiteID': 0}})
+                    if case == 'check':
+                        events.append({'type': 'error', 'isFailure': True, 'testID': index})
+                    events.append({'type': 'testDone', 'testID': index,
+                                   'result': 'failure' if case == 'check' else 'success'})
+                events.append({'type': 'done', 'success': False})
+                log = '\n'.join(map(json.dumps, events))
+                (root / name).write_text(log)
+                return {'log': name, 'logSha256': runner.hashlib.sha256(log.encode()).hexdigest(),
+                        'status': 'killed', 'exitCode': 1, 'killEvidence': runner.kill_evidence('killed', log)}
+            original = result('old', ['check', 'second', 'second'])
+            after = result('new', ['second', 'second', 'check'])
+            self.assertEqual(compare.executed_cases(root, original), compare.executed_cases(root, after))
+            after = result('new', ['second', 'check'])
+            self.assertNotEqual(compare.executed_cases(root, original), compare.executed_cases(root, after))
+            (root / 'new').write_text('changed')
+            with self.assertRaises(ValueError):
+                compare.executed_cases(root, after)
+
+    def test_runner_optimization_must_match_both_commits_and_identical_inputs(self):
+        before, after = 'a' * 40, 'b' * 40
+        old, new = b'original', b'optimized'
+        digests = tuple(runner.hashlib.sha256(data).hexdigest() for data in (old, new))
+        with patch.object(compare.subprocess, 'check_output', side_effect=[b'', old, new]) as git:
+            self.assertEqual(compare.runner_hashes(before, after), digests)
+            self.assertIn('packages', git.call_args_list[0].args[0])
+            self.assertIn(before + ':tool/run_dart_mutations.py', git.call_args_list[1].args[0])
+            self.assertIn(after + ':tool/run_dart_mutations.py', git.call_args_list[2].args[0])
+        with patch.object(compare.subprocess, 'check_output', return_value=b'packages/x/test/a.dart'):
+            with self.assertRaisesRegex(ValueError, 'inputs'):
+                compare.runner_hashes(before, after)
+        with self.assertRaises(ValueError):
+            compare.runner_hashes('HEAD', after)
+        for hashes, expected in ((digests, True), (digests[::-1], False), (None, False)):
+            reports = [{key: value if key == 'runnerSha256' else 'fixed'
+                        for key in merger.PROVENANCE} for value in digests]
+            self.assertEqual(compare.matching_provenance(*reports, hashes), expected)
+            reports[1]['executionTimeoutSeconds'] = 9999
+            self.assertFalse(compare.matching_provenance(*reports, hashes))
+
+    def test_comparison_requires_matching_run_identity_and_all_artifacts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            groups = json.loads((ROOT / 'tool/ci_mutation_groups.json').read_text())
+            groups['mcp-aggregate'] = ['mcp-library']
+            paths, expected = AggregateTests().fixture(root, count=3)
+            report = merger.merge(paths, expected, 3)
+            target = report.pop('targets')['fixture']
+            for row in target['outcomes']:
+                row['mutatedSourceSha256'] = row['id']
+            for field in merger.PROVENANCE:
+                report.setdefault(field, 'fixture')
+            command = ['python3', str(ROOT / 'tool/compare_ci_evidence.py')]
+            for side, sha in (('before', 'a' * 40), ('after', 'b' * 40)):
+                command.extend(['--' + side, str(root / side), '--' + side + '-sha', sha])
+                for filename, scope in compare.LCOV.items():
+                    path = root / side / filename
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    source = {'library': 'packages/fixture/lib/a.dart',
+                              'packaging': 'packages/fixture/bin/a.dart',
+                              'application': 'examples/wamp_app/shared/lib/a.dart'}[scope]
+                    path.write_text(f'SF:{source}\nDA:1,1\nend_of_record\n')
+                for group, names in groups.items():
+                    path = root / side / ('mutations-' + group) / 'mutation-report.json'
+                    path.parent.mkdir()
+                    path.write_text(json.dumps(dict(report, commit=sha, scope=names,
+                                                    targets=dict.fromkeys(names, target))))
+            result = subprocess.run(command, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('5 LCOV reports, 34 mutation targets', result.stdout)
+            self.assertNotEqual(subprocess.run([*command[:-1], 'c' * 40],
+                                               capture_output=True, timeout=10).returncode, 0)
+            (root / 'after/mutations-mcp-aggregate/mutation-report.json').unlink()
+            self.assertNotEqual(subprocess.run(command, capture_output=True, timeout=10).returncode, 0)
+
+    def test_equal_totals_do_not_hide_lost_lines_or_changed_denominators(self):
+        with tempfile.TemporaryDirectory() as temp:
+            before, after = Path(temp) / 'before', Path(temp) / 'after'
+            header = 'SF:packages/fixture/lib/a.dart\n'
+            before.write_text(header + 'DA:1,2\nDA:2,0\nend_of_record\n')
+            after.write_text(header + 'DA:1,1\nDA:2,3\nend_of_record\n')
+            self.assertEqual(compare.compare_lines(before, after, 'library'), [])
+            after.write_text(header + 'DA:1,0\nDA:2,2\nend_of_record\n')
+            self.assertIn('a.dart:1', compare.compare_lines(before, after, 'library')[0])
+            after.write_text(header + 'DA:2,2\nend_of_record\n')
+            with self.assertRaises(ValueError):
+                compare.compare_lines(before, after, 'library')
+
+    def test_equal_scores_do_not_hide_lost_mutants_or_assertions(self):
+        with tempfile.TemporaryDirectory() as temp:
+            paths, expected = AggregateTests().fixture(Path(temp), count=3)
+            target = merger.merge(paths, expected, 3)['targets']['fixture']
+            for row in target['outcomes']:
+                row['mutatedSourceSha256'] = row['id']
+            after = copy.deepcopy(target)
+            after['outcomes'].reverse()
+            self.assertEqual(compare.compare_target('fixture', target, after), [])
+            for key in ('sourceHashes', 'testHashes', 'resolvedTests', 'testCommands'):
+                with self.subTest(missing=key), self.assertRaises(ValueError):
+                    incomplete = {field: value for field, value in target.items() if field != key}
+                    compare.compare_target('fixture', incomplete, incomplete)
+            target['outcomes'][0]['killEvidence']['cause'] = 'testError'
+            after['outcomes'][0]['killEvidence']['cause'] = 'testError'
+            self.assertIn('lost assertion kill', compare.compare_target('fixture', target, after)[0])
+            after['outcomes'][0].update(status='survived', exitCode=0)
+            del after['outcomes'][0]['killEvidence']
+            self.assertIn('lost kill', compare.compare_target('fixture', target, after)[0])
+            for change in (lambda t: t.update(testHashes={'suite': 'edited'}),
+                           lambda t: t['outcomes'].pop(),
+                           lambda t: t['outcomes'][0].update(status='timeout'),
+                           lambda t: t['outcomes'][0].update(status='compileError'),
+                           lambda t: t['outcomes'][0].update(mutationInputUnchanged=False)):
+                broken = copy.deepcopy(after)
+                change(broken)
+                with self.assertRaises(ValueError):
+                    compare.compare_target('fixture', target, broken)
+
+
 class LaneExecutionTests(unittest.TestCase):
-    def execute(self, ci, failed=''):
+    def execute(self, ci, failed='', args=()):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp); (root / 'bin').mkdir()
             shutil.copy2(ROOT / 'bin/test-all', root / 'bin/test-all')
@@ -242,7 +432,7 @@ run_command_with_timeout() { shift 2; "$@"; }
                 'run_router_hosted_mcp_example_smoke', 'run_mcp_consumer_package_smoke',
                 'run_router_cli_consumer_package_smoke')
             for name in consumers:
-                common += name + '() { log ' + name + '; }\n'
+                common += name + '() { log ' + name + '; [[ "$TASK_FAILED" != "' + name + '" ]] || return 73; }\n'
             (root / 'bin/common.sh').write_text(common)
             for name in ('test-native-coverage-tools', 'test-native-mutation-tools',
                          'test-tooling', 'test-coverage'):
@@ -256,9 +446,35 @@ run_command_with_timeout() { shift 2; "$@"; }
                 path.chmod(0o755)
             env = dict(os.environ, PATH=str(root) + os.pathsep + os.environ['PATH'],
                        TASK_LOG=str(log), TASK_FAILED=failed, CONNECTANUM_CI_VERIFY='1' if ci else '0')
-            result = subprocess.run(['bash', str(root / 'bin/test-all')], env=env,
+            result = subprocess.run(['bash', str(root / 'bin/test-all'), *args], env=env,
                                     capture_output=True, text=True, timeout=10)
-            return result, log.read_text().splitlines(), consumers
+            return result, log.read_text().splitlines() if log.exists() else [], consumers
+
+    def test_isolated_ci_lanes_execute_the_complete_original_inventory(self):
+        serial, original, consumers = self.execute(True)
+        self.assertEqual(serial.returncode, 0, serial.stderr)
+        combined = []
+        for lane in ('native', 'coverage', 'consumers'):
+            result, calls, _ = self.execute(True, args=('--ci-lane', lane))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(calls[:2], ['bootstrap', 'metadata'])
+            self.assertEqual(calls.count('native-build'), int(lane != 'native'))
+            self.assertEqual(calls.count('test-coverage'), int(lane == 'coverage'))
+            self.assertEqual(calls.count('test-native-mutation-tools'), int(lane == 'native'))
+            self.assertEqual([call for call in calls if call in consumers],
+                             list(consumers) if lane == 'consumers' else [])
+            combined.extend(calls)
+        def suites(calls):
+            return [call for call in calls if call not in ('bootstrap', 'metadata', 'native-build')]
+        self.assertEqual(suites(combined), suites(original))
+        for lane, failed in [('native', 'test-native-mutation-tools'), ('native', 'test-native-coverage-tools'),
+                             ('coverage', 'test-coverage'), ('consumers', consumers[0]),
+                             ('consumers', consumers[-1])]:
+            result, _, _ = self.execute(True, failed, args=('--ci-lane', lane))
+            self.assertEqual(result.returncode, 73, result.stderr)
+        for ci, args in [(False, ('--ci-lane', 'native')), (True, ('--ci-lane', 'unknown')),
+                         (True, ('--ci-lane',)), (True, ('--ci-lane', 'consumers', '--extra'))]:
+            self.assertNotEqual(self.execute(ci, args=args)[0].returncode, 0)
 
     def test_ci_collects_coverage_once_and_keeps_rust_and_all_consumers(self):
         result, calls, consumers = self.execute(True)
@@ -294,6 +510,35 @@ run_command_with_timeout() { shift 2; "$@"; }
         needs = re.search(r'needs: \[(fast[^\]]+)\]', workflow)[1].split(', ')
         from check_ci_needs import REQUIRED
         self.assertEqual(set(needs), REQUIRED)
+
+    def test_hosted_lanes_require_the_same_run_build_only_where_needed(self):
+        workflow = (ROOT / '.github/workflows/dart.yml').read_text()
+        jobs = dict(re.findall(r'^  ([\w-]+):\n(.*?)(?=^  [\w-]+:|\Z)',
+                               workflow.split('\njobs:\n', 1)[1], re.M | re.S))
+        groups = json.loads((ROOT / 'tool/ci_mutation_groups.json').read_text())
+        config = json.loads((ROOT / 'tool/mutation_targets.json').read_text())
+        native = {g for g, ts in groups.items() if any(config[t].get('requiresNativeLibrary') for t in ts)}
+        self.assertEqual(native, {'bench-remote-auth-native'})
+        self.assertEqual(re.findall(r'- group: ([\w-]+)', jobs['native-mutation']), list(native))
+        self.assertEqual(groups['router-message-binding-vm'], ['router-message-binding-vm'])
+        self.assertIn('- group: router-message-binding-vm', jobs['binding-mutations'])
+        self.assertIn('--target "${{ matrix.group }}"', jobs['binding-mutations'])
+        for job in ('mutation-gates', 'binding-shards', 'mcp-shards'):
+            self.assertNotIn('needs:', jobs[job])
+        for job in ('verification', 'native-verification', 'consumers', 'native-mutation'):
+            self.assertIn('needs: native-build', jobs[job])
+            self.assertIn('uses: ./.github/actions/prepare-ci-native', jobs[job])
+            self.assertIn('CONNECTANUM_CI_NATIVE_DIR: out/ci-native', jobs[job])
+            self.assertNotIn('continue-on-error', jobs[job])
+        prepare = (ROOT / '.github/actions/prepare-ci-native/action.yml').read_text()
+        self.assertIn('name: ci-native-ffi-test', prepare)
+        self.assertIn('python3 tool/ci_native_artifact.py prepare --directory out/ci-native', prepare)
+        for job, command in (('verification', 'bin/verify --ci-lane coverage'),
+                             ('native-verification', 'bin/test-all --ci-lane native'),
+                             ('consumers', 'bin/test-all --ci-lane consumers')):
+            self.assertIn("CONNECTANUM_CI_VERIFY: '1'", jobs[job])
+            self.assertIn('run: ' + command + '\n', jobs[job])
+        self.assertIn('"$ROOT_DIR/bin/test-all" "$@"', (ROOT / 'bin/verify').read_text())
 
 
     def test_native_reuse_failure_propagates_even_from_a_conditional_caller(self):

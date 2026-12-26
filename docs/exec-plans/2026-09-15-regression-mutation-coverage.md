@@ -78,6 +78,66 @@ There is no existing mutation-testing gate.
 
 ## Work And Completion Gates
 
+### CI Wall Time Without Evidence Loss (2026-12-26)
+
+Target: a complete first-attempt `dart.yml` run under 120 seconds, with all
+covered lines, mutation outcomes, assertions and performance gates preserved.
+The GitHub run [47479481196](https://github.com/konsultaner/connectanum-dart/actions/runs/47479481196)
+is a sizing reference only, not a baseline for this checkout: different SHA
+and extra MQTT and arm64 jobs. Elapsed time was 4,026 s. Excluding MQTT and
+the extra arm64 build leaves 45,159 runner-seconds across 36 jobs, peaking at
+20 concurrent jobs. Even perfect packing of that work at 20 slots takes
+at least 2,258 s. Scheduling alone cannot meet the objective at that throughput.
+Mutation jobs accounted for 38,396 runner-seconds. Router binding started
+500 s after the shared build ended and ran for 3,445 s. The workflow now
+allows the non-native groups to start independently, listing longer groups
+first without assuming that GitHub guarantees scheduling priority.
+
+- [x] Isolate Rust/native, VM coverage and consumer runs; preserve the full
+  local command and verify the hosted union against the serial CI inventory.
+- [x] Remove the native-build wait for non-native mutation jobs. Partition
+  router binding and MCP using existing isolated runner and independent
+  complete-inventory merge. Keep all 34 original grouped/standalone targets.
+- [x] Require all 45 jobs in the deployment audit and add a strict elapsed
+  time check independent of test deadlines. Keep both protected names.
+- [x] Add `tool/compare_ci_evidence.py` and negative controls for absent
+  reports, changed inputs and equal totals hiding lost lines or assertion
+  kills. See `docs/github_deployment_chain.md` for the two-run procedure.
+- [x] Local `bin/verify` passed; the earlier 90-second Cargo fixture timeout
+  did not recur. Four platform/opt-in Python skips, 20 native-only browser
+  skips, no browser retries, three existing vendored Rustls warnings.
+  Rechecked all 20 CI execution contracts after the final comparison
+  changes. YAML expansion matches the 45 audited names, and all 21 mutation
+  group timeouts and browser choices match the original workflow.
+- [ ] Measure clean hosted runs for the original and updated commits on this
+  branch. Compare raw VM, packaging, browser and app coverage plus complete
+  mutation inventories, equivalent justifications, assertion kills and
+  survivors by target and ID. Do not equate floor compliance with no loss.
+  Record queue time, critical path and runner usage before further scaling.
+  Do not replace full runs with cached results or narrow the test scope.
+
+### Mutation Runner Timing (2026-12-26)
+
+- [x] Dispatch the original revision `77b1c4ca` without changes (run
+  51932878056). Linux denied access to a pre-existing runner process.
+  Exclude only protected processes demonstrably older than the command
+  owner. Fail on unresolved inspection. Do not ignore infrastructure errors.
+- [x] Measure the inspection-only revision `46e1feb3` (run 51933519300).
+  Fast Checks took 244 s; browser coverage took 921 s. Two real native
+  parallel fixtures failed without retained inspection details; collect
+  sanitized diagnostics. The Flutter WASM WebRTC fixture stalled before
+  its first test in both 120 s attempts. No deadlines were extended.
+- [x] Alternate normal vs JIT package:test CLI in a private local snapshot
+  with identical test arguments and physical source edits. Three Base64 VM
+  mutants took 3.422 vs 2.468 s, three Chrome mutants 9.153 vs 7.955 s,
+  three router binding compile errors 3.033 vs 2.164 s. Matching outcomes,
+  test multisets and kill evidence; these tiny samples exclude 6.374 s
+  training and controls and do not estimate CI or mutation scores.
+  Both router clean runs retained all 1,892 cases.
+- [ ] Audit first-attempt wall time from dispatch through aggregation;
+  compare two successful runs with `--verify-runner-change`. Keep the
+  original workflow reference and failed evidence. No paid runners or merge.
+
 ### Dart 3.14 Toolchain Follow-up (2026-11-17)
 
 - [x] Run the pre-change `bin/test-fast` on Dart 3.13.1 (exit 0; log

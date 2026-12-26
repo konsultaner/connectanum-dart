@@ -23,6 +23,9 @@ Options:
                              audited branch covers the checked-out head and
                              completed with exactly the expected main jobs and
                              no skipped, pending, or failed jobs.
+  --require-ci-under-two-minutes
+                             Require clean latest CI on its first attempt,
+                             under 120 seconds from creation through completion.
   --scan-latest-ci-logs      Print high-signal warning/skipped-test/noisy
                              runtime matches from the latest CI run logs.
   --require-clean-latest-ci-logs
@@ -104,6 +107,7 @@ run_limit=6
 strict=0
 check_clean_latest_ci=0
 require_clean_latest_ci=0
+require_ci_budget=0
 check_latest_ci_logs=0
 scan_latest_ci_logs=0
 require_clean_latest_ci_logs=0
@@ -125,6 +129,8 @@ expected_ci_jobs=(
   'Fast Checks'
   'WampApp Consumer'
   'Dart VM Coverage'
+  'Rust and Native Tooling'
+  'Package and CLI Consumers'
   'Full Verify'
   'Core Browser Coverage'
   'FlatBuffers Binding'
@@ -136,6 +142,13 @@ expected_ci_jobs=(
   'MCP Mutation Shard 3'
   'MCP Mutation Shard 4'
   'MCP Mutation Shard 5'
+  'MCP Mutation Shard 6'
+  'MCP Mutation Shard 7'
+  'MCP Mutation Shard 8'
+  'MCP Mutation Shard 9'
+  'Router Binding Mutation Shard 0'
+  'Router Binding Mutation Shard 1'
+  'Router Binding Mutation Shard 2'
   'core-contracts-vm Mutation Gate'
   'core-contracts-web Mutation Gate'
   'bench-config-http Mutation Gate'
@@ -216,9 +229,12 @@ while [[ $# -gt 0 ]]; do
       run_limit="${1#--run-limit=}"
       shift
       ;;
-    --require-clean-latest-ci)
+    --require-clean-latest-ci|--require-ci-under-two-minutes)
       check_clean_latest_ci=1
       require_clean_latest_ci=1
+      if [[ "$1" == --require-ci-under-two-minutes ]]; then
+        require_ci_budget=1
+      fi
       shift
       ;;
     --scan-latest-ci-logs)
@@ -2615,6 +2631,9 @@ if [[ "$check_clean_latest_ci" -eq 1 ]]; then
       printf 'Finding: latest CI run has no inspectable jobs.\n'
       latest_ci_failed=1
     else
+      # Job names arrive as escaped TSV fields. Match whole names in Bash
+      # (including macOS Bash 3) instead of forking cut/grep for every job.
+      seen_ci_jobs=$'\n'
       while IFS=$'\t' read -r job_name job_status job_conclusion; do
         [[ -n "$job_name" ]] || continue
         printf -- '- %s: %s/%s\n' "$job_name" "$job_status" "$job_conclusion"
@@ -2622,6 +2641,11 @@ if [[ "$check_clean_latest_ci" -eq 1 ]]; then
         if ! is_expected_ci_job "$job_name"; then
           printf 'Finding: latest CI run contains unexpected job: %s\n' "$job_name"
           latest_ci_failed=1
+        elif [[ "$seen_ci_jobs" == *$'\n'"$job_name"$'\n'* ]]; then
+          printf 'Finding: latest CI run contains duplicate job: %s\n' "$job_name"
+          latest_ci_failed=1
+        else
+          seen_ci_jobs+="$job_name"$'\n'
         fi
 
         if [[ "$job_conclusion" == "skipped" ]]; then
@@ -2634,7 +2658,7 @@ if [[ "$check_clean_latest_ci" -eq 1 ]]; then
       done <<<"$latest_ci_jobs"
 
       for expected_job in "${expected_ci_jobs[@]}"; do
-        if ! printf '%s\n' "$latest_ci_jobs" | cut -f1 | grep -Fxq "$expected_job"; then
+        if [[ "$seen_ci_jobs" != *$'\n'"$expected_job"$'\n'* ]]; then
           printf 'Finding: latest CI run is missing expected job: %s\n' "$expected_job"
           latest_ci_failed=1
         fi
@@ -2643,6 +2667,23 @@ if [[ "$check_clean_latest_ci" -eq 1 ]]; then
 
     if [[ "$latest_ci_failed" -eq 0 ]]; then
       printf 'Latest CI run is clean: no skipped, pending, failed, missing, or unexpected jobs.\n'
+      if [[ "$require_ci_budget" == 1 ]]; then
+        # Include queueing, final aggregation and post-job work, not just steps.
+        "$gh_bin" run view "$latest_ci_id" --repo "$repository" \
+          --json attempt,createdAt,updatedAt | python3 -c '
+from datetime import datetime
+import json, sys
+run = json.load(sys.stdin)
+if run["attempt"] != 1:
+    sys.exit("Cannot certify CI time using a rerun.")
+def timestamp(key):
+    return datetime.fromisoformat(run[key].replace("Z", "+00:00"))
+seconds = (timestamp("updatedAt") - timestamp("createdAt")).total_seconds()
+print(f"CI wall time including queue: {seconds:g}s (required: <120s).")
+if not 0 < seconds < 120:
+    sys.exit("CI time budget not met or timestamps invalid.")
+'
+      fi
     fi
   fi
 fi

@@ -13,6 +13,34 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 AUDIT_SCRIPT = REPO_ROOT / "bin" / "audit-github-deployment-chain"
+EXTRA_CI_JOBS = (
+    'Core Browser Coverage', 'FlatBuffers Binding', 'Native Ownership GuardMalloc',
+    'Shared ffi-test Build', 'Rust and Native Tooling', 'Package and CLI Consumers',
+    *(f'MCP Mutation Shard {index}' for index in range(10)),
+    *(f'Router Binding Mutation Shard {index}' for index in range(3)),
+    'core-contracts-vm Mutation Gate',
+    'core-contracts-web Mutation Gate',
+    'bench-config-http Mutation Gate',
+    'core-utils-vm Mutation Gate',
+    'client-utils-vm Mutation Gate',
+    'installers Mutation Gate',
+    'router-authorization Mutation Gate',
+    'core-metadata-web Mutation Gate',
+    'auth-server Mutation Gate',
+    'core-e2ee-vm Mutation Gate',
+    'core-lazy-web Mutation Gate',
+    'core-pem-pkcs8-web Mutation Gate',
+    'client-message-binding-vm Mutation Gate',
+    'router-message-binding-vm Mutation Gate',
+    'bench-remote-auth-native Mutation Gate',
+    'router-remote-wamp-vm Mutation Gate',
+    'router-config-loader-vm Mutation Gate',
+    'router-remote-authenticator-vm Mutation Gate',
+    'router-http-auth-vm Mutation Gate',
+    'client-meta-cache-web Mutation Gate',
+    'core-base64-web Mutation Gate',
+    'mcp-library Mutation Gate',
+)
 
 
 class AuditGithubDeploymentChainTest(unittest.TestCase):
@@ -85,7 +113,7 @@ class AuditGithubDeploymentChainTest(unittest.TestCase):
         current_head = self._git("rev-parse", "HEAD")
         result = self._run_audit(current_head)
         self.assertEqual(result.returncode, 0, result.stdout)
-        for job in ('Core Browser Coverage', 'FlatBuffers Binding', 'Native Ownership GuardMalloc', 'Shared ffi-test Build', 'MCP Mutation Shard 0', 'MCP Mutation Shard 1', 'MCP Mutation Shard 2', 'MCP Mutation Shard 3', 'MCP Mutation Shard 4', 'MCP Mutation Shard 5', 'core-contracts-vm Mutation Gate', 'core-contracts-web Mutation Gate', 'bench-config-http Mutation Gate', 'core-utils-vm Mutation Gate', 'client-utils-vm Mutation Gate', 'installers Mutation Gate', 'router-authorization Mutation Gate', 'core-metadata-web Mutation Gate', 'auth-server Mutation Gate', 'core-e2ee-vm Mutation Gate', 'core-lazy-web Mutation Gate', 'core-pem-pkcs8-web Mutation Gate', 'client-message-binding-vm Mutation Gate', 'router-message-binding-vm Mutation Gate', 'bench-remote-auth-native Mutation Gate', 'router-remote-wamp-vm Mutation Gate', 'router-config-loader-vm Mutation Gate', 'router-remote-authenticator-vm Mutation Gate', 'router-http-auth-vm Mutation Gate', 'client-meta-cache-web Mutation Gate', 'core-base64-web Mutation Gate', 'mcp-library Mutation Gate'):
+        for job in EXTRA_CI_JOBS:
             with self.subTest(job=job):
                 missing = self._run_audit(current_head, ci_jobs_omit=job)
                 self.assertNotEqual(missing.returncode, 0, missing.stdout)
@@ -146,6 +174,24 @@ class AuditGithubDeploymentChainTest(unittest.TestCase):
         self.assertEqual(matching_result.returncode, 0, matching_result.stdout)
         self.assertIn("Latest CI logs cover checked-out head: yes.", matching_result.stdout)
         self.assertIn("Latest CI log scan is clean", matching_result.stdout)
+
+    def test_clean_latest_ci_rejects_duplicate_successful_job(self) -> None:
+        result = self._run_audit(self._git("rev-parse", "HEAD"),
+                                 ci_jobs_extra="MCP Mutation Shard 9\tcompleted\tsuccess")
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("duplicate job: MCP Mutation Shard 9", result.stdout)
+
+    def test_two_minute_budget_includes_queue_and_requires_clean_first_attempt(self):
+        head = self._git("rev-parse", "HEAD")
+        for overrides, passed in [
+                ({}, True), ({"ci_finished": "2026-01-01T00:02:00Z"}, False),
+                ({"ci_attempt": 2}, False), ({"ci_jobs_omit": "Rust and Native Tooling"}, False),
+                ({"ci_conclusion": "cancelled"}, False)]:
+            with self.subTest(overrides=overrides):
+                result = self._run_audit(head, "--require-ci-under-two-minutes", **overrides)
+                self.assertEqual(result.returncode == 0, passed, result.stdout)
+                if passed:
+                    self.assertIn("119s", result.stdout)
 
     def test_clean_latest_ci_rejects_unexpected_job(self) -> None:
         current_head = self._git("rev-parse", "HEAD")
@@ -800,6 +846,8 @@ class AuditGithubDeploymentChainTest(unittest.TestCase):
         ci_jobs_omit: str = "",
         ci_status: str = "completed",
         ci_conclusion: str = "success",
+        ci_finished: str = "2026-01-01T00:01:59Z",
+        ci_attempt: int = 1,
     ) -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir)
@@ -927,12 +975,14 @@ class AuditGithubDeploymentChainTest(unittest.TestCase):
                             print("URL: https://github.example.invalid/runs/123")
                         elif json_fields == "status,conclusion,headSha":
                             print(f"{ci_status}\\t{ci_conclusion}\\t{ci_head}")
+                        elif json_fields == "attempt,createdAt,updatedAt":
+                            print(os.environ["FAKE_CI_TIMING"])
                         elif json_fields == "jobs":
                             print("Fast Checks\\tcompleted\\tsuccess")
                             print("WampApp Consumer\\tcompleted\\tsuccess")
                             print("Dart VM Coverage\\tcompleted\\tsuccess")
                             print("Full Verify\\tcompleted\\tsuccess")
-                            for job in ('Core Browser Coverage', 'FlatBuffers Binding', 'Native Ownership GuardMalloc', 'Shared ffi-test Build', 'MCP Mutation Shard 0', 'MCP Mutation Shard 1', 'MCP Mutation Shard 2', 'MCP Mutation Shard 3', 'MCP Mutation Shard 4', 'MCP Mutation Shard 5', 'core-contracts-vm Mutation Gate', 'core-contracts-web Mutation Gate', 'bench-config-http Mutation Gate', 'core-utils-vm Mutation Gate', 'client-utils-vm Mutation Gate', 'installers Mutation Gate', 'router-authorization Mutation Gate', 'core-metadata-web Mutation Gate', 'auth-server Mutation Gate', 'core-e2ee-vm Mutation Gate', 'core-lazy-web Mutation Gate', 'core-pem-pkcs8-web Mutation Gate', 'client-message-binding-vm Mutation Gate', 'router-message-binding-vm Mutation Gate', 'bench-remote-auth-native Mutation Gate', 'router-remote-wamp-vm Mutation Gate', 'router-config-loader-vm Mutation Gate', 'router-remote-authenticator-vm Mutation Gate', 'router-http-auth-vm Mutation Gate', 'client-meta-cache-web Mutation Gate', 'core-base64-web Mutation Gate', 'mcp-library Mutation Gate'):
+                            for job in os.environ["FAKE_EXTRA_CI_JOBS"].splitlines():
                                 if job != os.environ.get("FAKE_CI_JOBS_OMIT"):
                                     print(f"{job}\\tcompleted\\tsuccess")
                             if extra := os.environ.get("FAKE_CI_JOBS_EXTRA"):
@@ -982,6 +1032,7 @@ class AuditGithubDeploymentChainTest(unittest.TestCase):
 
             env = os.environ.copy()
             env["GH_BIN"] = str(fake_gh)
+            env["FAKE_EXTRA_CI_JOBS"] = "\n".join(EXTRA_CI_JOBS)
             env["FAKE_CI_HEAD"] = ci_head
             env["FAKE_CI_STATUS"] = ci_status
             env["FAKE_CI_CONCLUSION"] = ci_conclusion
@@ -991,6 +1042,8 @@ class AuditGithubDeploymentChainTest(unittest.TestCase):
             env["FAKE_CI_LOG_EXTRA"] = ci_log_extra
             env["FAKE_CI_JOBS_EXTRA"] = ci_jobs_extra
             env["FAKE_CI_JOBS_OMIT"] = ci_jobs_omit
+            env["FAKE_CI_TIMING"] = json.dumps(dict(attempt=ci_attempt,
+                createdAt="2026-01-01T00:00:00Z", updatedAt=ci_finished))
             env["PATH"] = f"{temp_dir}{os.pathsep}{env['PATH']}"
 
             return subprocess.run(
@@ -1698,8 +1751,7 @@ class AuditGithubDeploymentChainTest(unittest.TestCase):
                                 print("WampApp Consumer\\tcompleted\\tsuccess")
                                 print("Dart VM Coverage\\tcompleted\\tsuccess")
                                 print("Full Verify\\tcompleted\\tsuccess")
-                                print("Core Browser Coverage\\tcompleted\\tsuccess")
-                                for job in ('FlatBuffers Binding', 'Native Ownership GuardMalloc', 'Shared ffi-test Build', 'MCP Mutation Shard 0', 'MCP Mutation Shard 1', 'MCP Mutation Shard 2', 'MCP Mutation Shard 3', 'MCP Mutation Shard 4', 'MCP Mutation Shard 5', 'core-contracts-vm Mutation Gate', 'core-contracts-web Mutation Gate', 'bench-config-http Mutation Gate', 'core-utils-vm Mutation Gate', 'client-utils-vm Mutation Gate', 'installers Mutation Gate', 'router-authorization Mutation Gate', 'core-metadata-web Mutation Gate', 'auth-server Mutation Gate', 'core-e2ee-vm Mutation Gate', 'core-lazy-web Mutation Gate', 'core-pem-pkcs8-web Mutation Gate', 'client-message-binding-vm Mutation Gate', 'router-message-binding-vm Mutation Gate', 'bench-remote-auth-native Mutation Gate', 'router-remote-wamp-vm Mutation Gate', 'router-config-loader-vm Mutation Gate', 'router-remote-authenticator-vm Mutation Gate', 'router-http-auth-vm Mutation Gate', 'client-meta-cache-web Mutation Gate', 'core-base64-web Mutation Gate', 'mcp-library Mutation Gate'):
+                                for job in os.environ["FAKE_EXTRA_CI_JOBS"].splitlines():
                                     print(f"{job}\\tcompleted\\tsuccess")
                             elif run_id == "124":
                                 print("Publish Dry Run\\tcompleted\\tsuccess")
@@ -1840,6 +1892,7 @@ class AuditGithubDeploymentChainTest(unittest.TestCase):
 
             env = os.environ.copy()
             env["GH_BIN"] = str(fake_gh)
+            env["FAKE_EXTRA_CI_JOBS"] = "\n".join(EXTRA_CI_JOBS)
             env["DART_PACKAGE_PUBLISH_DRY_RUN_BIN"] = str(fake_dart_publish)
             env["FAKE_CI_HEAD"] = ci_head
             env["FAKE_BRANCH_HEAD"] = branch_head or ci_head
@@ -2068,8 +2121,7 @@ class AuditGithubDeploymentChainTest(unittest.TestCase):
                                 print("WampApp Consumer\\tcompleted\\tsuccess")
                                 print("Dart VM Coverage\\tcompleted\\tsuccess")
                                 print("Full Verify\\tcompleted\\tsuccess")
-                                print("Core Browser Coverage\\tcompleted\\tsuccess")
-                                for job in ('FlatBuffers Binding', 'Native Ownership GuardMalloc', 'Shared ffi-test Build', 'MCP Mutation Shard 0', 'MCP Mutation Shard 1', 'MCP Mutation Shard 2', 'MCP Mutation Shard 3', 'MCP Mutation Shard 4', 'MCP Mutation Shard 5', 'core-contracts-vm Mutation Gate', 'core-contracts-web Mutation Gate', 'bench-config-http Mutation Gate', 'core-utils-vm Mutation Gate', 'client-utils-vm Mutation Gate', 'installers Mutation Gate', 'router-authorization Mutation Gate', 'core-metadata-web Mutation Gate', 'auth-server Mutation Gate', 'core-e2ee-vm Mutation Gate', 'core-lazy-web Mutation Gate', 'core-pem-pkcs8-web Mutation Gate', 'client-message-binding-vm Mutation Gate', 'router-message-binding-vm Mutation Gate', 'bench-remote-auth-native Mutation Gate', 'router-remote-wamp-vm Mutation Gate', 'router-config-loader-vm Mutation Gate', 'router-remote-authenticator-vm Mutation Gate', 'router-http-auth-vm Mutation Gate', 'client-meta-cache-web Mutation Gate', 'core-base64-web Mutation Gate', 'mcp-library Mutation Gate'):
+                                for job in os.environ["FAKE_EXTRA_CI_JOBS"].splitlines():
                                     print(f"{job}\\tcompleted\\tsuccess")
                             elif run_id == "124":
                                 print("Publish Dry Run\\tcompleted\\tsuccess")
@@ -2185,6 +2237,7 @@ class AuditGithubDeploymentChainTest(unittest.TestCase):
 
             env = os.environ.copy()
             env["GH_BIN"] = str(fake_gh)
+            env["FAKE_EXTRA_CI_JOBS"] = "\n".join(EXTRA_CI_JOBS)
             env["DART_PACKAGE_PUBLISH_DRY_RUN_BIN"] = str(fake_dart_publish)
             env["FAKE_CI_HEAD"] = ci_head
             env["FAKE_STALE_HEAD"] = stale_head

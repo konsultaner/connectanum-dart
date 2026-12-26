@@ -243,13 +243,51 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
-    needs: [fast, verification, wamp-app, flatbuffers-binding, native-memory, mutation-gates, mcp-mutations, browser-coverage]
+    needs: [fast, verification, native-verification, consumers, wamp-app, flatbuffers-binding, native-memory, mutation-gates, native-mutation, binding-mutations, mcp-mutations, browser-coverage]
     steps:
       - uses: actions/checkout@v5
       - name: Require every validation lane to succeed
         env:
           CONNECTANUM_CI_NEEDS: ${{ toJSON(needs) }}
         run: python3 tool/check_ci_needs.py
+
+  # Independent runners keep compilation and consumers off the coverage host.
+  # All three use the exact same transport lock as the shared ffi-test build.
+  native-verification:
+    name: Rust and Native Tooling
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    needs: native-build
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+        with:
+          rust: 'true'
+          native-tools: 'true'
+      - uses: ./.github/actions/prepare-ci-native
+      - name: Run Rust tests and real LLVM and mutation fixtures
+        env:
+          CONNECTANUM_TEST_LLVM_COVERAGE: '1'
+          CONNECTANUM_CI_VERIFY: '1'
+          CONNECTANUM_CI_NATIVE_DIR: out/ci-native
+        run: bin/test-all --ci-lane native
+
+  consumers:
+    name: Package and CLI Consumers
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    needs: native-build
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+        with:
+          rust: 'true'
+      - uses: ./.github/actions/prepare-ci-native
+      - name: Run every package, CLI and live example smoke
+        env:
+          CONNECTANUM_CI_VERIFY: '1'
+          CONNECTANUM_CI_NATIVE_DIR: out/ci-native
+        run: bin/test-all --ci-lane consumers
 
   verification:
     name: Dart VM Coverage
@@ -264,7 +302,6 @@ jobs:
       - uses: ./.github/actions/setup-ci
         with:
           rust: 'true'
-          native-tools: 'true'
       # Codecov needs OIDC, but public dependency downloads do not need pub auth.
       - name: Use anonymous pub.dev downloads
         run: |
@@ -274,23 +311,17 @@ jobs:
           fi
           unset pub_token_repositories
 
-      - uses: actions/download-artifact@v8
-        with:
-          name: ci-native-ffi-test
-          path: out/ci-native
-      - name: Validate shared native identity
-        run: python3 tool/ci_native_artifact.py prepare --directory out/ci-native
+      - uses: ./.github/actions/prepare-ci-native
       - name: Bootstrap workspace
         run: bin/bootstrap
       - name: Activate coverage tooling
         run: dart pub global activate coverage 1.15.1
-      - name: Run Rust, consumers and complete VM suites with coverage
+      - name: Run complete VM suites with library and packaging coverage
         env:
-          CONNECTANUM_TEST_LLVM_COVERAGE: '1'
           CONNECTANUM_CI_VERIFY: '1'
           CONNECTANUM_CI_NATIVE_DIR: out/ci-native
           CONNECTANUM_COVERAGE_DIR: out/coverage
-        run: bin/verify
+        run: bin/verify --ci-lane coverage
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v6
         with:
@@ -316,99 +347,166 @@ jobs:
   mutation-gates:
     name: ${{ matrix.group }} Mutation Gate
     runs-on: ubuntu-latest
-    needs: native-build
     timeout-minutes: ${{ matrix.timeout_minutes }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: core-contracts-vm
-            timeout_minutes: 30
+          # Create the historically longest groups first; runner availability still determines start times.
+          - group: core-lazy-web
+            timeout_minutes: 90
+            chrome: true
+          - group: router-remote-wamp-vm
+            timeout_minutes: 45
             chrome: false
+          - group: client-message-binding-vm
+            timeout_minutes: 90
+            chrome: false
+          - group: core-metadata-web
+            timeout_minutes: 90
+            chrome: true
+          - group: core-base64-web
+            timeout_minutes: 45
+            chrome: true
+          - group: core-pem-pkcs8-web
+            timeout_minutes: 90
+            chrome: true
           - group: core-contracts-web
             timeout_minutes: 60
             chrome: true
-          - group: bench-config-http
-            timeout_minutes: 30
-            chrome: false
-          - group: core-utils-vm
+          - group: client-meta-cache-web
+            timeout_minutes: 45
+            chrome: true
+          - group: router-config-loader-vm
             timeout_minutes: 45
             chrome: false
           - group: client-utils-vm
             timeout_minutes: 45
             chrome: false
+          - group: router-http-auth-vm
+            timeout_minutes: 45
+            chrome: false
+          - group: core-utils-vm
+            timeout_minutes: 45
+            chrome: false
           - group: installers
             timeout_minutes: 45
             chrome: false
-          - group: router-authorization
-            timeout_minutes: 30
-            chrome: false
-          - group: core-metadata-web
-            timeout_minutes: 90
-            chrome: true
           - group: auth-server
             timeout_minutes: 30
             chrome: false
           - group: core-e2ee-vm
             timeout_minutes: 30
             chrome: false
-          - group: core-lazy-web
-            timeout_minutes: 90
-            chrome: true
-          - group: core-pem-pkcs8-web
-            timeout_minutes: 90
-            chrome: true
-          - group: client-message-binding-vm
-            timeout_minutes: 90
-            chrome: false
-          - group: router-message-binding-vm
-            timeout_minutes: 90
-            chrome: false
-          - group: bench-remote-auth-native
-            timeout_minutes: 30
-            chrome: false
-          - group: router-remote-wamp-vm
-            timeout_minutes: 45
-            chrome: false
-          - group: router-config-loader-vm
-            timeout_minutes: 45
-            chrome: false
           - group: router-remote-authenticator-vm
             timeout_minutes: 45
             chrome: false
-          - group: router-http-auth-vm
-            timeout_minutes: 45
+          - group: core-contracts-vm
+            timeout_minutes: 30
             chrome: false
-          - group: client-meta-cache-web
-            timeout_minutes: 45
-            chrome: true
-          - group: core-base64-web
-            timeout_minutes: 45
-            chrome: true
+          - group: bench-config-http
+            timeout_minutes: 30
+            chrome: false
+          - group: router-authorization
+            timeout_minutes: 30
+            chrome: false
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-ci
         id: setup
         with:
-          rust: ${{ matrix.group == 'bench-remote-auth-native' && 'true' || 'false' }}
           chrome: ${{ matrix.chrome && 'true' || 'false' }}
-      - uses: actions/download-artifact@v8
-        if: matrix.group == 'bench-remote-auth-native'
-        with:
-          name: ci-native-ffi-test
-          path: out/ci-native
-      - name: Prepare shared native identity and dependencies
-        if: matrix.group == 'bench-remote-auth-native'
-        run: python3 tool/ci_native_artifact.py prepare --directory out/ci-native
       - name: Run every target in the group with its complete inventory
         env:
           CHROME_EXECUTABLE: ${{ steps.setup.outputs.chrome-path }}
-          CONNECTANUM_MUTATIONS_NATIVE: ${{ matrix.group == 'bench-remote-auth-native' && '1' || '0' }}
-          CONNECTANUM_CI_NATIVE_DIR: ${{ matrix.group == 'bench-remote-auth-native' && 'out/ci-native' || '' }}
-        run: python3 tool/run_ci_mutations.py --group "${{ matrix.group }}" --output out/mutations
+          CONNECTANUM_MUTATIONS_NATIVE: '0'
+        run: python3 tool/run_ci_mutations.py --group "${{ matrix.group }}" --output out/mutations --precompile-test-cli
       - name: Upload complete inventory, scores and per-mutant logs
         if: always()
         uses: actions/upload-artifact@v7
+        with:
+          name: mutations-${{ matrix.group }}
+          path: out/mutations
+          if-no-files-found: error
+
+  native-mutation:
+    name: ${{ matrix.group }} Mutation Gate
+    runs-on: ubuntu-latest
+    needs: native-build
+    timeout-minutes: ${{ matrix.timeout_minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: bench-remote-auth-native
+            timeout_minutes: 30
+            chrome: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+        with:
+          rust: 'true'
+      - uses: ./.github/actions/prepare-ci-native
+      - name: Run native mutation gate with the same-run ffi-test library
+        env:
+          CONNECTANUM_MUTATIONS_NATIVE: '1'
+          CONNECTANUM_CI_NATIVE_DIR: out/ci-native
+        run: python3 tool/run_ci_mutations.py --group "${{ matrix.group }}" --output out/mutations
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutations-${{ matrix.group }}
+          path: out/mutations
+          if-no-files-found: error
+
+  binding-shards:
+    name: Router Binding Mutation Shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+      - run: bin/test-mutations --target router-message-binding-vm --shard-index "${{ matrix.shard }}" --shard-count 3 --output out/mutations --precompile-test-cli
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutations-binding-shard-${{ matrix.shard }}
+          path: out/mutations
+          if-no-files-found: error
+
+  binding-mutations:
+    name: ${{ matrix.group }} Mutation Gate
+    runs-on: ubuntu-latest
+    needs: binding-shards
+    if: always()
+    timeout-minutes: ${{ matrix.timeout_minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: router-message-binding-vm
+            timeout_minutes: 90
+            chrome: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-ci
+      - run: dart pub get
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: mutations-binding-shard-*
+          path: out/binding-shards
+      - name: Regenerate and verify the full binding inventory and every outcome
+        run: python3 tool/merge_dart_mutation_shards.py --input out/binding-shards --output out/mutations --target "${{ matrix.group }}" --shard-count 3 --precompile-test-cli
+      - name: Require all shard jobs to have succeeded
+        env:
+          SHARD_RESULT: ${{ needs.binding-shards.result }}
+        run: test "$SHARD_RESULT" = success
+      - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: mutations-${{ matrix.group }}
           path: out/mutations
@@ -421,12 +519,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-ci
       - name: Execute the assigned complete-inventory partition
-        run: bin/test-mutations --target mcp-library --shard-index "${{ matrix.shard }}" --shard-count 6 --output out/mutations
+        run: bin/test-mutations --target mcp-library --shard-index "${{ matrix.shard }}" --shard-count 10 --output out/mutations --precompile-test-cli
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -449,7 +547,7 @@ jobs:
           pattern: mutations-mcp-shard-*
           path: out/mcp-shards
       - name: Regenerate the full inventory and enforce its original assertion gate
-        run: python3 tool/merge_dart_mutation_shards.py --input out/mcp-shards --output out/mcp-aggregate --target mcp-library --shard-count 6
+        run: python3 tool/merge_dart_mutation_shards.py --input out/mcp-shards --output out/mcp-aggregate --target mcp-library --shard-count 10 --precompile-test-cli
       - name: Require all shard jobs to have succeeded
         env:
           SHARD_RESULT: ${{ needs.mcp-shards.result }}

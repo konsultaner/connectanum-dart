@@ -39,6 +39,29 @@ TARGETS = {
 WHOLE_COMPONENTS = frozenset(('core-all', 'ffi-all'))
 
 
+def failure_details(code, log):
+    """Keep process diagnostics useful even after temporary CI fixtures disappear."""
+    details = [f'exit={code}']
+    for line in reversed(log.splitlines()):
+        if 'connectanumInfrastructureError' not in line:
+            continue
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(event, dict) or event.get('type') != 'connectanumInfrastructureError':
+            continue
+        if isinstance(event.get('processes'), list):
+            details.append(f"remaining={len(event['processes'])}")
+        if event.get('inspectionType') in ('OSError', 'PermissionError', 'ValueError',
+                                           'CalledProcessError', 'TimeoutExpired', 'UnicodeDecodeError'):
+            details.append(f"inspection={event['inspectionType']}")
+        if type(event.get('inspectionErrno')) is int:
+            details.append(f"errno={event['inspectionErrno']}")
+        break
+    return ', '.join(details)
+
+
 def native_sharding(inventory):
     # cargo-mutants 27.1.0 StructField discovery bypasses regex filters. Its
     # post-discovery sharding still assigns each candidate exactly once.
@@ -327,7 +350,8 @@ def collect(root, output, analyzer, target='core-rawsocket', batch=None, *,
         if guard is not None:
             guard.check()
         if code is None or 'connectanumInfrastructureError' in log:
-            raise RuntimeError('Native campaign timed out or left unresolved process state')
+            raise RuntimeError('Native campaign timed out or left unresolved process state: '
+                               + failure_details(code, log))
         if partition is not None:
             for key, filename in [('rawInventorySha256', 'raw-inventory.json'),
                                   ('partitionSha256', 'inventory-partition.json'),
@@ -355,7 +379,8 @@ def collect(root, output, analyzer, target='core-rawsocket', batch=None, *,
             {'phase': 'Test', 'process_status': 'Success' if code == 0 else {'Failure': code}}]}
         if code != 0 or 'connectanumInfrastructureError' in log or native_mutations.classify(
                 evidence, log, scope, None) != 'survived':
-            raise RuntimeError('Restored native baseline did not finish cleanly')
+            raise RuntimeError('Restored native baseline did not finish cleanly: '
+                               + failure_details(code, log))
         verify_inputs(work, hashes)
         verify_inputs(root, hashes)
         report = native_mutations.audit(output / 'mutants.out', scope)
