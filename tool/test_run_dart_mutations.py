@@ -948,6 +948,30 @@ class MutationRunnerTests(unittest.TestCase):
                 child.kill()
                 child.wait(timeout=5)
 
+    def test_linux_inaccessible_environment_requires_strictly_older_process(self):
+        def stat(pid, start):
+            return f'{pid} (name ) with spaces) S ' + '0 ' * 18 + str(start) + ' 0 0'
+
+        with patch.object(runner.sys, 'platform', 'linux'), \
+                patch.object(Path, 'read_bytes', side_effect=PermissionError('protected')):
+            for start in (99, 100, 101):
+                stats = {'/proc/self/stat': stat(os.getpid(), 100), '/proc/123/stat': stat(123, start)}
+                with self.subTest(start=start), patch.object(
+                        Path, 'read_text', lambda path: stats[str(path)]):
+                    if start < 100:
+                        self.assertFalse(runner.process_has_owner(123, 'token'))
+                    else:
+                        with self.assertRaises(PermissionError):
+                            runner.process_has_owner(123, 'token')
+            for bad in ('123 (broken)', stat(123, 'unknown'), stat(456, 1)):
+                with self.subTest(bad=bad), patch.object(Path, 'read_text', return_value=bad):
+                    with self.assertRaises(ValueError):
+                        runner.process_has_owner(123, 'token')
+        with patch.object(runner.sys, 'platform', 'linux'), \
+                patch.object(Path, 'read_bytes', return_value=b'CONNECTANUM_MUTATION_COMMAND_OWNER=token\0'), \
+                patch.object(Path, 'read_text', side_effect=AssertionError('unexpected stat')):
+            self.assertTrue(runner.process_has_owner(123, 'token'))
+
     def test_linux_cleanup_pins_identity_before_reading_ownership(self):
         order = []
         with patch.object(runner.sys, 'platform', 'linux'), \

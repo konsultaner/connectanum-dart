@@ -41,10 +41,33 @@ def mac_environment_has_owner(raw, owner):
     return owner in raw[position:].split(b'\0')
 
 
+def linux_start_ticks(pid):
+    # Field 2 (comm) may contain whitespace and closing parentheses.
+    stat = Path(f'/proc/{pid}/stat').read_text()
+    identity, separator, tail = stat.rpartition(') ')
+    fields = tail.split()
+    expected = os.getpid() if pid == 'self' else pid
+    if (not separator or not identity.startswith(f'{expected} (') or len(fields) < 20
+            or not fields[19].isdecimal()):
+        raise ValueError('Invalid Linux process start time')
+    return int(fields[19])
+
+
 def process_has_owner(pid, token):
     owner = f'{PROCESS_OWNER_VARIABLE}={token}'.encode()
     if sys.platform == 'linux':
-        return owner in Path(f'/proc/{pid}/environ').read_bytes().split(b'\0')
+        try:
+            return owner in Path(f'/proc/{pid}/environ').read_bytes().split(b'\0')
+        except PermissionError:
+            # Hosted runners can have protected same-UID services. A command
+            # token created in this process cannot have been inherited earlier.
+            try:
+                started = linux_start_ticks('self')
+            except OSError as error:
+                raise ValueError('Cannot establish Linux runner start time') from error
+            if linux_start_ticks(pid) < started:
+                return False
+            raise
     if sys.platform != 'darwin':
         raise OSError('Mutation process ownership requires Linux or macOS')
     # A process map can change repeatedly during parallel Cargo teardown. Use
