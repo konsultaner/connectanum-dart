@@ -1428,6 +1428,62 @@ fi
         self.assertIn('for test_file in "${browser_tests[@]}"', script)
         self.assertNotIn("--concurrency=1", script)
 
+    def test_wamp_app_chrome_driver_is_scoped_to_hosted_linux_wasm(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scripts = root / 'bin'
+            scripts.mkdir()
+            for package in ('client', 'server', 'shared'):
+                (root / 'examples/wamp_app' / package).mkdir(parents=True)
+            shutil.copy2(TEST_WAMP_APP, scripts / 'test-wamp-app')
+            (scripts / 'common.sh').write_text(
+                f'source "{COMMON}"\nROOT_DIR="{root}"\n'
+                'dart_workspace_bootstrap() { :; }\n'
+                'run_command_with_timeout() { shift 2; "$@"; }\n')
+            commands = {
+                'uname': 'echo "$SYSTEM"',
+                'dart': 'exit 0',
+                'chrome with spaces': 'printf "%s\\n" "$*"',
+                'flutter': '''
+if [[ "$*" == *"--platform chrome"* ]]; then
+  if [[ "$*" == *--wasm* ]]; then
+    "$CHROME_EXECUTABLE" webrtc-wasm
+  else
+    "$CHROME_EXECUTABLE" javascript
+  fi
+fi''',
+                'python3': '''
+if [[ "$1" == */probe_flutter_wasm.py ]]; then
+  "$CHROME_EXECUTABLE" probe
+elif [[ "$CONNECTANUM_FLUTTER_MUTATION_TEST_PLATFORM" == chrome ]]; then
+  "$CHROME_EXECUTABLE" "$CONNECTANUM_FLUTTER_MUTATION_TEST_COMPILER"
+fi''',
+            }
+            for name, body in commands.items():
+                command = scripts / name
+                command.write_text('#!/usr/bin/env bash\nset -eu\n' + body + '\n')
+                command.chmod(0o755)
+            for system, ci, actions, runner, enabled in (
+                ('Linux', 'true', 'true', 'github-hosted', True),
+                ('Linux', 'true', 'true', 'self-hosted', False),
+                ('Linux', 'true', 'false', '', False),
+                ('Linux', 'false', 'false', '', False),
+                ('Darwin', 'true', 'true', 'github-hosted', False),
+            ):
+                with self.subTest(system=system, ci=ci, runner=runner):
+                    result = subprocess.run(
+                        ['bash', str(scripts / 'test-wamp-app')], cwd=root,
+                        env={'PATH': f'{scripts}:/usr/bin:/bin', 'HOME': tmp,
+                             'SYSTEM': system, 'CI': ci, 'GITHUB_ACTIONS': actions,
+                             'RUNNER_ENVIRONMENT': runner, 'CONNECTANUM_WASM_DIAGNOSTICS': '1',
+                             'CHROME_EXECUTABLE': str(scripts / 'chrome with spaces')},
+                        capture_output=True, text=True, timeout=15)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    base = '--no-sandbox ' if ci == 'true' and system == 'Linux' else ''
+                    wasm = base + ('--use-gl=angle --use-angle=swiftshader ' if enabled else '')
+                    self.assertEqual(result.stdout.splitlines(), [base + 'javascript'] * 11 + [
+                        wasm + 'probe', wasm + 'webrtc-wasm', base + 'dartdevc', wasm + 'dart2wasm'])
+
     def test_wamp_app_runs_call_media_in_both_browser_compilers(self) -> None:
         cases = ('success', 'js-fails', 'wasm-fails', 'wasm-timeout',
                  'mutation-vm-fails', 'mutation-js-fails', 'mutation-wasm-fails')

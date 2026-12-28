@@ -22,6 +22,21 @@ failure evidence for 699 router binding logs in 6.36 vs 10.63 s. This
 measures analysis only. Canonical local `bin/verify` passed after the fixes
 (1,442.26 s, exit 0). Hosted verification and parity are still pending.
 
+Hosted follow-up (2026-12-28): [00fa82d9](https://github.com/konsultaner/connectanum-dart/actions/runs/52269895796)
+failed after 3,312 s. Of 45 jobs, 42 passed, including Rust and Native
+Tooling, VM coverage and all 34 Dart mutation targets. All 7,344 mutant
+statuses matched the inspection-only run, but the per-assertion difference
+below remains. Core browser LCOV line inventory and hits match both earlier
+failed runs. Both application coverage reports are missing.
+GuardMalloc received no macOS runner. WampApp passed both JavaScript WebRTC
+cases, but Chrome 159 reported no WebGL before both WASM startup timeouts.
+The candidate fix selects SwiftShader as the OpenGL ES driver only for
+WampApp WASM on GitHub-hosted Linux. With those driver flags, the two real
+WebRTC cases passed locally on Chromium 149 in 10.98 s. The six real WASM
+mutation controls passed with no assertion credit for errors or timeouts.
+Local `bin/verify` passed in 1,343.95 s without a browser retry.
+This does not establish hosted success, coverage parity or a CI time below 120 s.
+
 CI scheduling (2026-12-26): the protected verification job now joins separate
 native, consumer and VM coverage jobs. Only the native mutation group waits
 for the shared library. Router binding and MCP use complete inventory merges;
@@ -60,7 +75,7 @@ Both failures reproduced with the resolved h2 0.4.21; the earlier green
 checkout used 0.4.19. Do not downgrade or relax the tested limit. The
 separate HTTP/3 UTF-8 header failure from hosted VM coverage reproduced
 with http 1.6.0 and passed after the test-client fix. The Flutter loader
-probe detects WebGL 2 and WasmGC locally; hosted capabilities are unknown.
+probe detects WebGL 2 and WasmGC locally; see the hosted follow-up above.
 The repaired worktree passed the local suites including both HTTP/2
 cases. A green hosted pair is still required.
 

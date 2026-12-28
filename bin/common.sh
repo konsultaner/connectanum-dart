@@ -451,6 +451,10 @@ ensure_chrome_env() {
     {
       printf '#!/usr/bin/env bash\n'
       printf 'if [[ "${CI:-}" == "true" && "$(uname -s)" == "Linux" ]]; then\n'
+      # Flutter Skwasm requires WebGL even for headless WebRTC tests.
+      printf '  if [[ "${CONNECTANUM_WAMP_APP_WASM:-}" == 1 && "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then\n'
+      printf '    set -- --use-gl=angle --use-angle=swiftshader "$@"\n'
+      printf '  fi\n'
       printf '  exec %q --no-sandbox "$@"\n' "$binary"
       printf 'fi\n'
       printf 'exec %q "$@"\n' "$binary"

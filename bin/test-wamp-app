@@ -89,10 +89,13 @@ run_wamp_app_browser_tests() {
   for test_file in "${browser_tests[@]}"; do
     run_wamp_app_browser_test "$test_file"
   done
-  if [[ "${CONNECTANUM_WASM_DIAGNOSTICS:-0}" == 1 ]]; then
-    python3 "$ROOT_DIR/tool/probe_flutter_wasm.py"
-  fi
-  run_wamp_app_browser_test test/flutter_webrtc_browser_test.dart wasm
+  (
+    export CONNECTANUM_WAMP_APP_WASM=1
+    if [[ "${CONNECTANUM_WASM_DIAGNOSTICS:-0}" == 1 ]]; then
+      python3 "$ROOT_DIR/tool/probe_flutter_wasm.py"
+    fi
+    run_wamp_app_browser_test test/flutter_webrtc_browser_test.dart wasm
+  )
 }
 
 (
@@ -130,7 +133,8 @@ run_wamp_app_browser_tests() {
       CONNECTANUM_FLUTTER_MUTATION_TEST_PLATFORM=chrome \
       CONNECTANUM_FLUTTER_MUTATION_TEST_COMPILER=dartdevc \
       python3 "$ROOT_DIR/tool/test_flutter_mutations.py"
-    CONNECTANUM_RUN_FLUTTER_MUTATION_TESTS=1 \
+    CONNECTANUM_WAMP_APP_WASM=1 \
+      CONNECTANUM_RUN_FLUTTER_MUTATION_TESTS=1 \
       CONNECTANUM_FLUTTER_MUTATION_TEST_PLATFORM=chrome \
       CONNECTANUM_FLUTTER_MUTATION_TEST_COMPILER=dart2wasm \
       python3 "$ROOT_DIR/tool/test_flutter_mutations.py"

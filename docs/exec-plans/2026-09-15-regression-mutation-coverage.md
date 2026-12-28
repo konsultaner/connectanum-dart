@@ -194,13 +194,101 @@ first without assuming that GitHub guarantees scheduling priority.
   distinguishes the per-stream empty frame allowance from the configurable
   memory budget. Do not change the existing production-builder tests, the
   transport windows or the dependency to evade the failures.
-- [ ] Check the actual hosted Flutter browser. Local Chromium 149 returned
+- [x] Check the actual hosted Flutter browser. Local Chromium 149 returned
   WebGL=2 WasmGC=1 on a loopback page using a private profile; the first
   dump-dom approach timed out locally. The diagnostic emits only fixed
   statuses and does not replace the real WebRTC tests or change deadlines.
+  For the hosted result and driver checks see Hosted Flutter below.
 - [ ] Audit first-attempt wall time from dispatch through aggregation;
   compare two successful runs with `--verify-runner-change`. Keep the
   original workflow reference and failed evidence. No paid runners or merge.
+
+### Hosted Flutter (2026-12-28)
+
+- [x] Inspect [52269895796](https://github.com/konsultaner/connectanum-dart/actions/runs/52269895796)
+  on `00fa82d9`. Chrome for Testing 159.0.8154.112 passed the voice and
+  video cases in JavaScript, then reported `WebGL=0 WasmGC=1`. Neither
+  WASM attempt reached the first case in 120 s (exit 124). No application
+  coverage or WASM mutation controls ran. Evidence under
+  `/tmp/connectanum-mutation-speed.tAzaeoLA/`: `candidate-3/logs/161643997062.log`,
+  SHA-256 `2314af6bd443e8c0891abfd4b5689cdd8866841717da3af18d8b93848ef3bfbb`.
+  GitHub cancelled GuardMalloc after 1,138 s without assigning a runner
+  (job 161643996930, macOS arm64 capacity). No ownership result.
+- [x] Rust and Native Tooling passed on Linux: 250 Python tests including
+  the resource fixtures and 1,420 Rust cases. Log `candidate-3/logs/161644851278.log`,
+  SHA-256 `cb70350c500aeb8cb3de183868bc193170b035b19d1ce0b7441efa1d327c2d3b`.
+  The two FFI suites took 226.55 and 235.81 s. Each had a 212 s gap before
+  `disposing_receipt_does_not_cancel_borrowed_write_or_release_loan`
+  completed; only the second ran serially. Investigate without reducing
+  the 8 MiB payload, backpressure, protocols or ownership assertions.
+  Core browser coverage matched 51933519300 and 51936243342 in both
+  directions (93 files, 12,841/13,688 lines). Not a full parity result.
+- [x] Pre-change `bin/test-fast` passed (887.62 s, four Python skips,
+  existing AsyncFd warning). `hosted-before-webgl-fast1.log`, SHA-256
+  `2f9a33fbd105c3aad35d615a34b5850b3d186147997fa345239857366f5e8a89`.
+  [Flutter 3.47.1](https://github.com/flutter/flutter/blob/6655482ec06e547f90abf8ae7590466f4415978d/engine/src/flutter/lib/web_ui/flutter_js/src/loader.js#L89-L95)
+  requires WebGL for Skwasm. Use Chromium's documented
+  [OpenGL ES driver mode](https://chromium.googlesource.com/chromium/src/+/main/docs/gpu/swiftshader.md)
+  only for the WASM probe, suite and dart2wasm controls on
+  [GitHub-hosted](https://docs.github.com/en/actions/reference/workflows-and-actions/variables)
+  Linux. No fallback flag, timeout change, browser downgrade or JS change.
+  The launcher regression failed only for that environment before the fix
+  (`webgl-scope-red1.log`). Both shell syntax checks and 11 focused tests
+  passed afterwards (`webgl-scope-green1.log`). A separate local Chromium
+  149 launcher with the same driver arguments reported WebGL 2 and WasmGC;
+  real WASM voice and video WebRTC passed in 10.98 s on the first attempt.
+- [x] Local Flutter WASM reporter integration passed in 163.48 s.
+  Verified all six before/after controls and mutant log digests. Both
+  assertion fixtures passed the gate; neither error-only case nor either
+  timeout received assertion credit. Evidence: `webgl-webrtc-controls1.log`,
+  SHA-256 `fef6d0b0069f269bfadcb9e704faba07d341ae16979b80633e0dd57ec582cf78`;
+  `webgl-control1/chrome-dart2wasm/mutation-report.json`, SHA-256
+  `2983fef124d01d06bc3d914325bf64fb23d9b8cbaee3f5ece0586e6a8615be90`.
+  This is a negative-control suite, not a product mutation score.
+- [x] Local `bin/verify` passed in 1,343.95 s (exit 0, `verify-webgl1.log`,
+  SHA-256 `6b934f1b9f0ea4bfb24fb27d7ec0eeff73b57d92e144f96dcf91d3463e06166f`).
+  1,419 Rust tests passed. Four Python skips, 4,751 Core and 2,829 client
+  Chrome passes, 20 native-only skips, no browser retry. Existing Rustls
+  and AsyncFd warnings. This does not run the hosted Flutter job.
+- [ ] Confirm the probe, both WebRTC tests, all controls and application
+  LCOV in a new first-attempt hosted run. Never count the probe as a test.
+
+### Hosted Timing And Evidence (2026-12-28)
+
+- [x] Run 52269895796 ended red (09:50:50 to 10:46:02 UTC, 3,312 s).
+  All 45 required names present, 42 passed. Full Verify rejected exactly
+  WampApp and the unassigned memory job. Matched the 40 artifact upload
+  digests to the API and checked the 44 assigned job logs. The 955 native
+  source hashes, library and lock matched the manifest. Each live peer
+  transport passed 11 checks; 36 RawSocket PPT rows matched wire and body.
+- [x] Rebuilt the three available LCOV summaries from raw line inventories:
+  VM library 44,847/47,751 handwritten lines (45,576/51,189 raw), packaging
+  792/820, Core browser 12,326/12,805 handwritten (12,841/13,688 raw).
+  Neither application LCOV report exists. Do not infer overall parity.
+- [x] All 9,362 mutation log digests matched, including shard copies.
+  Counting each target once, 6,060 VM and 1,284 Chrome statuses matched
+  51933519300. Summed mutant seconds were 20,021.101 and 7,377.100
+  respectively, down from 23,607.221 and 8,637.791. This is diagnostic:
+  both runs failed, native inputs differ and the `core-e2ee-vm` assertion
+  mismatch for `06055f2a313168b1f584` recurred.
+- [x] Re-merged the ten MCP and three router binding shards against
+  their independent inventories and matched the reports and controls.
+  Reclassification and per-case comparison of all 34 targets found
+  exactly the one missing assertion above, not a lost mutant kill.
+  Diagnostic only: `candidate-3-diagnostic1.log`, SHA-256
+  `7ed7bcd1077297773dc008f644d3acd1d83f95175abb378580057c1c9ff5dc3f`.
+- [x] Peak 20 simultaneous jobs, 35,273 assigned runner-seconds. The
+  critical `core-lazy-web` job waited 994 s and ran 2,305 s before Full
+  Verify. Its 288 non-compile-error mutants spent 1,919.93 of 2,075.05 s
+  up to the first successful suite load in the reporter. For MCP, the
+  corresponding interval was only 501.76 of 8,240.65 s (839 mutants).
+  Across all MCP suites, loading events account for 3,896.58 s and the
+  expired-grant case alone for 888.13 s. On `router-remote-wamp-vm` the
+  custom CA case took 828.39 s across 202 viable mutants. These are
+  summed reporter intervals, not CI wall times (`candidate-3-stage-detail1.log`).
+  VM coverage took 1,780 s in the suite step, including two intervals of
+  339 and 334 s for reporting the same raw corpus under different scopes.
+  Preserve the distinct policies, raw measurements and denominators.
 
 ### Server Accounting And Mutation Reports (2026-12-28)
 
