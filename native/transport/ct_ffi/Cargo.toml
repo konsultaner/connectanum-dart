@@ -38,7 +38,7 @@ socket2 = "0.5"
 sha1 = "0.10"
 aes-gcm = "0.10"
 rcgen = "0.13"
-h2 = { version = "0.4.16" }
+h2 = { workspace = true }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 
 [lib]

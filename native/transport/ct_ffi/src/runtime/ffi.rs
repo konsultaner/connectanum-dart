@@ -5736,7 +5736,8 @@ pub extern "C" fn ct_test_http3_stream_request(
                 .map_err(|_| ERR_INVALID_ARGUMENT)?;
             let mut builder = http::Request::builder().method(http_method).uri(uri);
             for (name, value) in &headers {
-                builder = builder.header(name.as_str(), value.as_str());
+                // Preserve UTF-8 octets; http's string conversion accepts ASCII only.
+                builder = builder.header(name.as_str(), value.as_bytes());
             }
             let request = builder.body(()).map_err(|_| ERR_INVALID_ARGUMENT)?;
             let mut stream = send_request.send_request(request).await.map_err(|err| {

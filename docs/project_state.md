@@ -1,12 +1,26 @@
 # Project State
 
-Last updated: 2026-12-26
-Current branch: `codex/mutation-runner-speed`
+Last updated: 2026-12-28
+Current branch: `codex/ci-mutation-throughput` (isolated CI worktree)
 Current milestone: reduce end-to-end CI time below two minutes without losing
 coverage, mutation detections or benchmark fidelity. Restart-resumable native
 campaigns and measurement of both independent 95% gates remain pending.
 The regression/mutation coverage objective remains open. The active plan is
 `docs/exec-plans/2026-09-15-regression-mutation-coverage.md`.
+
+HTTP/2 compatibility (2026-12-28): the transport workspace temporarily pins
+[the h2 fork](https://github.com/konsultaner/h2/commit/2a1518c9c3f511add59b3b427da442290b31f99e)
+for Core and FFI. Only the server opts in to counting all non-final empty
+DATA frames. The fork passed its local suites (734 passed, 14 existing
+ignores). [Upstream request](https://github.com/hyperium/h2/issues/1042)
+is open; the PR is not submitted. Replace the pin only after an upstream
+version supports the same policy and passes the unchanged checks.
+The pre-change fast suite passed in 1,043.41 s. The locked fork passed
+all five unchanged HTTP/2 checks and the complete Core suite (381 unit
+and three integration tests). Single-pass log analysis matched status and
+failure evidence for 699 router binding logs in 6.36 vs 10.63 s. This
+measures analysis only. Canonical local `bin/verify` passed after the fixes
+(1,442.26 s, exit 0). Hosted verification and parity are still pending.
 
 CI scheduling (2026-12-26): the protected verification job now joins separate
 native, consumer and VM coverage jobs. Only the native mutation group waits
@@ -27,6 +41,28 @@ passed Fast Checks but failed native parallel fixtures and the WampApp
 Flutter WASM startup deadline. Neither run certifies parity. The new
 launcher compiles only package:test, not the tested code. All mutation
 classifications, case inventories and both coverage gates remain required.
+
+The inspection-only run ended red after 2,922 s. Its 34 completed mutation
+targets recorded 7,344 executions (32,245 s summed, excluding setup). On
+[cc49340c](https://github.com/konsultaner/connectanum-dart/actions/runs/51936243342)
+six Chrome groups failed in launcher training before scoring. The Linux
+resource fixtures assumed UID 501, WampApp WASM stalled again, and GitHub
+cancelled GuardMalloc without assigning a macOS runner. See the active plan
+for partial VM timing and a separate per-case assertion mismatch in
+`core-e2ee-vm`; neither the CI target nor parity is established.
+
+Pre-repair local `bin/verify` passed (1,657.92 s, exit 0, SHA-256
+`5fa6acaeae1fae7eb0fa3723c502c498724a889aec6f014f6c6b792cdae92714`).
+The three-mutant Chrome comparison is unscored. Before pinning the fork,
+`bin/verify` in the fresh candidate worktree stopped after 195.06 s
+(exit 101, 379 Core cases passed, two HTTP/2 protection cases failed).
+Both failures reproduced with the resolved h2 0.4.21; the earlier green
+checkout used 0.4.19. Do not downgrade or relax the tested limit. The
+separate HTTP/3 UTF-8 header failure from hosted VM coverage reproduced
+with http 1.6.0 and passed after the test-client fix. The Flutter loader
+probe detects WebGL 2 and WasmGC locally; hosted capabilities are unknown.
+The repaired worktree passed the local suites including both HTTP/2
+cases. A green hosted pair is still required.
 
 Local validation (2026-12-26): `bin/verify` passed, including 1,642 benchmark
 tests, 4,958 main router tests plus isolated suites, all package smokes and

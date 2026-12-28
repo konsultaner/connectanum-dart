@@ -15,10 +15,36 @@ from unittest.mock import patch
 import ci_native_artifact
 import compare_ci_evidence as compare
 import merge_dart_mutation_shards as merger
+import probe_flutter_wasm as wasm
 
 import run_dart_mutations as runner
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class FlutterProbeTests(unittest.TestCase):
+    def test_browser_failure_is_diagnostic_and_does_not_log_command(self):
+        with patch.dict(os.environ, {'CHROME_EXECUTABLE': '/private/path'}), \
+                patch.object(wasm, 'probe', side_effect=FileNotFoundError('/private/path')), \
+                patch('builtins.print') as output:
+            wasm.main()
+        output.assert_called_once_with('Flutter WASM startup probe:', 'unavailable')
+
+    def test_probe_bounds_its_own_browser_and_discards_browser_logs(self):
+        for exit_code, expected in ((None, 'timeout'), (1, 'browser-error')):
+            with self.subTest(exit_code=exit_code), \
+                    patch.object(wasm.subprocess, 'Popen') as launch, \
+                    patch.object(wasm.time, 'monotonic', side_effect=[0, 0, 11]):
+                process = launch.return_value.__enter__.return_value
+                process.poll.return_value = exit_code
+                self.assertEqual(wasm.probe('chrome'), expected)
+                self.assertEqual(launch.call_args.kwargs['stdout'], subprocess.DEVNULL)
+                self.assertEqual(launch.call_args.kwargs['stderr'], subprocess.DEVNULL)
+                if exit_code is None:
+                    process.terminate.assert_called_once_with()
+                    process.wait.assert_called_once_with(timeout=2)
+                else:
+                    process.terminate.assert_not_called()
 
 
 class CompositeSetupTests(unittest.TestCase):
@@ -104,6 +130,28 @@ class ShardingTests(unittest.TestCase):
                 self.assertEqual(calls[-3], source)
                 self.assertEqual(calls[-1], source)
                 self.assertNotEqual(calls[-2], source)
+
+            failed = root / 'failed'
+            args = ['runner', '--config', str(config), '--equivalents', str(equivalents),
+                    '--output', str(failed), '--target', 'fixture',
+                    '--shard-index', '0', '--shard-count', '2', '--precompile-test-cli']
+            calls.clear()
+            with patch.object(sys, 'argv', args), patch.object(runner, 'snapshot', snapshot), \
+                    patch.object(runner, 'run', execute), \
+                    patch.object(runner.subprocess, 'check_output', return_value='commit'), \
+                    patch.object(runner.TestLauncher, 'prepare', side_effect=RuntimeError('training')), \
+                    self.assertRaisesRegex(RuntimeError, 'training'):
+                runner.main()
+            report = json.loads((failed / 'mutation-report.json').read_text())
+            self.assertEqual(calls, [source])
+            self.assertFalse(report['complete'])
+            self.assertFalse(report['shardComplete'])
+            self.assertIsNone(report['gate']['passed'])
+            target = report['targets']['fixture']
+            self.assertEqual(target['baseline'], 'survived')
+            baseline = (failed / 'fixture-baseline.log').read_bytes()
+            self.assertEqual(target['baselineLogSha256'], runner.hashlib.sha256(baseline).hexdigest())
+            self.assertEqual(target['outcomes'], [])
 
 
 class RequiredGateTests(unittest.TestCase):
@@ -237,6 +285,26 @@ class AggregateTests(unittest.TestCase):
             (path.parent / 'fixture-launcher-control.log').write_text('tampered')
             with self.assertRaises(ValueError):
                 merger.merge(paths, expected, 2)
+
+    def test_shard_merge_decodes_each_outcome_once_and_rejects_false_evidence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            paths, expected = self.fixture(Path(temp))
+            report = json.loads(paths[0].read_text())
+            outcome = report['targets']['fixture']['outcomes'][0]
+            log = paths[0].parent / outcome['log']
+            marker = json.dumps({'type': 'connectanumTestCommand'})
+            passed = (paths[0].parent / 'fixture-baseline.log').read_text()
+            log.write_text('\n'.join([marker, passed, marker, log.read_text()]))
+            outcome['logSha256'] = runner.hashlib.sha256(log.read_bytes()).hexdigest()
+            paths[0].write_text(json.dumps(report))
+            with patch.object(runner, 'machine_events', wraps=runner.machine_events) as parse:
+                merged = merger.merge(paths, expected, 6)
+            self.assertTrue(merged['gate']['passed'])
+            self.assertEqual(parse.call_count, 20 + 2 * len(paths))
+            outcome['killEvidence']['assertionFailures'] += 1
+            paths[0].write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, 'assertion evidence'):
+                merger.merge(paths, expected, 6)
 
     def test_complete_union_uses_global_score_not_per_shard_floor(self):
         with tempfile.TemporaryDirectory() as temp:

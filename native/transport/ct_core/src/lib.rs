@@ -3153,6 +3153,7 @@ fn http2_server_builder() -> h2_server::Builder {
 fn apply_http2_transport_tuning(builder: &mut h2_server::Builder) {
     builder
         .max_concurrent_streams(HTTP2_MAX_CONCURRENT_STREAMS)
+        .count_all_empty_data_frames(true)
         .initial_window_size(HTTP2_INITIAL_STREAM_WINDOW)
         .initial_connection_window_size(HTTP2_INITIAL_CONNECTION_WINDOW)
         .max_frame_size(HTTP2_MAX_FRAME_SIZE)

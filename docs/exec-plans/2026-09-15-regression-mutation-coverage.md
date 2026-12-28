@@ -134,9 +134,127 @@ first without assuming that GitHub guarantees scheduling priority.
   test multisets and kill evidence; these tiny samples exclude 6.374 s
   training and controls and do not estimate CI or mutation scores.
   Both router clean runs retained all 1,892 cases.
+- [x] Measure run 51933519300 through termination (10:17:17 to 11:05:59
+  UTC, 2,922 s, failed). Count the MCP aggregate once, not its shards.
+  Complete target reports contain 6,060 VM and 1,284 Chrome outcomes;
+  summed mutation wall time was 23,607.22 and 8,637.79 s respectively.
+  At the observed peak of 20 jobs, unchanged work would need at least
+  1,612 s even ignoring controls, setup, all other jobs and waiting.
+  This is a throughput estimate, not a limit on future implementations.
+- [ ] Resolve failures of 51936243342 (`cc49340c`). All six Chrome
+  training logs report a missing file named `compile`; the VM-first local
+  probe did not exercise Chrome-first training. Linux resource detector
+  tests assume UID 501 (six failures reproduced with UID 1001). WampApp
+  WASM stalled twice after compilation, before the first case, despite a
+  local pass. GuardMalloc was cancelled without an assigned runner after
+  1,656 s (hosted macOS arm64 capacity). No retry or relaxed gates.
+- [x] Partial comparison only: for auth-server, core-contracts-vm,
+  core-utils-vm, installers, router-authorization and router-http-auth-vm
+  the two revisions' complete reports cover 13 targets and 1,737 outcomes.
+  The raw-log comparison found no lost cases, assertion failures or kills.
+  Summed per-mutant time fell from about 3,431 to 2,427 s (29.3%); this
+  excludes controls, launcher training and queue time. Not a parity audit.
+- [ ] Resolve the additional `core-e2ee-vm` comparison failure for
+  `06055f2a313168b1f584` (byte validation at line 862). Both reports
+  record a kill and 167 test starts, but the read-once encrypted list case
+  failed its assertion only in 51933519300. The case uses fresh random
+  bytes; a fixed boundary case killed this mutant in both logs. Retain the
+  per-case comparison and all original tests; this is not a parity pass.
+- [x] Reproduce Chrome-first training failure using a real compiler CLI
+  child in the VM fixture. Direct Dart app-JIT training exposes the CLI
+  instead of `dartvm`; the same regression now passes. On macOS, compare
+  `core-base64-web` diagnostic shard 0/90 from scratch with each launcher:
+  three identical IDs, source hashes, case/failed-assertion multisets and
+  kill evidence. Two kills, one survivor, no shard score. Execution alone
+  was 13.127 vs 10.844 s; elapsed including training and controls was
+  33.03 vs 41.83 s. Both methods still require fresh full runs.
+- [x] Reproduce all six resource fixture failures with UID 1001 and verify
+  all ten detector cases with both UID 501 and 1001, including a foreign
+  owner. No change to resource policy or process inspection.
+- [x] Audit failed run 51936243342 (2,424 s, 34 successful, ten failed,
+  one cancelled). Across the 25 VM target reports 6,060 IDs retained
+  their statuses, with 23,607.221 vs 18,609.535 summed seconds. Browser
+  Core LCOV matched 12,841 hit lines out of 13,688 in 93 files. Missing
+  inventories and the assertion mismatch above preclude a parity claim.
+- [x] Reproduce job 160576768804 with a fresh locked ffi-test build using
+  http 1.6.0. The existing HTTP/3 wrapper test failed at line 70 with -4.
+  Supply the already UTF-8-validated value as bytes to the request builder;
+  leave name handling and validation intact. After rebuilding, the same
+  test passed, including bad names and CRLF rejection. Apply identically
+  to both comparison revisions. Logs under
+  `/tmp/connectanum-mutation-speed.tAzaeoLA/`: `h3-before-build.log`,
+  `h3-after-build.log`.
+- [x] Resolve the fresh-lock HTTP/2 blocker (see Server Accounting And
+  Mutation Reports below). `verify-repair1.log` (SHA-256
+  `0ce76f94e23cdf875d8b08e8d70578ef282e679cb41c642522846a1db6257f77`)
+  ended after 195.06 s in ct_core, with two protection failures. In
+  `ci-probe-and-h2-1.log`, 25 CI contracts, three WampApp script checks
+  and Rust formatting passed, then the same two of five HTTP/2 checks
+  failed with h2 0.4.21. Its [server builder documentation](https://docs.rs/h2/0.4.21/h2/server/struct.Builder.html#method.data_frame_budget)
+  distinguishes the per-stream empty frame allowance from the configurable
+  memory budget. Do not change the existing production-builder tests, the
+  transport windows or the dependency to evade the failures.
+- [ ] Check the actual hosted Flutter browser. Local Chromium 149 returned
+  WebGL=2 WasmGC=1 on a loopback page using a private profile; the first
+  dump-dom approach timed out locally. The diagnostic emits only fixed
+  statuses and does not replace the real WebRTC tests or change deadlines.
 - [ ] Audit first-attempt wall time from dispatch through aggregation;
   compare two successful runs with `--verify-runner-change`. Keep the
   original workflow reference and failed evidence. No paid runners or merge.
+
+### Server Accounting And Mutation Reports (2026-12-28)
+
+- [x] Before the pin and log processing changes, `bin/test-fast` passed
+  (1,043.41 s, four Python skips, existing AsyncFd warning). Evidence in
+  `/tmp/connectanum-mutation-speed.tAzaeoLA/hosted-before-h2-fast.log`,
+  SHA-256 `6c8ca8e937173b9a547597a549458203cf187cea892d8ef323e2e5115ecb92b2`.
+- [x] Keep the compatibility behavior of [h2 #1014](https://github.com/hyperium/h2/pull/1014)
+  as the default. Pin transport Core and FFI to the same
+  [opt-in fork](https://github.com/konsultaner/h2/commit/2a1518c9c3f511add59b3b427da442290b31f99e)
+  on upstream `39a3c7c3`, h2 0.4.21. Enable the option in the production
+  server builder only. No change to clients, transport windows, thresholds,
+  END_STREAM handling or the downstream tests.
+- [x] Fork: cargo fmt, locked unit and doc tests (451 + 41 passed), locked
+  integration suite (242 passed), unstable check, Clippy with warnings
+  denied, benchmark build. Fourteen existing ignores in total. Evidence:
+  `h2-verify1.log`, SHA-256
+  `3ab5b3704a5913859b4a8bcbac8e23f74d35eb04064c893be36ea30ab36e9337`.
+  Same dependency lock and unmodified default-mode bench, alternating
+  execution order. Six pairs initially showed 3-4% slower medians. In 30
+  further pairs, median current-thread, multi-thread and write-contention
+  times were 316/458/431 ms upstream vs 318/464.5/430 ms fork; median
+  throughput 2,372.1 vs 2,381.2 MiB/s (`h2-comparison1.log`,
+  `h2-comparison2.log`). Not a strict-mode or CI performance certification.
+- [x] Cargo tree and lock inspection confirmed a single h2 0.4.21 at
+  `2a1518c9c3f511add59b3b427da442290b31f99e` for both consumers. Formatting,
+  all five original HTTP/2 checks, 381 Core unit and three integration
+  tests passed. Existing AsyncFd warning. CI execution: 26 tests passed;
+  mutation tooling: 108 passed, one Linux-only subreaper skip on macOS.
+  `ct-h2-1.log` SHA-256
+  `5143a1bd4ca03d7286b36e158f3e4f49a92e2422a8283123b75c98f4f4ff31f8`.
+- [x] Canonical `bin/verify` on the repaired candidate passed (exit 0,
+  1,442.26 s, `verify-h2-1.log`, SHA-256
+  `c534b693af561b5d17540e2144fbf4827020a5cad2a95d2e793b36d1b8b406e9`).
+  1,419 Rust tests passed, including 381 Core unit and both FFI modes
+  (282 and 298). Four Python skips. Dart included 1,642 benchmark tests,
+  4,958 main router tests plus isolated suites, consumer smokes and
+  4,751 Core / 2,829 client Chrome cases with 20 native-only skips and
+  no browser retry. Warnings remain for vendored Rustls lifetimes, Tokio
+  AsyncFd and deprecated Rustls APIs in the HTTP stream benchmark.
+  This local run does not measure hosted coverage or mutation parity.
+- [ ] Track [h2 #1042](https://github.com/hyperium/h2/issues/1042);
+  follow the [contribution policy](https://hyper.rs/contrib/ai-policy/)
+  for the issue, documentation and PR. Retire the pin only after parity.
+- [x] Single-pass reporter decoding for the runner and shard merge:
+  the initial merge regression found 52 decodes instead of 32 for 20
+  outcomes and 12 controls (`ci-parse-red.log`). Four runner and five
+  aggregation checks passed. Both code paths matched the recorded status
+  and kill evidence for all 699 SHA-256-checked router-message-binding-vm
+  logs from 51936243342 (529 killed, 156 compile errors, 14 survived).
+  Alternating analysis order: 10.635 s for separate classification and
+  evidence vs 6.360 s combined. This excludes execution and is not a new
+  mutation score or an end-to-end measurement. `ci-parse1.log` SHA-256
+  `6cdb8a6177a119aab29d05270e435e001c1320be221be6b71c0205d065d0f96d`.
 
 ### Dart 3.14 Toolchain Follow-up (2026-11-17)
 

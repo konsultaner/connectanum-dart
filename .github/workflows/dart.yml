@@ -199,6 +199,7 @@ jobs:
       - name: Verify standalone WampApp packages
         env:
           CHROME_EXECUTABLE: ${{ steps.chrome.outputs.chrome-path }}
+          CONNECTANUM_WASM_DIAGNOSTICS: '1'
         run: bin/test-wamp-app
 
       - name: Activate application coverage tooling

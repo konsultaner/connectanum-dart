@@ -56,8 +56,13 @@ class MutationRunnerTests(unittest.TestCase):
             source = work / 'value.dart'
             source.write_text('bool enabled() => true;')
             (work / 'value_test.dart').write_text(
-                "import 'package:test/test.dart';\nimport 'value.dart';\n"
-                "void main() { test('truth', () { assert(enabled(), 'CLI checked assertion'); "
+                "import 'dart:io';\nimport 'package:test/test.dart';\nimport 'value.dart';\n"
+                "void main() { "
+                # package:test uses this executable for browser compilation, even during JIT training.
+                "test('can invoke the browser compiler', () async { "
+                "final result = await Process.run(Platform.resolvedExecutable, ['compile', 'js', '--help']); "
+                "expect(result.exitCode, 0, reason: result.stderr.toString()); }); "
+                "test('truth', () { assert(enabled(), 'CLI checked assertion'); "
                 "expect(enabled(), isTrue); }); }")
             code, log = run(['dart', 'pub', 'get', '--offline'], work, 120)
             self.assertEqual(code, 0, log)
@@ -1249,6 +1254,24 @@ class MutationRunnerTests(unittest.TestCase):
             self.assertEqual((code, status), (0, 'survived'))
             self.assertEqual(command.call_count, 3)
 
+    def test_mutation_parses_each_command_once_and_keeps_only_final_failure_evidence(self):
+        started = {'type': 'testStart', 'test': {'id': 1, 'name': 'case'}}
+        passed = events(started, {'type': 'testDone', 'testID': 1, 'result': 'success'},
+                        {'type': 'done', 'success': True})
+        failed = events(started, {'type': 'error', 'testID': 1, 'isFailure': True},
+                        {'type': 'testDone', 'testID': 1, 'result': 'failure'},
+                        {'type': 'done', 'success': False})
+        for cmds, outputs in (([['one']], [(1, failed)]),
+                              ([['one'], ['two']], [(0, passed), (1, failed)])):
+            with self.subTest(commands=cmds), patch.object(runner, 'run', side_effect=outputs), \
+                    patch.object(runner, 'machine_events', wraps=runner.machine_events) as parse:
+                code, log, status, evidence = runner.run_mutation_commands(cmds, runner.ROOT, 30)
+                self.assertEqual(parse.call_count, len(cmds))
+                self.assertEqual((code, status), (1, 'killed'))
+                self.assertEqual(evidence, runner.kill_evidence(status, log))
+                self.assertEqual(evidence['assertionFailures'], 1)
+                self.assertTrue(log.endswith(failed))
+
     def test_isolated_suites_share_one_process_deadline(self):
         passed = events(
             {'type': 'testStart', 'test': {'id': 1, 'name': 'contract'}},
@@ -1917,6 +1940,7 @@ class MutationRunnerTests(unittest.TestCase):
                     self.assertEqual(target['counts'], {'error': 1})
                     self.assertEqual(target['assertionScoreLowerBound'], 0)
                     self.assertFalse(target['outcomes'][0]['mutationInputUnchanged'])
+                    self.assertNotIn('killEvidence', target['outcomes'][0])
                 if target['outcomes'][0]['status'] == 'killed':
                     cause = status if status in ('unknown', 'testError') else 'assertion'
                     self.assertEqual(report['killEvidenceVersion'], 1)

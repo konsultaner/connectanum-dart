@@ -3,6 +3,10 @@ members = ["ct_core", "ct_ffi"]
 exclude = ["vendor/rustls", "vendor/tokio-rustls"]
 resolver = "2"
 
+[workspace.dependencies]
+# Keep Core and FFI on the same server accounting API until hyperium/h2#1042 ships.
+h2 = { version = "=0.4.21", git = "https://github.com/konsultaner/h2.git", rev = "2a1518c9c3f511add59b3b427da442290b31f99e" }
+
 [patch.crates-io]
 rustls = { path = "vendor/rustls" }
 tokio-rustls = { path = "vendor/tokio-rustls" }

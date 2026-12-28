@@ -56,6 +56,15 @@ class ResourceTests(unittest.TestCase):
         self.assertNotIn('secret', json.dumps(detected))
         self.assertNotIn('/skills/', json.dumps(detected))
 
+    def test_detector_ignores_a_companion_owned_by_another_user(self):
+        completed = type('Completed', (), {'stdout':
+            f' 101 7 {os.getuid() + 1} S /usr/bin/Python /skills/ollama_companion.py review\n'})()
+        with patch.object(resources.subprocess, 'run', return_value=completed) as run, \
+                patch.object(resources.time, 'sleep') as sleep:
+            self.assertEqual(self.real_competing_processes(), [])
+        run.assert_called_once()
+        sleep.assert_not_called()
+
     def test_detector_empty_snapshot_avoids_confirmation_delay(self):
         completed = type('Completed', (), {'stdout': ''})()
         with patch.object(resources.subprocess, 'run', return_value=completed) as run, \
@@ -66,9 +75,9 @@ class ResourceTests(unittest.TestCase):
 
     def test_detector_uses_a_bounded_process_snapshot(self):
         waiting = type('Completed', (), {'stdout':
-            ' 101 7 501 S /usr/bin/Python /skills/ollama_companion.py review\n'})()
+            f' 101 7 {os.getuid()} S /usr/bin/Python /skills/ollama_companion.py review\n'})()
         running = type('Completed', (), {'stdout':
-            ' 101 7 501 R /usr/bin/Python /skills/ollama_companion.py review\n'})()
+            f' 101 7 {os.getuid()} R /usr/bin/Python /skills/ollama_companion.py review\n'})()
         with patch.object(resources.subprocess, 'run', side_effect=(waiting, running)) as run, \
                 patch.object(resources.time, 'sleep') as sleep:
             self.assertEqual(self.real_competing_processes(), [
@@ -82,7 +91,7 @@ class ResourceTests(unittest.TestCase):
 
     def test_detector_ignores_a_companion_that_exits_before_confirmation(self):
         visible = type('Completed', (), {'stdout':
-            ' 101 7 501 S /usr/bin/Python /skills/ollama_companion.py review\n'})()
+            f' 101 7 {os.getuid()} S /usr/bin/Python /skills/ollama_companion.py review\n'})()
         gone = type('Completed', (), {'stdout': ''})()
         with patch.object(resources.subprocess, 'run', side_effect=(visible, gone)) as run, \
                 patch.object(resources.time, 'sleep') as sleep:
@@ -92,9 +101,9 @@ class ResourceTests(unittest.TestCase):
 
     def test_detector_does_not_confirm_a_reused_pid_with_a_new_identity(self):
         original = type('Completed', (), {'stdout':
-            ' 101 7 501 S /usr/bin/Python /skills/ollama_companion.py review\n'})()
+            f' 101 7 {os.getuid()} S /usr/bin/Python /skills/ollama_companion.py review\n'})()
         reused = type('Completed', (), {'stdout':
-            ' 101 8 501 R /usr/bin/Python /skills/ollama_companion.py review\n'})()
+            f' 101 8 {os.getuid()} R /usr/bin/Python /skills/ollama_companion.py review\n'})()
         with patch.object(resources.subprocess, 'run', side_effect=(original, reused)) as run, \
                 patch.object(resources.time, 'sleep') as sleep:
             self.assertEqual(self.real_competing_processes(), [])
@@ -104,9 +113,9 @@ class ResourceTests(unittest.TestCase):
     def test_detector_retries_a_transient_snapshot_timeout_from_scratch(self):
         timed_out = resources.subprocess.TimeoutExpired(
             cmd=['ps'], timeout=5,
-            output=' 999 7 501 S /usr/bin/Python /skills/ollama_companion.py ask\n')
+            output=f' 999 7 {os.getuid()} S /usr/bin/Python /skills/ollama_companion.py ask\n')
         completed = type('Completed', (), {'stdout':
-            ' 101 7 501 S /usr/bin/Python /skills/ollama_companion.py review\n'})()
+            f' 101 7 {os.getuid()} S /usr/bin/Python /skills/ollama_companion.py review\n'})()
         with patch.object(resources.subprocess, 'run',
                           side_effect=(timed_out, completed, completed)) as run, \
                 patch.object(resources.time, 'sleep') as sleep:
@@ -121,7 +130,7 @@ class ResourceTests(unittest.TestCase):
 
     def test_detector_confirmation_timeout_still_fails_closed(self):
         completed = type('Completed', (), {'stdout':
-            ' 101 7 501 S /usr/bin/Python /skills/ollama_companion.py review\n'})()
+            f' 101 7 {os.getuid()} S /usr/bin/Python /skills/ollama_companion.py review\n'})()
         timed_out = resources.subprocess.TimeoutExpired(cmd=['ps'], timeout=5)
         with patch.object(resources.subprocess, 'run',
                           side_effect=(completed, timed_out, timed_out, timed_out)) as run, \
@@ -137,7 +146,7 @@ class ResourceTests(unittest.TestCase):
 
     def test_detector_confirmation_error_still_fails_closed(self):
         completed = type('Completed', (), {'stdout':
-            ' 101 7 501 S /usr/bin/Python /skills/ollama_companion.py review\n'})()
+            f' 101 7 {os.getuid()} S /usr/bin/Python /skills/ollama_companion.py review\n'})()
         denied = resources.subprocess.CalledProcessError(1, ['ps'])
         with patch.object(resources.subprocess, 'run', side_effect=(completed, denied)) as run, \
                 patch.object(resources.time, 'sleep') as sleep, \

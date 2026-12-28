@@ -89,16 +89,18 @@ def merge(paths, expected, count):
             if Path(log_name).name != log_name:
                 raise ValueError('Invalid outcome log path')
             log = path.parent / log_name
-            if hashlib.sha256(log.read_bytes()).hexdigest() != outcome.get('logSha256'):
+            raw = log.read_bytes()
+            if hashlib.sha256(raw).hexdigest() != outcome.get('logSha256'):
                 raise ValueError('Mutation evidence digest mismatch')
-            output = log.read_text()
+            output = raw.decode('utf-8')
             # Isolated test commands return the first nonpassing classification.
             # Recheck the final command rather than conflating reporter IDs.
             commands = output.split('\n' + '{"type": "connectanumTestCommand"')
             last_output = output if len(commands) == 1 else '{"type": "connectanumTestCommand"' + commands[-1]
-            if runner.classify(outcome.get('exitCode'), last_output) != outcome['status']:
+            status, evidence = runner.classify_with_evidence(outcome.get('exitCode'), last_output)
+            if status != outcome['status']:
                 raise ValueError('Mutation status differs from completed test evidence')
-            if runner.kill_evidence(outcome['status'], output) != outcome.get('killEvidence'):
+            if evidence != outcome.get('killEvidence'):
                 raise ValueError('Mutation assertion evidence differs from raw log')
             outcomes[identifier] = outcome
             observed.add(identifier)

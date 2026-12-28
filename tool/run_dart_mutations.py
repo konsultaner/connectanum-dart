@@ -389,11 +389,15 @@ def flutter_failure_diagnostics(events):
 
 
 def classify(returncode, output):
+    events = machine_events(output) if returncode is not None and returncode >= 0 else []
+    return _classify_events(returncode, events)
+
+
+def _classify_events(returncode, events):
     if returncode is None:
         return 'timeout'
     if returncode < 0:
         return 'error'
-    events = machine_events(output)
     if any(e.get('type') == 'connectanumInfrastructureError' for e in events):
         return 'error'
     tests = {e['test']['id']: e['test'] for e in events if e.get('type') == 'testStart'}
@@ -434,12 +438,20 @@ def classify(returncode, output):
 
 def kill_evidence(status, output):
     """Describe completed test detections without upgrading their classification."""
-    if status != 'killed':
-        return None
+    return _kill_evidence_events(machine_events(output)) if status == 'killed' else None
+
+
+def classify_with_evidence(returncode, output):
+    events = machine_events(output) if returncode is not None and returncode >= 0 else []
+    status = _classify_events(returncode, events)
+    return status, _kill_evidence_events(events) if status == 'killed' else None
+
+
+def _kill_evidence_events(parsed):
     # Isolated test files reuse reporter IDs; only the final failed command
     # contributes evidence. Earlier commands have already passed classification.
     events = []
-    for event in machine_events(output):
+    for event in parsed:
         if event.get('type') in ('connectanumTestCommand', 'start'):
             events = []
         events.append(event)
@@ -478,6 +490,10 @@ def kill_evidence(status, output):
 
 
 def run_test_commands(commands, cwd, timeout):
+    return run_mutation_commands(commands, cwd, timeout)[:3]
+
+
+def run_mutation_commands(commands, cwd, timeout):
     if not commands or not math.isfinite(timeout) or timeout <= 0:
         raise ValueError('Test commands and a finite positive deadline are required')
     deadline = time.monotonic() + timeout
@@ -485,19 +501,19 @@ def run_test_commands(commands, cwd, timeout):
     for command in commands:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
-            return None, '\n'.join(logs), 'timeout'
+            return None, '\n'.join(logs), 'timeout', None
         code, output = run(command, cwd, remaining)
-        status = classify(code, output)
+        status, evidence = classify_with_evidence(code, output)
         if len(commands) == 1:
-            return code, output, status
+            return code, output, status, evidence
         logs.append(json.dumps({'type': 'connectanumTestCommand',
                                 'command': command, 'timeoutSeconds': remaining,
                                 'exitCode': code,
                            'logSha256': hashlib.sha256(output.encode()).hexdigest(), 'status': status}))
         logs.append(output)
         if status != 'survived':
-            return code, '\n'.join(logs), status
-    return 0, '\n'.join(logs), 'survived'
+            return code, '\n'.join(logs), status, evidence
+    return 0, '\n'.join(logs), 'survived', None
 
 
 def check_launcher_control(baseline, candidate):
@@ -506,7 +522,7 @@ def check_launcher_control(baseline, candidate):
         events = machine_events(log)
         starts = [e for e in events if e.get('type') == 'start']
         if (len(starts) != 1 or sum(e.get('type') == 'done' for e in events) != 1
-                or classify(0, log) != 'survived'):
+                or _classify_events(0, events) != 'survived'):
             raise ValueError('Incomplete launcher control')
         suites, tests, results = {}, {}, collections.Counter()
         for event in events:
@@ -554,8 +570,10 @@ class TestLauncher:
             if entry.scheme != 'file' or entry.netloc or not entry.path.startswith('/'):
                 raise ValueError('Expected a local package:test dependency')
             script = Path(unquote(entry.path)) / 'bin/test.dart'
-            train = ['dart', 'compile', 'jit-snapshot', '--enable-asserts', packages,
-                     '-o', str(self.snapshot), str(script), *command[2:]]
+            # package:test invokes Platform.resolvedExecutable to compile for Chrome.
+            # "dart compile jit-snapshot" exposes dartvm instead of the Dart CLI.
+            train = ['dart', '--enable-asserts', packages, '--snapshot-kind=app-jit',
+                     '--snapshot=' + str(self.snapshot), str(script), *command[2:]]
             code, log = run(train, cwd, timeout)
             (output / f'{name}-launcher-training.log').write_text(log)
             if code != 0:
@@ -1033,15 +1051,15 @@ def main():
             result['baselineExitCode'] = code
             (args.output / f'{name}-baseline.log').write_text(output)
             result['baselineLogSha256'] = hashlib.sha256(output.encode()).hexdigest()
+            save()
             if result['baseline'] != 'survived':
-                save()
                 raise RuntimeError(f'{name}: unmutated baseline did not pass ({result["baseline"]})')
             mutation_commands = commands
             if launcher:
                 warm, result['launcher'] = launcher.prepare(
                     command, test_cwd, args.timeout, output, args.output, name)
                 mutation_commands = [warm]
-            save()
+                save()
             for index, mutation in enumerate([] if args.baseline_only else mutations):
                 path = work / mutation['file']
                 source = path.read_text()
@@ -1050,10 +1068,12 @@ def main():
                 mutated = apply_mutation(source, mutation)
                 try:
                     path.write_text(mutated)
-                    code, output, status = run_test_commands(mutation_commands, test_cwd, args.timeout)
+                    code, output, status, evidence = run_mutation_commands(
+                        mutation_commands, test_cwd, args.timeout)
                     mutation_unchanged = path.is_file() and path.read_text() == mutated
                     if not mutation_unchanged:
                         status = 'error'
+                        evidence = None
                         output += '\n' + json.dumps({
                             'type': 'connectanumInfrastructureError',
                             'reason': 'Test/build command altered the applied mutation',
@@ -1069,7 +1089,6 @@ def main():
                            'mutationInputUnchanged': mutation_unchanged,
                            'mutatedSourceSha256': hashlib.sha256(mutated.encode()).hexdigest(),
                            'seconds': round(time.monotonic() - started, 3)}
-                evidence = kill_evidence(status, output)
                 if evidence is not None:
                     outcome['killEvidence'] = evidence
                 if identifier in justified:
