@@ -27,8 +27,27 @@ Reference preparation (2026-12-28): removed only the five CLI snapshot
 flags from the hosted workflow for the controlled plain-launcher run.
 All 45 job names and the native job are unchanged. Pre-change
 `bin/test-fast` and 222 focused checks passed (one Linux-only skip in
-the focused checks). Local `bin/verify` passed in 1,344.65 s. The hosted
-reference and its comparison against `0813a418` are still pending.
+the focused checks). Local `bin/verify` passed in 1,344.65 s.
+
+The [plain CLI reference](https://github.com/konsultaner/connectanum-dart/actions/runs/52301275009)
+on `b2d72faf` failed in 3,720 s. GitHub never assigned GuardMalloc a
+macOS runner. Full Verify rejected that missing result. A diagnostic
+comparison with `0813a418` found the same 7,344 mutation outcomes and no
+lost completed cases or assertions. Summed mutant seconds were 13.4% lower
+with the CLI snapshot, but this was not a wall-time improvement or a
+parity proof. The five LCOV inventories matched, not all line hits:
+`router_boss.dart` line 892 was hit only by the candidate, lines 1298-1299
+only by the reference. Do not retry the failed run.
+
+Router coverage follow-up: pre-change `bin/test-fast` passed (987.24 s).
+Two additional VM tests exercise the unknown-listener label and WebSocket
+poll failure without relying on a socket race. Both passed without skips
+or retries. Their raw VM data and LCOV report show 2, 1 and 1 hits on the
+three lines respectively. Separate runs confirmed which test covers each
+line (metrics: 2/0/0, WebSocket: 0/1/1). Local `bin/verify` passed in
+1,345.06 s with 4,960 main router tests, up from 4,958. Log SHA-256:
+`dd353b7b4c1bd2e7809743fb0ea5d83579da9fef65082b58cd846f3ebae6cf4e`.
+Two new green hosted runs with matching test inputs remain necessary.
 
 HTTP/2 compatibility (2026-12-28): the transport workspace temporarily pins
 [the h2 fork](https://github.com/konsultaner/h2/commit/2a1518c9c3f511add59b3b427da442290b31f99e)

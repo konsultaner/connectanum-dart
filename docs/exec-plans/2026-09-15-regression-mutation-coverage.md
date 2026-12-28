@@ -329,6 +329,80 @@ first without assuming that GitHub guarantees scheduling priority.
   during CLI smoke. `verify-reference1.log`, SHA-256
   `bc2dabc16b5a491450088c3c1514b639052e305be69e3724e1ffe304e76482b6`.
   This local result does not certify hosted timing or parity.
+- [x] [Reference 52301275009](https://github.com/konsultaner/connectanum-dart/actions/runs/52301275009)
+  on `b2d72faf`, attempt 1, failed (13:06:56 to 14:08:56 UTC = 3,720 s).
+  All 45 required names matched, 43 succeeded. GitHub cancelled
+  [GuardMalloc](https://github.com/konsultaner/connectanum-dart/actions/runs/52301275009/job/161748520936)
+  after 1,532 s without assigning a macOS arm64 runner (no steps,
+  runner ID 0, capacity annotations). Full Verify rejected exactly
+  `native-memory: abandoned`. No retry or substitution. Under
+  `reference-1/`, matched 44 assigned logs to 42 upload digests, 955
+  native input hashes, library and lock, 11 peer checks per transport
+  and 36 RawSocket PPT rows. The strict log scan still found 33 matches.
+- [x] Peak 20 jobs; 38,916 assigned runner-seconds, 33,607 in mutation
+  jobs. The critical `core-lazy-web` waited 698 s and ran 3,005 s; Full
+  Verify waited 7 s and ran 8 s. VM coverage waited 1,217 s and ran
+  1,958 s including report intervals of 399.76 and 396.28 s. WampApp
+  passed both WebRTC modes and 19 reporter controls in a 1,114 s job.
+  Linux FFI suites passed 281 and 297 tests in 225.14 and 234.11 s,
+  again with two roughly 212 s intervals at the borrowed write case.
+- [x] Checked 9,260 mutation log digests including copies, re-merged
+  the 3 binding and 10 MCP shards, compared clean/restored controls
+  and reclassified raw logs against `0813a418`. Same 34 targets, 7,344
+  statuses, no lost completed cases or assertions. Plain vs snapshot
+  summed mutant seconds: VM 23,584.218 vs 19,628.058, Chrome 8,075.359
+  vs 7,792.941. Total fell 13.4%, with mixed results across targets:
+  `core-lazy-web` 2,942.643 vs 1,571.854, `core-base64-web` 955.969 vs
+  1,432.805. These totals exclude launcher preparation and queues.
+  Diagnostic only: `reference-1-controls1.log`, SHA-256
+  `6bad968fac48e81d83bd64b62aae6687728d584d66439bec18a68e176e64c380`.
+- [x] Reproduced all five LCOV summaries. The measured line inventories
+  matched. Packaging, Core browser and both app hit sets also matched.
+  VM library had 44,848/47,751 handwritten lines (45,577/51,189 raw).
+  In `router_boss.dart`, the unknown-listener endpoint fallback (892)
+  had 0 vs 2 hits and the WebSocket poll exception (1298-1299) 1 vs 0
+  each, plain vs snapshot. Source, VM tests and coverage jobs did not
+  change. This does not establish a cause or justify offsetting lost
+  lines against gains. No successful-run comparison was claimed.
+- [x] Before adding regression cases, `bin/test-fast` passed in 987.24 s
+  with four Python skips, the AsyncFd warning and a CLI smoke curl reset.
+  `hosted-before-router-boss-fast1.log`, SHA-256
+  `221d8b7aec1b1d14b0af2262fb79082ce125efbfba40877deacaa64bbbff2b28`.
+- [x] Added two cases to `router_runtime_test.dart` without changing
+  existing tests. Queue a measurement for an unknown listener and check
+  its emitted ID, endpoint, protocol and count. Raise connectionNotFound
+  only in the WebSocket poll after a handshake and check the reported
+  error and worker removal in order. The shared error hook would instead
+  have fired on the earlier generic poll.
+- [x] Both cases passed in a fresh VM process, no skips or retries
+  (`router-boss-focus1.log`). Raw JSON and LCOV both give 892:2, 1298:1,
+  1299:1 in `router_boss.dart`. The first formatter invocation using the
+  /tmp alias produced an empty file, retained but rejected. Reformatting
+  the same raw corpus from the physical workspace root with the package
+  library filter produced `boss-coverage1/lcov-root.info`, SHA-256
+  `0a2846fdea8af8ed99c7abed63003b4b47eb8194572add13af10158e0cd87a70`.
+- [x] Run each case separately. Raw VM counts and LCOV agree for all
+  three lines: metrics only 2/0/0, WebSocket only 0/1/1. Neither run
+  skipped or retried a case. Evidence: `router-boss-focus2.log`,
+  `router-boss-focus3.log`, `boss-coverage2/lcov-root.info` (SHA-256
+  `d7b2f8621cd9902efe50422eed6dd3a7d21dabeb392ece29d0deecacae95d269`)
+  and `boss-coverage3/lcov-root.info` (SHA-256
+  `3d55899278336b9080fba9f831934223472b9acd7b12253e2dcb5110a5ed8fe5`).
+  Retain strict event order and single-poll assertions: the boss
+  reports the error and removes the connection synchronously before
+  notifying the worker. The fake consumes each queued input once.
+  No production files or coverage policies changed.
+- [x] Local `bin/verify` passed in 1,345.06 s (exit 0).
+  Compared with `verify-reference1.log`, the main router suite passed
+  4,960 instead of 4,958 tests. Other suite totals matched, including
+  1,642 benchmark tests and 2,829 Chrome WASM tests. Four Python skips
+  and 20 native-only browser skips were unchanged. No browser retry.
+  Existing Rustls and AsyncFd warnings and the CLI smoke curl reset
+  were also present in the previous run. `verify-router-boss1.log`,
+  SHA-256 `dd353b7b4c1bd2e7809743fb0ea5d83579da9fef65082b58cd846f3ebae6cf4e`.
+- [ ] Measure a fresh plain CLI reference and snapshot candidate with
+  these same tests. Require two complete green runs before comparing
+  coverage and launcher evidence.
 - [x] Run 52280373333 GuardMalloc passed on macOS arm64 in 89 s.
   Five gate controls passed. Checked all 20 recorded log digests, the
   loader evidence in each of eight groups and 87 distinct successful

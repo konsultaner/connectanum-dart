@@ -904,6 +904,26 @@ class _WebSocketHandleRuntime extends _HandleRuntime {
   }
 }
 
+class _MissingWebSocketRuntime extends _WebSocketHandleRuntime {
+  _MissingWebSocketRuntime(this.missingId);
+
+  final int missingId;
+  final error = NativeTransportException(
+    NativeTransportErrorCode.connectionNotFound,
+    'connection disappeared during WebSocket poll',
+  );
+  int failedPolls = 0;
+
+  @override
+  int pollWebSocketMessageHandle(int connectionId) {
+    if (connectionId != missingId) {
+      return super.pollWebSocketMessageHandle(connectionId);
+    }
+    failedPolls++;
+    throw error;
+  }
+}
+
 const int kWorkerCmdProcess = 1;
 const int kWorkerCmdShutdown = 2;
 const int kWorkerCmdAddConnection = 3;
@@ -5334,6 +5354,115 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 20));
       pacer.requestWake();
       await wait.timeout(const Duration(milliseconds: 200));
+    });
+  });
+
+  group('Router boss regressions', () {
+    RouterBinding start(_HandleRuntime runtime, List<Object> events) {
+      final router = Router(
+        RouterConfig(
+          endpoints: [
+            Endpoint(
+              host: '127.0.0.1',
+              port: 0,
+              tlsMode: TlsMode.native,
+              maxRawSocketSizeExponent: 16,
+              sniCertificates: [_cert('localhost')],
+              webSocketPath: '/ws',
+            ),
+          ],
+        ),
+      );
+      final binding = router.start(
+        runtime,
+        workerEntryPoint: _testWorkerEntryPoint,
+        onEvent: events.add,
+      );
+      addTearDown(binding.dispose);
+      return binding;
+    }
+
+    test('labels metrics for an unknown listener by its ID', () async {
+      final runtime = _HandleRuntime();
+      final events = <Object>[];
+      final binding = start(runtime, events);
+      const missingId = 9199;
+      expect(binding.listeners.single.listenerId, isNot(missingId));
+      runtime.enqueueRouterMetrics(
+        const NativeRouterMetrics(
+          totalEvents: 3,
+          gracefulEvents: 3,
+          goAwayEvents: 0,
+          idleTimeoutEvents: 0,
+          bodyTimeoutEvents: 0,
+          protocolErrorEvents: 0,
+          internalErrorEvents: 0,
+          backpressureEvents: 0,
+          maxBackpressureDepth: 0,
+          breakdown: [
+            NativeRouterMetricsBreakdown(
+              listenerId: missingId,
+              protocol: NativeConnectionProtocol.http2,
+              totalEvents: 3,
+              gracefulEvents: 3,
+              goAwayEvents: 0,
+              idleTimeoutEvents: 0,
+              bodyTimeoutEvents: 0,
+              protocolErrorEvents: 0,
+              internalErrorEvents: 0,
+              backpressureEvents: 0,
+              maxBackpressureDepth: 0,
+            ),
+          ],
+        ),
+      );
+
+      final metrics = events.whereType<Map>().where(
+        (event) => event['type'] == 'router_metrics',
+      );
+      await _waitUntil(() => metrics.isNotEmpty);
+      final http = metrics.single['http'] as Map;
+      final entry = (http['breakdown'] as List).single as Map;
+      expect(entry['listenerId'], missingId);
+      expect(entry['endpoint'], 'listener:$missingId');
+      expect(entry['protocol'], 'http2');
+      expect(entry['gracefulEvents'], 3);
+    });
+
+    test('reports and detaches a missing WebSocket on handle poll', () async {
+      const id = 9202;
+      final runtime = _MissingWebSocketRuntime(id);
+      final events = <Object>[];
+      final binding = start(runtime, events);
+      runtime.setConnectionProtocol(id, NativeConnectionProtocol.websocket);
+      runtime.enqueueWebSocketHandshake(
+        binding.listeners.single.listenerId,
+        id,
+        NativeWebSocketHandshake.synthetic(
+          handle: 81,
+          key: 'dGVzdEtleVdz',
+          protocols: const ['wamp.2.json'],
+        ),
+      );
+
+      final lifecycle = events.whereType<Map>().where(
+        (event) =>
+            event['connectionId'] == id &&
+            (event['type'] == 'boss_error' ||
+                event['type'] == 'worker_connection_removed'),
+      );
+      await _waitUntil(
+        () => lifecycle.any(
+          (event) => event['type'] == 'worker_connection_removed',
+        ),
+      );
+      expect(runtime.acceptedWebSockets.single['connectionId'], id);
+      expect(runtime.failedPolls, 1);
+      expect(lifecycle.map((event) => event['type']), [
+        'boss_error',
+        'worker_connection_removed',
+      ]);
+      expect(lifecycle.first['error'], runtime.error.toString());
     });
   });
 
