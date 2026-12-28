@@ -250,11 +250,92 @@ first without assuming that GitHub guarantees scheduling priority.
   1,419 Rust tests passed. Four Python skips, 4,751 Core and 2,829 client
   Chrome passes, 20 native-only skips, no browser retry. Existing Rustls
   and AsyncFd warnings. This does not run the hosted Flutter job.
-- [ ] Confirm the probe, both WebRTC tests, all controls and application
-  LCOV in a new first-attempt hosted run. Never count the probe as a test.
+- [x] [Run 52280373333](https://github.com/konsultaner/connectanum-dart/actions/runs/52280373333)
+  on `0813a418`, attempt 1: WampApp passed in 1,178 s. Chrome for Testing
+  159.0.8154.112 reported `WebGL=2 WasmGC=1`. Both voice and video WebRTC
+  passed in JavaScript and WASM without retry. The release web build passed.
+  Evidence: `candidate-4/logs/161678918286.log`, SHA-256
+  `cee4afea4b796ced32937f8fac4d3f7e633844f0cfdcba3d8395531a5c4b254f`.
+- [x] Verified the hosted log for 7 VM, 6 dartdevc and 6 dart2wasm
+  reporter controls (87.490, 313.805 and 215.072 s respectively). Only
+  the two assertion fixtures per platform cleared the assertion gate.
+  Error-only, timeout and VM crash controls did not. These are control
+  results, not mutation scores; the job did not upload individual Flutter
+  fixture logs. Rebuilt both shared application summaries from LCOV.
+  Each covers 11 files with 15 raw JSON inputs. VM: 1,537/1,540 lines;
+  Chrome: 1,768/1,792. Both policies passed. No comparison to a green
+  reference yet.
 
 ### Hosted Timing And Evidence (2026-12-28)
 
+- [x] [CI 52280373333](https://github.com/konsultaner/connectanum-dart/actions/runs/52280373333)
+  on `0813a418` completed green on attempt 1. All 45 required job names
+  matched, no skipped jobs or steps. 10:56:44 to 12:07:26 UTC = 4,242 s
+  including queues. At most 20 jobs ran concurrently, using 36,482
+  runner-seconds (30,142 for mutation jobs). Even perfect packing at
+  that peak would take over 1,824 s for this workload. Not a <120 s run.
+  Matched 43 upload digests to the API and checked 45 job logs under
+  `candidate-4/`, 955 native source hashes, library and lock, 11 live
+  peer checks per transport and all 36 RawSocket PPT wire/body rows.
+- [x] Critical path: shared ffi-test build finished at 10:58:12.
+  Dart VM Coverage waited 1,151 s and ran 2,972 s. Full Verify waited
+  another 22 s and ran for 9 s. The VM suite step took 2,930 s, with
+  1,642 benchmark and 4,958 main router tests passing. The two report
+  intervals were 634.29 and 633.64 s (`candidate-4/logs/161679657762.log`,
+  SHA-256 `5d70958dca0cc46939448bf2116fc69d33cbee62f2bbd15493d2f431d7c476d5`).
+  Rust and Native Tooling took 722 s, including 281/297 Linux FFI tests
+  and the same two 212 s gaps as on `00fa82d9`.
+- [x] Rebuilt all five coverage summaries with the original policies.
+  The three common LCOV inventories and hit sets matched `00fa82d9`
+  in both directions. The two app reports are documented above.
+  Rechecked all 9,362 raw mutation log hashes including copies, independent
+  inventories, clean controls and both shard merges. Across all 34 targets,
+  6,060 VM and 1,284 Chrome statuses matched the previous run. No lost
+  completed cases or assertions relative to that run. Summed mutant time:
+  19,628.058 s VM, 7,792.941 s Chrome. Evidence: `candidate-4-diagnostic1.log`,
+  SHA-256 `991c51c67f96165c4dacc35057f9585c53f0c35a021af95dce77a4ca43b2d4fc`.
+  This is diagnostic only: the previous run failed, and the per-case
+  difference from `46e1feb3` remains. Compare against a green reference.
+- [x] Raw job logs had no GitHub error or warning annotations. The
+  stricter deployment log patterns still matched 33 lines: six Node
+  DEP0005 notices, two Python skip summaries, 20 native-only Chrome skips
+  plus their group and summary, two HTTP resets around fault-injection
+  cases and one curl reset in CLI smoke. Do not claim a clean log scan.
+  [WampApp Artifacts 52280355603](https://github.com/konsultaner/connectanum-dart/actions/runs/52280355603)
+  is separate: seven jobs passed, but the iOS job was cancelled without
+  a runner (GitHub macOS arm64 capacity). Verified artifact 18042724303
+  by archive hash and reproduced its 28 passing metrics across application,
+  memory and disk transfers using the checked-in policy.
+- [ ] Isolate the CLI effect using the same repaired inputs, required jobs,
+  shard partitions and evidence checks, but the original plain `dart test`
+  invocation for every mutant. This comparison does not isolate the earlier
+  scheduling changes. Keep the failed historical runs and their raw data.
+- [x] Prepare the plain-launcher reference. Pre-change `bin/test-fast`
+  passed in 874.20 s (four Python skips, existing AsyncFd warning).
+  `hosted-before-reference-fast1.log`, SHA-256
+  `96e6c5819d13e53cd82c5e9ea2647c9f452a2d2068b1f73fa03a7b1609840885`.
+  Parsed the YAML, expanded all 45 distinct audited job names and verified
+  the workflow byte-for-byte against `0813a418` except for five removals
+  of `--precompile-test-cli`. Both producers and mergers use ordinary
+  mode. Baseline and restored logs remain mandatory. No deadline changes.
+  26 CI, 108 mutation and 88 verification script tests passed; the Linux
+  subreaper check was skipped on macOS. `reference-contracts1.log`, SHA-256
+  `d6f51cd0e3b60af0d7adc3dcea331b20dbe6e0bfc1f0afb463bebfa10ba00c9b`.
+- [x] Local `bin/verify` passed on the reference (exit 0, 1,344.65 s).
+  1,419 Rust tests passed, including both FFI modes. Dart included
+  1,642 benchmark and 4,958 main router tests. Chrome passed 4,751 Core
+  and 2,829 client cases without retry. Four Python and 20 native-only
+  Chrome skips. Existing Rustls and AsyncFd warnings and one curl reset
+  during CLI smoke. `verify-reference1.log`, SHA-256
+  `bc2dabc16b5a491450088c3c1514b639052e305be69e3724e1ffe304e76482b6`.
+  This local result does not certify hosted timing or parity.
+- [x] Run 52280373333 GuardMalloc passed on macOS arm64 in 89 s.
+  Five gate controls passed. Checked all 20 recorded log digests, the
+  loader evidence in each of eight groups and 87 distinct successful
+  cases. Matched 263 tracked input hashes and the resolved lock against
+  the Linux ffi-test lock. Report under
+  `candidate-4/native-ownership-guardmalloc/native-guardmalloc/report.json`,
+  SHA-256 `3eb6daacb4cb2b81ff8a14f029bdb8f7b267b8eeab6727af5800e02d14dbdb11`.
 - [x] Run 52269895796 ended red (09:50:50 to 10:46:02 UTC, 3,312 s).
   All 45 required names present, 42 passed. Full Verify rejected exactly
   WampApp and the unassigned memory job. Matched the 40 artifact upload

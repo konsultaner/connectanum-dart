@@ -421,7 +421,7 @@ jobs:
         env:
           CHROME_EXECUTABLE: ${{ steps.setup.outputs.chrome-path }}
           CONNECTANUM_MUTATIONS_NATIVE: '0'
-        run: python3 tool/run_ci_mutations.py --group "${{ matrix.group }}" --output out/mutations --precompile-test-cli
+        run: python3 tool/run_ci_mutations.py --group "${{ matrix.group }}" --output out/mutations
       - name: Upload complete inventory, scores and per-mutant logs
         if: always()
         uses: actions/upload-artifact@v7
@@ -471,7 +471,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-ci
-      - run: bin/test-mutations --target router-message-binding-vm --shard-index "${{ matrix.shard }}" --shard-count 3 --output out/mutations --precompile-test-cli
+      - run: bin/test-mutations --target router-message-binding-vm --shard-index "${{ matrix.shard }}" --shard-count 3 --output out/mutations
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -501,7 +501,7 @@ jobs:
           pattern: mutations-binding-shard-*
           path: out/binding-shards
       - name: Regenerate and verify the full binding inventory and every outcome
-        run: python3 tool/merge_dart_mutation_shards.py --input out/binding-shards --output out/mutations --target "${{ matrix.group }}" --shard-count 3 --precompile-test-cli
+        run: python3 tool/merge_dart_mutation_shards.py --input out/binding-shards --output out/mutations --target "${{ matrix.group }}" --shard-count 3
       - name: Require all shard jobs to have succeeded
         env:
           SHARD_RESULT: ${{ needs.binding-shards.result }}
@@ -525,7 +525,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup-ci
       - name: Execute the assigned complete-inventory partition
-        run: bin/test-mutations --target mcp-library --shard-index "${{ matrix.shard }}" --shard-count 10 --output out/mutations --precompile-test-cli
+        run: bin/test-mutations --target mcp-library --shard-index "${{ matrix.shard }}" --shard-count 10 --output out/mutations
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -548,7 +548,7 @@ jobs:
           pattern: mutations-mcp-shard-*
           path: out/mcp-shards
       - name: Regenerate the full inventory and enforce its original assertion gate
-        run: python3 tool/merge_dart_mutation_shards.py --input out/mcp-shards --output out/mcp-aggregate --target mcp-library --shard-count 10 --precompile-test-cli
+        run: python3 tool/merge_dart_mutation_shards.py --input out/mcp-shards --output out/mcp-aggregate --target mcp-library --shard-count 10
       - name: Require all shard jobs to have succeeded
         env:
           SHARD_RESULT: ${{ needs.mcp-shards.result }}

@@ -8,6 +8,28 @@ campaigns and measurement of both independent 95% gates remain pending.
 The regression/mutation coverage objective remains open. The active plan is
 `docs/exec-plans/2026-09-15-regression-mutation-coverage.md`.
 
+Hosted checks (2026-12-28): in [run 52280373333](https://github.com/konsultaner/connectanum-dart/actions/runs/52280373333)
+on `0813a418`, both previously blocked jobs passed. Chrome 159 reported
+WebGL 2 and WasmGC. Voice and video passed on JavaScript and WASM without
+a retry. The two shared-app LCOV summaries match their line inventories
+(VM 1,537/1,540, Chrome 1,768/1,792). GuardMalloc ran 87 cases on macOS
+arm64. The WampApp job alone took 1,178 s. All 45 required jobs passed
+on attempt 1 in 4,242 s including queues, well above the 120 s goal.
+Dart VM Coverage waited 1,151 s, ran 2,972 s and spent about 1,268 s
+producing two reports from the same raw corpus. All five LCOV summaries
+were reproduced. The 7,344 mutation outcomes and case checks match
+`00fa82d9`, but that run was red. A successful ordinary `dart test`
+reference with identical inputs is still required. The separate WampApp
+Artifacts workflow failed to obtain an iOS runner; all 28 production
+benchmark checks passed. See the active plan for log findings.
+
+Reference preparation (2026-12-28): removed only the five CLI snapshot
+flags from the hosted workflow for the controlled plain-launcher run.
+All 45 job names and the native job are unchanged. Pre-change
+`bin/test-fast` and 222 focused checks passed (one Linux-only skip in
+the focused checks). Local `bin/verify` passed in 1,344.65 s. The hosted
+reference and its comparison against `0813a418` are still pending.
+
 HTTP/2 compatibility (2026-12-28): the transport workspace temporarily pins
 [the h2 fork](https://github.com/konsultaner/h2/commit/2a1518c9c3f511add59b3b427da442290b31f99e)
 for Core and FFI. Only the server opts in to counting all non-final empty
@@ -20,7 +42,8 @@ all five unchanged HTTP/2 checks and the complete Core suite (381 unit
 and three integration tests). Single-pass log analysis matched status and
 failure evidence for 699 router binding logs in 6.36 vs 10.63 s. This
 measures analysis only. Canonical local `bin/verify` passed after the fixes
-(1,442.26 s, exit 0). Hosted verification and parity are still pending.
+(1,442.26 s, exit 0). Hosted verification later passed on `0813a418`;
+parity is still pending.
 
 Hosted follow-up (2026-12-28): [00fa82d9](https://github.com/konsultaner/connectanum-dart/actions/runs/52269895796)
 failed after 3,312 s. Of 45 jobs, 42 passed, including Rust and Native
